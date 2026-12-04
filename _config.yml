@@ -29,5 +29,6 @@ show_downloads: false
 
 exclude:
   - README.md
+  - CLAUDE.md
   - Gemfile
   - Gemfile.lock
