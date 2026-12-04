@@ -39,6 +39,13 @@ Pick a track below to jump into its roadmap and chapters.
   <span class="lang-status complete">Complete</span>
 </a>
 
+<a class="lang-card" href="CSS">
+  <span class="lang-badge css">CSS</span>
+  <p class="lang-name">CSS</p>
+  <p class="lang-meta">64 lessons · 8 reviews · 6 capstone projects · browser internals to design systems</p>
+  <span class="lang-status complete">Complete</span>
+</a>
+
 </div>
 
 ---

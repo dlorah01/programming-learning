@@ -1,0 +1,4 @@
+title: CSS Engineering Course
+description: A lesson-by-lesson CSS course — cascade and values, box model and layout, typography, flexbox and grid, responsive and architecture, motion, browser internals and performance, framework integration, and interview prep.
+theme: jekyll-theme-cayman
+markdown: kramdown
