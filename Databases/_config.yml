@@ -1,0 +1,4 @@
+title: SQL & Database Engineering
+description: A lesson-by-lesson PostgreSQL-centered course — relational theory, advanced SQL, modeling, indexing and the planner, transactions and MVCC, security, operations, scaling, and capstone projects.
+theme: jekyll-theme-cayman
+markdown: kramdown

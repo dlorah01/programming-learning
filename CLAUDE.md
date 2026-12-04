@@ -8,7 +8,7 @@ Personal, systems-based programming mastery library, published as a Jekyll site 
 index.md            # hub: one .lang-card per track (the only place tracks are listed)
 _config.yml         # root Jekyll config
 assets/css/style.scss   # hub styling, incl. .lang-badge.<code> colors per track
-<Track>/            # JavaScript, Python, TypeScript, Rust, CSS
+<Track>/            # JavaScript, Python, TypeScript, Rust, CSS, Databases
   _config.yml       # per-track config (title, description, theme, markdown: kramdown)
   index.md          # track landing page (front matter: layout: default, title)
   00_roadmap.md     # progress/status; lessons 01..N follow
@@ -22,6 +22,7 @@ assets/css/style.scss   # hub styling, incl. .lang-badge.<code> colors per track
 | Python | `NN_snake_name.md` | 20 modules + answer key (`21_answer_key_00_18.md`) |
 | TypeScript | `NN-kebab-name.md` | 16 chapters + exercises reference |
 | Rust | `NN_snake_name.md` | 60 lessons, edition 2024, Solana/Substrate/EVM at the end |
+| Databases | `NN_snake_name.md` | 70 lessons (PostgreSQL-centered), `continuous_learning.md`, 6 capstones at the end |
 | CSS | `NN_snake_name.md` | 64 lessons + `R01..R08` reviews + `P1..P6` capstones; lessons using `{{ }}`/`{% %}` (JSX, f-strings) are wrapped in one `{% raw %}` block |
 
 - Every `.md` needs YAML front matter (`title:`, plus `layout: default` on index pages) or Jekyll will not render it to HTML.

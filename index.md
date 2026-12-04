@@ -46,6 +46,13 @@ Pick a track below to jump into its roadmap and chapters.
   <span class="lang-status complete">Complete</span>
 </a>
 
+<a class="lang-card" href="Databases">
+  <span class="lang-badge db">DB</span>
+  <p class="lang-name">Databases</p>
+  <p class="lang-meta">70 lessons · SQL to PostgreSQL internals · 6 capstones</p>
+  <span class="lang-status complete">Complete</span>
+</a>
+
 </div>
 
 ---
