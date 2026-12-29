@@ -15,9 +15,11 @@ title: "Lesson 20 — REST, HTTP semantics, resources, errors, pagination and fi
 1. Which methods are idempotent by HTTP's definition?
 <details markdown="1"><summary>Answer</summary>Among the common ones: GET, HEAD, OPTIONS, PUT and DELETE. POST and PATCH are not by definition (Lesson 12).</details>
 
+{:start="2"}
 2. What does a 504 tell you about whether the work happened?
 <details markdown="1"><summary>Answer</summary>Nothing (Lesson 12).</details>
 
+{:start="3"}
 3. Why should integration events differ from internal domain events?
 <details markdown="1"><summary>Answer</summary>So internal refactoring does not break consumers (Lesson 18). The same applies to API representations and database rows.</details>
 

@@ -302,34 +302,34 @@ After the harness reports 12 / 12, do these by hand:
 
 ## 8. Hints (open one at a time)
 
-<details><summary>Hint 1 — the shell</summary>
+<details markdown="1"><summary>Hint 1 — the shell</summary>
 
 `.app { display: grid; grid-template-rows: 56px minmax(0, 1fr); height: 100dvh }`. The content row is a grid whose items need `min-height: 0` (or an `overflow` other than `visible`) to be allowed to shrink below their content. Put `overflow: auto` on the table wrapper, not on the page.
 </details>
 
-<details><summary>Hint 2 — sticky and borders</summary>
+<details markdown="1"><summary>Hint 2 — sticky and borders</summary>
 
 `position: sticky` on cells does not work with `border-collapse: collapse` borders in the way you expect; use `border-collapse: separate; border-spacing: 0` and borders on the cells.
 </details>
 
-<details><summary>Hint 3 — stacking</summary>
+<details markdown="1"><summary>Hint 3 — stacking</summary>
 
 Three levels: body sticky cells (1), header cells (2), corner header cells (3). A sticky cell with a transparent background shows the cells that scroll under it.
 </details>
 
-<details><summary>Hint 4 — row states</summary>
+<details markdown="1"><summary>Hint 4 — row states</summary>
 
 Put the row colour on the cells (`td`), not the row, so sticky cells (which need their own opaque colour) always get the same value. A translucent selected colour on a sticky cell shows the scrolling cells through it.
 </details>
 
-<details><summary>Hint 5 — containment</summary>
+<details markdown="1"><summary>Hint 5 — containment</summary>
 
 `content-visibility: auto` skips rendering of off-screen items; the placeholder from `contain-intrinsic-size` is used for their height. If it is not the real height, the scroll height changes while you scroll (the check measures exactly that).
 </details>
 
 ## 9. Reference solution (open after you have tried)
 
-<details><summary>CSS that passes 12 / 12 (replace the contents of `<style id="admin-css">` in the starter)</summary>
+<details markdown="1"><summary markdown="span">CSS that passes 12 / 12 (replace the contents of `<style id="admin-css">` in the starter)</summary>
 
 ```css
 @layer reset, tokens, base, layout, components, utilities;

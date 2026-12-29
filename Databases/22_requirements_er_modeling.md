@@ -492,7 +492,7 @@ Design **Meridian Returns** (Exercise S1) end to end, using the Meridian v2.1 ta
 
 Deliver: (a) the conceptual Mermaid diagram; (b) the logical table list; (c) the PostgreSQL DDL in a scratch schema; (d) three violating inserts with the observed errors; (e) a query for the refund total per request; (f) a list of two requirements the model does not enforce.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **(a) Conceptual:**

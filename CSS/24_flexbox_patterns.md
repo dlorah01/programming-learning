@@ -554,7 +554,7 @@ Limits of the helper: it only looks at direct children, one axis, and non-wrappe
 
 **E10 — Choose.** For each, pick flex, grid, normal flow or positioning and justify in one line: (a) a three-column pricing table whose rows must align across plans; (b) a toolbar with a pushed "Help" button; (c) a blog article with a floated image; (d) a dashboard with header, sidebar and content; (e) a tag list; (f) a tooltip; (g) a photo gallery with equal tracks; (h) icon + label in a button.
 
-<details>
+<details markdown="1">
 <summary>Self-check answers (open only after attempting)</summary>
 
 - **E1:** `flex-wrap: wrap` (with `gap`). At 200px the items wrapped onto three lines with nothing overflowing; without it the items overflowed the right edge (measured). `margin-inline-start: auto` moves only the actions; `space-between` also moves the middle item (L22 measured it 25px off-centre).

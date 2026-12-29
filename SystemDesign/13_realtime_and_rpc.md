@@ -15,9 +15,11 @@ title: "Lesson 13 — Long polling, SSE, WebSockets, gRPC and REST transport"
 1. Why can an L4 load balancer spread HTTP/2 traffic badly?
 <details markdown="1"><summary>Answer</summary>Many requests share one long-lived connection, and an L4 balancer assigns whole connections (Lesson 12).</details>
 
+{:start="2"}
 2. A call times out. Did the server do the work?
 <details markdown="1"><summary>Answer</summary>Unknown. It may have done none, part or all of it (Lesson 11).</details>
 
+{:start="3"}
 3. What must a slow consumer cause in a well-designed producer?
 <details markdown="1"><summary>Answer</summary>Backpressure: slow down, buffer within a bound, drop, or disconnect (Lesson 10).</details>
 

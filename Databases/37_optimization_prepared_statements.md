@@ -290,7 +290,7 @@ Attempt first; nothing is marked complete until you submit them.
 - V1. Explain generic vs custom plans to a developer.
 - V2. How do you find the queries that matter in a production database?
 
-<details>
+<details markdown="1">
 <summary>Solutions (try first)</summary>
 
 **B1.** Custom: planned for the actual values; generic: planned once with unknown parameters and reused.
@@ -336,7 +336,7 @@ Produce a **tuning report**:
 4. A monitoring plan: what `pg_stat_statements` and `auto_explain` settings you would use, who can read them, and how you protect logs.
 5. A list of changes you decided **not** to make.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **Ran in this lesson:** keyset vs `OFFSET`, `NOT IN` vs `NOT EXISTS`, the unindexed-FK lookup with single and composite indexes on a scratch copy, a covering aggregate, `count(*)`, generic vs custom plan behaviour on an `open/done` table, `auto_explain` in a session, and `pg_stat_statements` temporarily. **Not run:** the full tuning report on your five queries (the 30-day customers query, the dashboard aggregate and the combined status/date search were not measured), the generic-plan behaviour on a two-column parameterised search, and `log_min_duration_statement`. A good answer: keyset for (1) with `(customer_id, placed_at DESC, id)`; for (2) accept the full scan or a maintained summary (Lesson 26) and document the trade-off; for (3) `NOT EXISTS` with a supporting index; for (4) nothing; for (5) compare plans for a rare and a common status under each mode, and decide between a better index, statistics, or a role-level `plan_cache_mode`.

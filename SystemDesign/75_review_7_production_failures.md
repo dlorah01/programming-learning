@@ -36,6 +36,7 @@ Answer aloud or in writing before opening each block.
 5. Deletions and corruption replicate too.
 </details>
 
+{:start="6"}
 6. What multiplies the number of metric series?
 7. What does a 6× burn rate for 6 hours spend of a 30-day budget?
 8. How does a trace continue through a queue?
@@ -44,6 +45,7 @@ Answer aloud or in writing before opening each block.
 
 <details markdown="1"><summary>Answers 6–10</summary>
 
+{:start="6"}
 6. The product of the label value counts.
 7. 6 × 6 / 720 = 5%.
 8. Carry `traceparent` with the message; continue or link.
@@ -51,6 +53,7 @@ Answer aloud or in writing before opening each block.
 10. Algorithm allowlist, issuer, audience, expiry, type, and a trusted key source.
 </details>
 
+{:start="11"}
 11. Which two things cannot be SQL parameters, and what do you do?
 12. Why can a string blocklist not stop SSRF?
 13. What does envelope encryption rotate cheaply?
@@ -59,6 +62,7 @@ Answer aloud or in writing before opening each block.
 
 <details markdown="1"><summary>Answers 11–15</summary>
 
+{:start="11"}
 11. Identifiers and keywords; use an allowlist.
 12. Many spellings and names reach the same address; check resolved addresses, pin them and restrict egress.
 13. The key that wraps data keys, without re-encrypting the data.

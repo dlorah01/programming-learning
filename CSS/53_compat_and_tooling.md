@@ -476,28 +476,28 @@ Other probes (Autoprefixer with four target lists, `browserslist()` queries, Sas
 Predict first, then check. E1–E8 were measured in Chrome 153 or in the tool probes.
 
 **E1.** `color: red; color: bogus` — what colour?
-<details><summary>Answer</summary>Red; the invalid declaration is dropped at parse time (check 13).</details>
+<details markdown="1"><summary>Answer</summary>Red; the invalid declaration is dropped at parse time (check 13).</details>
 
 **E2.** `color: red; color: var(--nope)` inside a blue parent?
-<details><summary>Answer</summary>Blue (inherited); the `var()` declaration survives parsing and becomes `unset` (check 14).</details>
+<details markdown="1"><summary>Answer</summary>Blue (inherited); the `var()` declaration survives parsing and becomes `unset` (check 14).</details>
 
 **E3.** `@supports (a) and (b) or (c) { … }` — what happens?
-<details><summary>Answer</summary>The condition is invalid and the whole rule is dropped (check 8).</details>
+<details markdown="1"><summary>Answer</summary>The condition is invalid and the whole rule is dropped (check 8).</details>
 
 **E4.** `CSS.supports('not (display:grid)')` in Chrome 153?
-<details><summary>Answer</summary>False, because `display: grid` is supported.</details>
+<details markdown="1"><summary>Answer</summary>False, because `display: grid` is supported.</details>
 
 **E5.** `CSS.supports('(display:grid) or foo(bar)')`?
-<details><summary>Answer</summary>True; the unknown function evaluates false and `or` keeps the other branch (check 7).</details>
+<details markdown="1"><summary>Answer</summary>True; the unknown function evaluates false and `or` keeps the other branch (check 7).</details>
 
 **E6.** Can native nesting express `.btn { &-big { … } }`?
-<details><summary>Answer</summary>No; the rule is dropped in Chrome 153 (check 21). Sass compiles it to `.btn-big`.</details>
+<details markdown="1"><summary>Answer</summary>No; the rule is dropped in Chrome 153 (check 21). Sass compiles it to `.btn-big`.</details>
 
 **E7.** With Lightning CSS and no targets, does `height:100vh; height:100dvh` keep both lines?
-<details><summary>Answer</summary>No, only `100dvh`; with target Chrome 90 both stayed (section 4.9).</details>
+<details markdown="1"><summary>Answer</summary>No, only `100dvh`; with target Chrome 90 both stayed (section 4.9).</details>
 
 **E8.** What does Autoprefixer add for `user-select` with target `Safari 12`?
-<details><summary>Answer</summary>`-webkit-user-select` (section 4.6, one run).</details>
+<details markdown="1"><summary>Answer</summary>`-webkit-user-select` (section 4.6, one run).</details>
 
 **E9 (project; you run it).** Take one real stylesheet from your codebase. List every feature newer than your target list, and for each choose a mechanism from section 3. Build the CSS with your real pipeline and check that each fallback survives in the output. *Not marked complete until you confirm.*
 

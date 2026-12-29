@@ -304,7 +304,7 @@ Attempt first; nothing is marked complete until you submit them.
 - **V1.** What is the difference between `information_schema` and `pg_catalog`?
 - **V2.** When would you choose JSONB, and what do you give up?
 
-<details>
+<details markdown="1">
 <summary>Solutions (try the exercises first)</summary>
 
 **B1.** `pg_attribute`; `attisdropped` (and `attnum > 0` for system columns).
@@ -350,7 +350,7 @@ On a scratch schema build a **small document catalogue with search**:
 6. Tests for: a malformed JSON insert, a non-object, a missing `kind`, a search containing unbalanced quotes, and an accent-insensitive search using `unaccent`.
 7. A note on what you would move from JSONB to columns if usage grows.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **Ran in this lesson:** the ingredients separately on small tables: catalog queries on Meridian, extension install/dependency behaviour, JSONB expansion, path queries, `jsonb_set` traps, `CHECK` and generated-column behaviour, array NULL traps, tsvector/tsquery construction, weights, rank, headline and `unaccent`. **Not run:** the `items` table as a whole, the top-5 search query combining rank and headline in one statement, the `lines` aggregation as written for this schema, and the combined test script. A good answer names the exact error text of each rejected insert from your own run, and states that ranking on a four-row corpus says nothing about relevance quality. Expect your numbers and rank values to differ.

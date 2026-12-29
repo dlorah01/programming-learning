@@ -431,7 +431,7 @@ On Meridian v2.1:
 
 **B.** The five most frequent **product pairs** bought together in the same order (each unordered pair once), with a deterministic tiebreak, and explain the three row counts you get from `<`, `<>` and no condition.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **A.**

@@ -427,7 +427,7 @@ Expected output matches the table in 4.1. Use it as a **unit test** for your typ
 
 **E10 — Framework and test plan.** (a) Tailwind: expose `--step-*` tokens as `text-*` utilities. (b) Angular: where does `container-type` go for a component's host? (c) React/Next.js: how do you apply tokens without inline `vw`? (d) Write a 6-item manual test plan for a new typography token set.
 
-<details>
+<details markdown="1">
 <summary><strong>Self-check answers</strong></summary>
 
 - **E1:** `clamp(1rem, 1rem + .5vw, 1.25rem)`: 100% → 20px (cap); 200% → 16 + 3 = **19 CSS px**, visible 38 → **×1.90**; 500% → 16 + 1.2 = **17.2 CSS px**, visible 86 → **×4.30**. `4vw`: 48px at 100%; 200% → 24 CSS px, visible 48 → **×1.00**; never grows. The clamp passes the 500% criterion and is close to ×2 at 200%; `4vw` fails.

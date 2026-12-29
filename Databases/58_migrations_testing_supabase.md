@@ -426,7 +426,7 @@ Attempt first; nothing is marked complete until you submit them.
 - **D2.** A test suite passes locally with rollback-per-test and a constraint violation reaches production. Why?
 - **D3.** After a client library upgrade, a few orders are doubled. All requests are retried on timeout. What is missing?
 
-<details>
+<details markdown="1">
 <summary>Solutions (try first)</summary>
 
 **B1.** Same result when run twice. `UPDATE t SET status = 'done' WHERE id = 1` is idempotent; `UPDATE t SET n = n + 1` is not (2.2 and 2).
@@ -484,7 +484,7 @@ In a scratch database (not Meridian's `public` schema), build a **repeatable cha
 7. A CI-style script that builds an empty database from the migrations, applies them again, dumps the schema, diffs it against a committed file, and checks `indisvalid`.
 8. A README: which tests use which isolation, how keys are generated, how claims are set, which role runs migrations, and what you **did not** test.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **Ran in this lesson:** guard behavior of `CREATE TABLE`, `ADD COLUMN`, `CREATE INDEX`, `ADD CONSTRAINT` (and `IF NOT EXISTS` as a syntax error), `CREATE TYPE`, `ALTER TYPE ADD VALUE`, `CREATE OR REPLACE FUNCTION`, and a `DO` guard; a schema-only `pg_dump` diff of two database copies; a resumable backfill stopped and resumed, and a delta update run twice; an idempotency-key table with replay, different payload, the compare query, `DO UPDATE`, six concurrent inserts of one key, and a retried keyless insert; rollback-per-test identity values, a deferred foreign key with and without `SET CONSTRAINTS ALL IMMEDIATE`, `now()` versus `clock_timestamp()`, `NOTIFY` rolled back versus committed; `TRUNCATE ... RESTART IDENTITY` with and without a foreign key; database creation from a template, with another session connected (error after about 5 seconds); two schemas with and without `search_path`; an RLS emulation with grants without RLS, RLS without policy, a policy with `WITH CHECK`, no claim, call counts of a `STABLE` function with direct and subquery forms with and without an index, a plain and a `security_invoker` view, owner with and without `FORCE`, and a session-level versus a transaction-local claim on one connection.

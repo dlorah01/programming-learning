@@ -652,7 +652,7 @@ request 900  ──►  > 500 → UP (none) → DOWN → 700, UA may add faux bo
 
 **E10 — Framework wiring.** (a) Write the `next/font/local` setup for a variable file and show how a CSS variable reaches `body`. (b) For Angular, where does the `@font-face` live, and why not in a component's `styles`? (c) How would you expose the same family to Tailwind?
 
-<details>
+<details markdown="1">
 <summary><strong>Self-check answers</strong></summary>
 
 - **E1:** (a) valid syntax but `"sans-serif"` is a **family name**, not the generic, so no safety net; write `sans-serif` unquoted. (b) **invalid** (starts with a digit, so the declaration is dropped and the inherited family stays); quote it: `"2Fast"`. (c) valid (identifier sequence); quoting is still conventional. (d) valid; `system-ui` is itself a generic, but by convention you still end with `sans-serif` as the last resort for platforms where `system-ui` isn't available. UI: `system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`. Code: `ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace`.

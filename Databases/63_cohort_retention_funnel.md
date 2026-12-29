@@ -303,7 +303,7 @@ Attempt first; nothing is marked complete until you submit them.
 - **D2.** A funnel report shows more purchases than checkouts. Why?
 - **D3.** Retention for the same cohort differs by 1 to 2 points between two reports. Name three causes.
 
-<details>
+<details markdown="1">
 <summary>Solutions (try first)</summary>
 
 **B1.** Cohort rule, activity rule, period, and zone/boundary (1).
@@ -359,7 +359,7 @@ Build a **cohort and funnel module** on a synthetic stream (at least 5,000 users
 5. Time-zone and partial-period checks: recompute in a second zone and report how many users or events change cohort or month.
 6. `EXPLAIN (ANALYZE, BUFFERS)` totals for the roll-up and the funnel, and a list of what you did **not** measure.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **Ran in this lesson (PostgreSQL 16.15):** Meridian profiling (14 signup cohorts, 2,310 orders before signup for 1,022 customers, one first-order cohort of 10,000, 100% retention to offset 8 and 25.6% at the partial month); the synthetic 6,000-user stream (26,999 activity rows, matrix for three cohorts, no-grid and zero-filled mistakes, exact / or later / cumulative on the Meridian cohort); the movement table with both identities and the raw-total check; the 20,000-user funnel (48,919 events) with four methods, the five-row disagreement test, a 7-day window, skipped steps (74), and two plans (137,849 vs 42,656 buffers); the Meridian roll-up plan (1,280 buffers, 92,560 vs 92,615 customer-months by zone) and an expression index that the planner did not choose.

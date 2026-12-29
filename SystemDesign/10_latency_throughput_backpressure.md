@@ -255,17 +255,20 @@ A rule of thumb for queue length: allowed waiting time × processing rate. To wa
 
 **Level 2**
 
+{:start="3"}
 3. With S = 20 ms under M/M/1, compute the mean time at 60%, 90% and 98%.
 4. A page calls 20 services, each slow 0.5% of the time. How often is the page slow?
 5. Workers process 50 jobs/s; you accept a maximum wait of 3 s. What queue limit follows?
 
 **Level 3**
 
+{:start="6"}
 6. A checkout calls inventory, pricing, coupons and recommendations in sequence, 80 ms each. Redesign for latency and failure. What is optional?
 7. Debug: during a sale, CPU is 100%, throughput is normal, yet almost every user sees a timeout. Explain and act.
 
 **Level 4**
 
+{:start="8"}
 8. Modify the simulation so each timed-out request retries once. Then add a retry budget. Compare.
 9. **Project P1:** load test a small NestJS and PostgreSQL API, find its first bottleneck and show the evidence.
 

@@ -408,7 +408,7 @@ Attempt first; nothing is marked complete until you submit them.
 - **D2.** After a merge, the revenue total is 2% lower than before. Name three causes to check.
 - **D3.** A subtree report suddenly returns 1,365 fewer rows after someone edited the org chart. What happened and how do you find the offending change?
 
-<details>
+<details markdown="1">
 <summary>Solutions (try first)</summary>
 
 **B1.** Adjacency list, materialized path, `ltree`, closure table; the adjacency list moves a subtree by updating one row (3).
@@ -463,7 +463,7 @@ For a table `categories(id, parent_id, name)` with at least 5,000 generated node
 4. Inject duplicate categories (case and whitespace variants), merge them with children re-pointed, and prove with queries that no items were lost.
 5. State what you did **not** test (concurrency, other shapes, timing).
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **Ran in this lesson:** a 21,845-node synthetic tree in four models (counts, sizes, subtree buffers, subtree-move row counts, cycle creation, `CYCLE` detection, trigger prevention single-session); gaps and islands on Meridian (92,615 customer-months, 10,000 islands, 0 gaps), the `row_number` vs `dense_rank` failure, gap listing on a synthetic sequence; deduplication on 2,100 customer rows with 100 merges and a verified total, unique expression index, NULL behavior of unique indexes (plain and `NULLS NOT DISTINCT`), `ctid` delete; tie behavior of `row_number`/`rank`/`dense_rank`/`WITH TIES` on a modified copy of `products`; window vs `LATERAL` Top-N plans and buffers on a 200,000-row copy of `orders`.

@@ -373,7 +373,7 @@ SELECT * FROM bookings WHERE starts_at BETWEEN '2024-03-01' AND '2024-03-31';
 
 HR wants a **work-anniversary report as of the fixed date `2025-01-01`**: for every employee, the date of their next anniversary (on or after that date, in 2025), the number of days until it, sorted soonest first. Handle a hypothetical 29 February hire date without raising an error, and state the rule you chose.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 ```sql

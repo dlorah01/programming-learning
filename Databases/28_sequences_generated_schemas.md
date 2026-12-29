@@ -438,7 +438,7 @@ Build a **safe bulk-load pipeline** for a new Meridian table `customers_import_t
 5. Show what the staging table contains after a **simulated crash** (scratch cluster only).
 6. Put the staging objects in a dedicated schema with a role that can read the permanent table but not write to it, and show the `search_path` of that role.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **Ran in this lesson (building blocks):** unlogged vs permanent vs temp WAL for 100,000 rows (0 bytes / 11 MB / 40 bytes); unlogged table emptied by crash recovery and kept after a clean restart; explicit-id load collision and the `setval(pg_get_serial_sequence(...), max(id))` repair; `ON COMMIT DROP/DELETE ROWS`; schema `USAGE` + table grants + `ALTER DEFAULT PRIVILEGES`; `ALTER ROLE ... SET search_path`. **Not run:** the deduplication, the combined transactional script and the read-only role over the final table; build and test them yourself.

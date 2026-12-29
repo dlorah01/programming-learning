@@ -34,6 +34,7 @@ No new theory. You will retrieve the phase from memory, price a design in money 
 5. No direct route to an internet gateway.
 </details>
 
+{:start="6"}
 6. Security group versus network ACL?
 7. Why use a role for a workload?
 8. What happens when queue work outlasts the visibility timeout?
@@ -42,6 +43,7 @@ No new theory. You will retrieve the phase from memory, price a design in money 
 
 <details markdown="1"><summary>Answers 6–10</summary>
 
+{:start="6"}
 6. A security group is stateful and attached to resources; an ACL is stateless and applies to a subnet.
 7. Temporary credentials, no stored key, permissions tied to identity.
 8. The message can be delivered again while the first attempt is still running.
@@ -49,6 +51,7 @@ No new theory. You will retrieve the phase from memory, price a design in money 
 10. What was tested is what runs.
 </details>
 
+{:start="11"}
 11. Name the three steps of a safe schema change.
 12. What does `lock_timeout` prevent?
 13. Which release comes first: the one that reads a new value, or the one that writes it?
@@ -57,6 +60,7 @@ No new theory. You will retrieve the phase from memory, price a design in money 
 
 <details markdown="1"><summary>Answers 11–15</summary>
 
+{:start="11"}
 11. Expand, migrate, contract.
 12. DDL waiting indefinitely and queueing other queries behind it.
 13. The one that reads it.

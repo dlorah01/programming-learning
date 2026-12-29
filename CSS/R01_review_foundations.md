@@ -287,7 +287,7 @@ Create `r01-lab.html` with the markup below. Write **only the CSS** (in a `<styl
 
 ## Answers (open only after you have attempted every part)
 
-<details>
+<details markdown="1">
 <summary><strong>Part A answers</strong></summary>
 
 1. UA, user, author. Normal: author > user > UA. Important (reversed): UA > user > author.
@@ -310,7 +310,7 @@ Create `r01-lab.html` with the markup below. Write **only the CSS** (in a `<styl
 18. Quirks mode: legacy rendering behaviors, including case-insensitive class/ID matching.
 </details>
 
-<details>
+<details markdown="1">
 <summary><strong>Part B answers</strong></summary>
 
 - **B1: `blue`.** Important declarations are in a higher tier (criterion 2), eliminating `#s p` and the inline normal. Between the two important ones, specificity `(0,2,0)` beats `(0,0,1)`.
@@ -327,7 +327,7 @@ Create `r01-lab.html` with the markup below. Write **only the CSS** (in a `<styl
 - **B12:** `block` (blockification: floated or absolutely positioned elements get a blockified computed `display`).
 </details>
 
-<details>
+<details markdown="1">
 <summary><strong>Part C answers (defects, symptoms, fixes)</strong></summary>
 
 1. **No `<!DOCTYPE html>`** → quirks mode. Fix: add the doctype (and `<meta charset="utf-8">` + viewport meta).
@@ -343,7 +343,7 @@ Create `r01-lab.html` with the markup below. Write **only the CSS** (in a `<styl
 11. *(Bonus)* **Layers:** after declaring `@layer base, components, utilities;`, any leftover unlayered rules outrank all layered ones (normal declarations). Either layer everything or keep a deliberate `overrides` layer; never mix by accident.
 </details>
 
-<details>
+<details markdown="1">
 <summary><strong>Part D model review comments</strong></summary>
 
 - `!important` on `.sidebar { width }`: it makes the width impossible to override from layout variants or media queries without another `!important`. Remove it; if something is beating it, fix the cause (specificity/order/layer) and document it.
@@ -354,7 +354,7 @@ Create `r01-lab.html` with the markup below. Write **only the CSS** (in a `<styl
 - `.title { font-size: 120%; line-height: 120% }`: percent line-height becomes a fixed length inherited by children. Use unitless `1.2`.
 </details>
 
-<details>
+<details markdown="1">
 <summary><strong>Part E: what a good answer contains</strong></summary>
 
 1. **Checklist (in order):** Is the file loaded (Network)? Is the declaration flagged invalid/parse error (struck-through with warning)? Does the selector match (`$0.matches(...)`, state, DOM)? Is the `@media`/`@supports` active? Does a higher-priority declaration win (importance → inline → layers → specificity → order)? Is `var()` resolving (IACVT)? Does the property inherit/does a UA rule exist? Is it a *layout* issue rather than a style issue (Computed vs Styles)?
@@ -362,13 +362,13 @@ Create `r01-lab.html` with the markup below. Write **only the CSS** (in a `<styl
 3. `!important` and specificity escalate because each override must out-shout the previous; important is a separate tier that's also reversed across origins/layers. Layers make the priority between groups explicit and independent of specificity (later layer wins; unlayered beats layered), so utilities/overrides don't need `!important` and vendor CSS can sit below everything.
 </details>
 
-<details>
+<details markdown="1">
 <summary><strong>Part F: what a good answer contains</strong></summary>
 
 1. The algorithm that picks one declaration per property per element by origin/importance, context, inline, layers, specificity, order. 2. `#x`; A column beats any number of classes. 3. Inherit if inheritable, otherwise initial. 4. `rem` doesn't compound and respects the root/user setting; `em` is good when a component should scale with its own text (button padding, icon sizes). 5. Progressive enhancement: baseline value first, enhanced after (works for plain values), or `@supports`; `var()` breaks the duplicate-declaration trick. 6. `<link rel="stylesheet">` (and `@import` chains) block rendering; they also block later scripts. 7. `initial` = spec value (`display` → `inline`), `revert` = previous origin (UA) value (`block` for div). 8. Inspect: Styles vs Computed, check validity, selector match, media state, cascade criteria in order, `var()` resolution, then minimal repro. 9. Vendor CSS always loses to your layered/unlayered styles without specificity hacks. 10. Wrong width → layout stage (but cascade can supply the wrong *declared* value); wrong background → style stage (declared/cascaded) if the value is wrong, or paint if the value is right but rendering is off (clipping, blend).
 </details>
 
-<details>
+<details markdown="1">
 <summary><strong>Part G: reference solution and explanations</strong></summary>
 
 ```css

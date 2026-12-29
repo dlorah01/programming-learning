@@ -277,7 +277,7 @@ Attempt first; nothing is marked complete until you submit them.
 - **V1.** What is partition pruning, and when does it not happen?
 - **V2.** Compare `LISTEN/NOTIFY` with an outbox table.
 
-<details>
+<details markdown="1">
 <summary>Solutions (try the exercises first)</summary>
 
 **B1.** Range (time or id ranges, drop old ranges); list (regions or tenants); hash (even spread).
@@ -322,7 +322,7 @@ On a scratch schema build a **partitioned event log with a job lock and wake-ups
 5. A report query over one month with a large sort; show the plan with the default `work_mem` and with `SET LOCAL work_mem`.
 6. A note on what you would monitor (default partition rows, partition count, temp file usage, notification queue).
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **Ran in this lesson:** the ingredients separately: partition creation, pruning, default partition, attach/detach and validation, row movement, advisory locks, notifications, `work_mem` effect, `ALTER SYSTEM` and `pending_restart`. **Not run:** the `events` schema, the partition-creation function, the archiving job, the combined listener test and the report comparison. A good answer: creates partitions with explicit bounds; handles "already exists"; uses `pg_try_advisory_xact_lock` so the second session simply skips; sends `NOTIFY` after the data is committed (or inside the transaction, knowing it is delivered at commit); and states the numbers it observed itself. Expect your numbers to differ.

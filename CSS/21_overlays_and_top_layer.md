@@ -389,7 +389,7 @@ Expected: `show()` renders inside the clipped container (cut off); `showModal()`
 
 **E10 — Choose and map.** Choose the mechanism for: a tooltip on an icon, a nav dropdown, a command palette, a sticky header, a toast. Map two to Tailwind classes and name one browser-support concern each.
 
-<details>
+<details markdown="1">
 <summary><strong>Self-check answers</strong></summary>
 
 - **E1:** `show()`: **no** (measured: clipped, `position: absolute`); `showModal()`: **yes**, and it makes the rest inert; `popover` open: **yes**, non-modal; the fixed `z-index` div: **no** (and loses to the modal, measured). Among top-layer elements the **last entered wins** regardless of `z-index` (measured).

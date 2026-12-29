@@ -15,9 +15,11 @@ title: "Lesson 50 — Leader election, leases, fencing tokens and split-brain"
 1. Why can a minority leader not commit?
 <details markdown="1"><summary>Answer</summary>It cannot reach a majority (Lesson 49).</details>
 
+{:start="2"}
 2. What can a paused process not know?
 <details markdown="1"><summary>Answer</summary>That time passed and it was replaced (Lesson 44).</details>
 
+{:start="3"}
 3. Which clock measures durations?
 <details markdown="1"><summary>Answer</summary>The monotonic clock of one machine (Lesson 45).</details>
 

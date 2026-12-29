@@ -137,7 +137,7 @@ fn main() {
 }
 ```
 
-The compiler rejects this with `error[E0308]: mismatched types` and `error[E0277]: cannot add `u64` to `i32``.
+The compiler rejects this with `error[E0308]: mismatched types` and `` error[E0277]: cannot add `u64` to `i32` ``.
 
 **Why?** Implicit widening, narrowing, and signed/unsigned mixing are classic sources of silent bugs in C-family languages. Rust forces you to write the conversion, so the decision is visible in review.
 
@@ -171,7 +171,7 @@ fn main() {
 }
 ```
 
-`error[E0382]: borrow of moved value: `s``. Why: `String` owns a heap buffer. If both `s` and `t` were valid, both would free it at scope end: a **double free**. Rust prevents that by making assignment a *move*: after `let t = s;`, `s` is unusable.
+`` error[E0382]: borrow of moved value: `s` ``. Why: `String` owns a heap buffer. If both `s` and `t` were valid, both would free it at scope end: a **double free**. Rust prevents that by making assignment a *move*: after `let t = s;`, `s` is unusable.
 
 Correct (explicit deep copy):
 
@@ -200,7 +200,7 @@ fn main() {
 }
 ```
 
-The compiler reports `error[E0373]: closure may outlive the current function, but it borrows `count``, and also `error[E0502]` for the later read. A spawned thread may run longer than the function that created `count`, so borrowing it is unsound.
+The compiler reports `` error[E0373]: closure may outlive the current function, but it borrows `count` ``, and also `error[E0502]` for the later read. A spawned thread may run longer than the function that created `count`, so borrowing it is unsound.
 
 Correct, using a **scoped thread**, which is guaranteed to finish before the scope ends:
 
@@ -492,7 +492,7 @@ Use nightly only for a specific need (unstable features, certain tools). Contain
 </details>
 
 <details markdown="1">
-<summary>7. Why is `println!` a macro?</summary>
+<summary markdown="span">7. Why is `println!` a macro?</summary>
 
 Because it needs a variadic, compile-time-checked format string. The macro parses the format string at compile time and verifies argument count and trait requirements (`Display`/`Debug`), which an ordinary function cannot do.
 

@@ -146,7 +146,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0382]: borrow of moved value: `v``, with the note that `into_iter` takes ownership (Lesson 07). Use `for s in &v` to keep using `v`.
+✓ `` error[E0382]: borrow of moved value: `v` ``, with the note that `into_iter` takes ownership (Lesson 07). Use `for s in &v` to keep using `v`.
 
 ---
 
@@ -318,7 +318,7 @@ fn main() {
 }
 ```
 
-✓ The last line gives `error[E0277]: the trait bound `f64: Ord` is not satisfied` (Lesson 16: `NaN` has no order). Without the `bad` line ✓ the output is `7.25 Some(7.25) Some(-1.0)` and the mean `2.9375`. Prefer `total_cmp` over `partial_cmp(..).unwrap()`, which panics on `NaN`.
+✓ The last line gives `` error[E0277]: the trait bound `f64: Ord` is not satisfied `` (Lesson 16: `NaN` has no order). Without the `bad` line ✓ the output is `7.25 Some(7.25) Some(-1.0)` and the mean `2.9375`. Prefer `total_cmp` over `partial_cmp(..).unwrap()`, which panics on `NaN`.
 
 ---
 
@@ -493,7 +493,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0502]: cannot borrow `v` as mutable because it is also borrowed as immutable`. Mutating something *else* from the closure is fine and common ✓:
+✓ `` error[E0502]: cannot borrow `v` as mutable because it is also borrowed as immutable ``. Mutating something *else* from the closure is fine and common ✓:
 
 ```rust
 fn main() {
@@ -734,7 +734,7 @@ fn bad(flag: bool) -> impl Iterator<Item = u32> {
 fn main() { let _ = bad(true); }
 ```
 
-✓ `error[E0308]: `if` and `else` have incompatible types`, "expected closure, found a different closure" and "no two closures, even if identical, have the same type". Fixes ✓: return `Box<dyn Iterator<Item = u32>>` (a heap allocation and a virtual call per `next`), or restructure so both branches have the same type (compute the parameters in the branch and build one iterator):
+✓ `` error[E0308]: `if` and `else` have incompatible types ``, "expected closure, found a different closure" and "no two closures, even if identical, have the same type". Fixes ✓: return `Box<dyn Iterator<Item = u32>>` (a heap allocation and a virtual call per `next`), or restructure so both branches have the same type (compute the parameters in the branch and build one iterator):
 
 ```rust
 fn good_box(flag: bool) -> Box<dyn Iterator<Item = u32>> {

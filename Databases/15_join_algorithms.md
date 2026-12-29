@@ -369,7 +369,7 @@ On Meridian v2.1 with parallelism off, **without** any index on `orders.customer
 3. For Q3, show the `Memoize` behavior by disabling hash and merge joins in the session.
 4. Write a short recommendation (five lines) on the FK index: what it changed, what it costs, and which measurements you would still need before deploying it.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 Verified on PostgreSQL 16.15 (`SET max_parallel_workers_per_gather = 0`):

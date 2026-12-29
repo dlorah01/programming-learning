@@ -15,9 +15,11 @@ title: "Lesson 26 — Storage engines, indexes and query performance"
 1. Why is sequential I/O usually cheaper than random I/O?
 <details markdown="1"><summary>Answer</summary>It moves more useful data per operation and benefits from read-ahead; the gap depends on the device (Lesson 8).</details>
 
+{:start="2"}
 2. What does an exclusion constraint give that an application check does not?
 <details markdown="1"><summary>Answer</summary>It holds under concurrency and for every writer (Lesson 25).</details>
 
+{:start="3"}
 3. Why does a slow query raise latency for unrelated requests?
 <details markdown="1"><summary>Answer</summary>It holds a pooled connection longer, so others queue (Lessons 10 and 14).</details>
 

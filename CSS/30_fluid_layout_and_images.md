@@ -509,34 +509,34 @@ How to use it: open it at DPR 1 and then in DevTools device emulation at DPR 2 (
 Predict first, then check. E1–E10 were measured in Chrome 153.
 
 **E1.** Candidates 400/800/1600w, `sizes="100vw"`, image `width:100%`. File at viewport 800 for DPR 1 and DPR 2?
-<details><summary>Answer</summary>800w and 1600w.</details>
+<details markdown="1"><summary>Answer</summary>800w and 1600w.</details>
 
 **E2.** Same candidates, `sizes="(width >= 800px) 50vw, 100vw"`. File at 800 and 1200 (DPR 1), and at 1200 (DPR 2)?
-<details><summary>Answer</summary>400w (slot 400), 800w (slot 600), 1600w.</details>
+<details markdown="1"><summary>Answer</summary>400w (slot 400), 800w (slot 600), 1600w.</details>
 
 **E3.** An image CSS-sized at 300px in a 1000px viewport. File with `sizes="100vw"`, with no `sizes`, with `sizes="300px"`?
-<details><summary>Answer</summary>1600w, 1600w, 400w.</details>
+<details markdown="1"><summary>Answer</summary>1600w, 1600w, 400w.</details>
 
 **E4.** `srcset="a 1x, b 2x, c 3x"` for a 400px-wide image. Which file at DPR 1, 2, 3?
-<details><summary>Answer</summary>The 400px, 800px and 1200px files respectively (a, b, c).</details>
+<details markdown="1"><summary>Answer</summary>The 400px, 800px and 1200px files respectively (a, b, c).</details>
 
 **E5.** `<picture>` with sources `(width >= 800px)` then `(width >= 500px)`, fallback `<img>`. Which at 499, 500, 799, 800? What changes if you swap the two sources?
-<details><summary>Answer</summary>fallback, medium, medium, wide. Swapped: the 500px source matches at 800 too, so the wide image is never chosen (first match wins; spec rule, same mechanism as the measured order).</details>
+<details markdown="1"><summary>Answer</summary>fallback, medium, medium, wide. Swapped: the 500px source matches at 800 too, so the wide image is never chosen (first match wins; spec rule, same mechanism as the measured order).</details>
 
 **E6.** `<source type="image/foo">` then `<source type="image/svg+xml">`: which is used?
-<details><summary>Answer</summary>The second.</details>
+<details markdown="1"><summary>Answer</summary>The second.</details>
 
 **E7.** In a 300px container: size of an 800×400 `<img width=800 height=400>` with (a) no CSS, (b) `max-width:100%; height:auto`, (c) `max-width:100%` only?
-<details><summary>Answer</summary>800 × 400, 300 × 150, 300 × 400.</details>
+<details markdown="1"><summary>Answer</summary>800 × 400, 300 × 150, 300 × 400.</details>
 
 **E8.** A not-yet-loaded `<img width=800 height=400>` is `width:300px; height:auto`. Reserved height? Same with CSS `aspect-ratio: 2/1` and no attributes? With neither?
-<details><summary>Answer</summary>150, 150; with neither nothing is reserved (the box was 16px high in my broken-image test).</details>
+<details markdown="1"><summary>Answer</summary>150, 150; with neither nothing is reserved (the box was 16px high in my broken-image test).</details>
 
 **E9.** A 400ms-late image above a paragraph: layout shift with no dimensions, with attributes, with CSS aspect-ratio?
-<details><summary>Answer</summary>0.0571, 0, 0 (value specific to this layout).</details>
+<details markdown="1"><summary>Answer</summary>0.0571, 0, 0 (value specific to this layout).</details>
 
 **E10.** 400×200 image (left half red, right half blue) in a 200×200 box. What is visible with `contain`, `cover; object-position: left`, `none`?
-<details><summary>Answer</summary>`contain`: the whole image with white bars top and bottom; `cover` + `left`: only red; `none`: the centre 200px (red left half of the box, blue right half).</details>
+<details markdown="1"><summary>Answer</summary>`contain`: the whole image with white bars top and bottom; `cover` + `left`: only red; `none`: the centre 200px (red left half of the box, blue right half).</details>
 
 ---
 

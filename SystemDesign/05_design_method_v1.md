@@ -328,16 +328,19 @@ Score each 0 (missing), 1 (present), 2 (justified with evidence or a number).
 
 **Level 2**
 
+{:start="3"}
 3. Change one input: the average file becomes 500 MB. Redo the estimate and say what changes.
 4. Change one rule: "on time" means the upload *finished* before the deadline. What must the system record, and who is the authority on that time?
 
 **Level 3**
 
+{:start="5"}
 5. Review: "We will use Kafka, DynamoDB and 6 services for submissions." Ask five questions before judging.
 6. Debug: intents 15,000, submissions 13,100, storage objects 14,900 after a deadline. What happened, what do you check, what do you tell teachers?
 
 **Level 4 — timed**
 
+{:start="7"}
 7. In 45 minutes, design a **report export service** for a multi-tenant SaaS: users request CSV or PDF exports that can take minutes. Use the seven stages, then score yourself. Send it for review.
 
 ## 9. System design questions

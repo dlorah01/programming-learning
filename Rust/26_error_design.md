@@ -155,7 +155,7 @@ fn f() -> Result<i32, MyErr> {
 fn main() { println!("{:?}", f()); }
 ```
 
-✓ `error[E0277]: `?` couldn't convert the error to `MyErr``, with the note that `?` "implicitly performs a conversion on the error value using the `From` trait". Fix: `impl From<ParseIntError> for MyErr`, or `.map_err(|_| MyErr)?` at the call site. Mixing `Option` and `Result` is also rejected ✓:
+✓ `` error[E0277]: `?` couldn't convert the error to `MyErr` ``, with the note that `?` "implicitly performs a conversion on the error value using the `From` trait". Fix: `impl From<ParseIntError> for MyErr`, or `.map_err(|_| MyErr)?` at the call site. Mixing `Option` and `Result` is also rejected ✓:
 
 ```rust
 fn first_char_upper(s: &str) -> Option<char> {
@@ -169,7 +169,7 @@ fn parse_or_none(s: &str) -> Option<i32> {
 fn main() { println!("{:?} {:?}", first_char_upper("abc"), parse_or_none("1")); }
 ```
 
-✓ `error[E0277]: the `?` operator can only be used on `Option`s, not `Result`s, in a function that returns `Option``. Convert explicitly: `.ok()?` turns a `Result` into an `Option` (and drops the error, so use it only when the reason does not matter), `.ok_or(e)?` / `.ok_or_else(|| e)?` turns an `Option` into a `Result`.
+✓ `` error[E0277]: the `?` operator can only be used on `Option`s, not `Result`s, in a function that returns `Option` ``. Convert explicitly: `.ok()?` turns a `Result` into an `Option` (and drops the error, so use it only when the reason does not matter), `.ok_or(e)?` / `.ok_or_else(|| e)?` turns an `Option` into a `Result`.
 
 **Collecting.** Iterators of `Result` can be collected into a `Result` of a collection: it stops at the first error ✓:
 
@@ -420,7 +420,7 @@ The attributes:
 - `#[error("...")]` writes `Display`; fields are interpolated as `{0}` (tuple) or `{name}` / `{name:?}` (struct variants).
 - `#[source]` marks the field returned by `source()`; so does a field **named `source`**, and `#[from]` (which also generates the `From` impl, and implies `#[source]`). In my mutation test, deleting `#[source]` from a field called `source` changed nothing ✓, while deleting it from a field called `last` broke the chain.
 - `#[error(transparent)]` forwards both `Display` and `source()` to the inner error (so `t.source()` is the inner error's source: `None` for `fmt::Error`). Use it for "wrapper" variants that add nothing.
-- Two `#[from]` variants for the *same* source type cannot coexist, since they would generate two `impl From<ParseIntError> for E`: ✓ `error[E0119]: conflicting implementations of trait `From<ParseIntError>` for type `E``. Then convert manually with `map_err` and attach context (here, which field was parsed).
+- Two `#[from]` variants for the *same* source type cannot coexist, since they would generate two `impl From<ParseIntError> for E`: ✓ `` error[E0119]: conflicting implementations of trait `From<ParseIntError>` for type `E` ``. Then convert manually with `map_err` and attach context (here, which field was parsed).
 - It does **not** change your API: the generated code is plain `impl Display`/`impl Error`/`impl From`, so `thiserror` is an implementation detail and does not appear in your public types.
 
 Two `#[from]` variants with different types work together with `?` in the same function ✓:
@@ -548,7 +548,7 @@ How to read it:
 
 The usual architecture: the library defines its errors; the application's `main` (or each top-level task) uses `anyhow`, adds context as the error travels up, and prints it once. Don't put `anyhow::Error` in a library's public signatures (✓ it is not an `Error`, and callers cannot match on it); don't make a script define six error enums when `anyhow` would do.
 
-**`#[non_exhaustive]` ✓.** Marking a public enum `#[non_exhaustive]` forces downstream `match` expressions to have a wildcard arm. The practical challenge's `ConfigError` has it, and a downstream `match` without `_` fails to compile (✓ `error[E0004]: non-exhaustive patterns: `_` not covered`, noting "`ConfigError` is marked as non-exhaustive"). It is a promise of future variants; use it deliberately.
+**`#[non_exhaustive]` ✓.** Marking a public enum `#[non_exhaustive]` forces downstream `match` expressions to have a wildcard arm. The practical challenge's `ConfigError` has it, and a downstream `match` without `_` fails to compile (✓ `` error[E0004]: non-exhaustive patterns: `_` not covered ``, noting "`ConfigError` is marked as non-exhaustive"). It is a promise of future variants; use it deliberately.
 
 ---
 
@@ -1401,7 +1401,7 @@ mod tests {
 }
 ```
 
-✓ With this exact file: `cargo fmt --check` clean, `cargo clippy --all-targets --locked -- -D warnings` clean, and `cargo test --locked` → 10 unit tests, 1 passing doctest and 1 `compile_fail` doctest passed. In a separate crate that depends on `errlab` I confirmed ✓ that the `compile_fail` program gives `error[E0004]: non-exhaustive patterns: `_` not covered`, with the note that `ConfigError` is marked as non-exhaustive.
+✓ With this exact file: `cargo fmt --check` clean, `cargo clippy --all-targets --locked -- -D warnings` clean, and `cargo test --locked` → 10 unit tests, 1 passing doctest and 1 `compile_fail` doctest passed. In a separate crate that depends on `errlab` I confirmed ✓ that the `compile_fail` program gives `` error[E0004]: non-exhaustive patterns: `_` not covered ``, with the note that `ConfigError` is marked as non-exhaustive.
 
 Mutation checks (each applied to a copy, then `cargo test --lib`):
 

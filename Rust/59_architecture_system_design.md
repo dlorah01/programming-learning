@@ -1001,84 +1001,98 @@ Answers are collapsed.
 The failure the SLO permits (100% minus the objective, over the window). Spent budget justifies slowing releases and prioritizing reliability work; unspent budget is permission to take risk. It turns an argument about opinion into a number.
 </details>
 
+{:start="2"}
 2. **Why is retrying dangerous, and how do you make it safe?**
 <details markdown="1"><summary>Answer</summary>
 
 It multiplies load on a failing dependency and repeats non-idempotent effects. Retry only safe or idempotent operations, back off exponentially with jitter, stop at a deadline, cap retries with a budget, and retry in one layer only.
 </details>
 
+{:start="3"}
 3. **Why add jitter?**
 <details markdown="1"><summary>Answer</summary>
 
 Clients that failed together would otherwise retry together at every step, creating synchronized spikes. Randomizing the delay spreads the load.
 </details>
 
+{:start="4"}
 4. **Explain a circuit breaker's three states.**
 <details markdown="1"><summary>Answer</summary>
 
 Closed: calls pass and consecutive failures are counted. Open: calls are refused until a timer. Half-open: a limited number of probe calls test recovery; success closes, failure re-opens.
 </details>
 
+{:start="5"}
 5. **How does an idempotency key work, and what can go wrong?**
 <details markdown="1"><summary>Answer</summary>
 
 The client sends a stable key per intent; the server stores key, request fingerprint and result, and replays the result on repeats. Wrong: key reuse with a different body (reject), concurrent duplicates (in-progress state), crash between effect and record (do both in one transaction), unbounded storage (TTL).
 </details>
 
+{:start="6"}
 6. **Token bucket versus fixed window?**
 <details markdown="1"><summary>Answer</summary>
 
 A fixed window can admit twice the limit across a boundary. A bucket allows a sustained rate plus a bounded burst and smooths the boundary. A sliding log is exact but stores one timestamp per request.
 </details>
 
+{:start="7"}
 7. **What is load shedding and when do you do it?**
 <details markdown="1"><summary>Answer</summary>
 
 Refusing some work early when demand exceeds capacity so the rest meets its deadline. Do it at the edge, by priority and deadline, before queues grow; unbounded queues convert overload into latency for everyone.
 </details>
 
+{:start="8"}
 8. **Why does `hash(key) % N` fail when N changes, and what is the fix?**
 <details markdown="1"><summary>Answer</summary>
 
 Almost every key maps to a different server (4005 of 5000 in the lesson's run for 4 to 5). Consistent hashing puts nodes and keys on a ring so only about 1/N of the keys move; virtual nodes even out the load.
 </details>
 
+{:start="9"}
 9. **State Little's law and use it.**
 <details markdown="1"><summary>Answer</summary>
 
 Average number in the system = arrival rate × average time in the system. 1000 requests per second at 200 ms means about 200 in flight, so you need at least that many connections or workers.
 </details>
 
+{:start="10"}
 10. **Why use percentiles instead of the mean?**
 <details markdown="1"><summary>Answer</summary>
 
 The mean hides the tail that users feel and that cascades through fan-out calls; a service with a good mean can have a terrible p99. Keep histograms; do not average percentiles.
 </details>
 
+{:start="11"}
 11. **What makes an alert good?**
 <details markdown="1"><summary>Answer</summary>
 
 It signals user-visible symptoms, is actionable, and has few false positives. Multi-window burn-rate alerts page only when both a short and a long window burn the budget fast.
 </details>
 
+{:start="12"}
 12. **What do you look for first in a code review?**
 <details markdown="1"><summary>Answer</summary>
 
 What the change is for, then failure paths, limits, arithmetic and units, concurrency, security, whether the tests can fail, and how it is operated. Style is automated.
 </details>
 
+{:start="13"}
 13. **Monolith or microservices?**
 <details markdown="1"><summary>Answer</summary>
 
 Start with a modular monolith unless independent deployment or scaling is a real need; microservices add network failure, versioning and operational cost. Split along data ownership, not org charts.
 </details>
 
+{:start="14"}
 14. **Two 99.9% services in series: what is the availability?**
 <details markdown="1"><summary>Answer</summary>
 
 About 99.8% (998 001 ppm), if failures are independent. Redundant components in parallel multiply the *unavailability* instead, but shared causes break the independence assumption.
 </details>
 
+{:start="15"}
 15. **How would you design a rate limiter for 1M users?**
 <details markdown="1"><summary>Answer</summary>
 

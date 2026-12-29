@@ -110,7 +110,7 @@ fn add(a: i32, b: i32) -> i32 {
 }
 ```
 
-✓ `error[E0308]: mismatched types ... expected `i32`, found `()``, with the helpful note "implicitly returns `()` as its body has no tail or `return` expression" and "help: remove this semicolon to return this value". The `;` turns the value into a discarded statement; the body then has type `()`.
+✓ `` error[E0308]: mismatched types ... expected `i32`, found `()` ``, with the helpful note "implicitly returns `()` as its body has no tail or `return` expression" and "help: remove this semicolon to return this value". The `;` turns the value into a discarded statement; the body then has type `()`.
 
 ### 2.2 `if` is an expression, so branches must agree
 
@@ -122,13 +122,13 @@ fn main() {
 }
 ```
 
-✓ `error[E0308]: `if` and `else` have incompatible types` ("expected `&str`, found integer"). And the condition must be a `bool` — there is no truthiness:
+✓ `` error[E0308]: `if` and `else` have incompatible types `` ("expected `&str`, found integer"). And the condition must be a `bool` — there is no truthiness:
 
 ```rust
 fn main() { let n = 1; if n { println!("yes"); } }
 ```
 
-✓ `error[E0308]: mismatched types ... expected `bool`, found integer`. If an `if` has no `else`, the `if` block must have type `()`.
+✓ `` error[E0308]: mismatched types ... expected `bool`, found integer ``. If an `if` has no `else`, the `if` block must have type `()`.
 
 **Design rationale.** Making blocks and conditionals expressions removes a class of temporaries (`let mut s; if c { s = ...; } else { s = ...; }`) and lets values be initialized once and left immutable (Lesson 04). Disallowing integer truthiness eliminates `if (x = 0)`-style accidents and C's implicit "non-zero means true" ambiguity.
 
@@ -380,7 +380,7 @@ What to notice:
   }
   ```
 
-  ✓ `error[E0502]: cannot borrow `v` as mutable because it is also borrowed as immutable`. The reason is physical: `push` may reallocate the buffer, which would leave `first` pointing at freed memory. Rust forbids that at compile time (Lesson 10).
+  ✓ `` error[E0502]: cannot borrow `v` as mutable because it is also borrowed as immutable ``. The reason is physical: `push` may reallocate the buffer, which would leave `first` pointing at freed memory. Rust forbids that at compile time (Lesson 10).
 
 **Performance.** Bounds checks cost a compare and a branch per indexed access, and often are removed by the optimizer when it can prove the index is in range (for example in `for x in &slice` loops or after an up-front length assertion). Idiomatic fixes for hot loops are iterator adapters, `chunks`/`windows`, or one `assert!(i < s.len())` before several accesses; **measure** before restructuring code for this (Lesson 41). Never reach for `get_unchecked` to "remove the check" without profiling and a safety argument: an out-of-bounds unchecked access is undefined behavior (Lesson 36).
 

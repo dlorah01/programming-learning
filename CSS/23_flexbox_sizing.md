@@ -550,7 +550,7 @@ function flexModel(W, items) {
 
 **E10 — Card grid.** A 400px container with `gap: 20px`. Make four cards three per row (items 120px wide) and say where card 4 goes. Then switch to `flex: 1 1 150px` with five cards and predict the widths. Finally write the Tailwind classes for `flex: 1`, `flex: auto`, `flex: none`, `flex-grow: 0`, `flex-shrink: 0`, `min-width: 0`.
 
-<details>
+<details markdown="1">
 <summary>Self-check answers (open only after attempting)</summary>
 
 - **E1:** `1` → `1 1 0%`; `auto` → `1 1 auto`; `none` → `0 0 auto`; `0` → `0 1 0%`; `10px` → `1 1 10px`; `1 100px` → `1 1 100px` (all measured). Only `auto` and `none` leave the basis `auto`.

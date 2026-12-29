@@ -438,34 +438,34 @@ Cross-origin stylesheets cannot be read; the helper reports them as unreadable. 
 Predict first, then check. E1–E10 were measured in Chrome 153.
 
 **E1.** At a 600px viewport, which are true: `(min-width:600px)`, `(max-width:600px)`, `(width<600px)`, `(width>=600px)`, `(width>600px)`?
-<details><summary>Answer</summary>True, true, false, true, false.</details>
+<details markdown="1"><summary>Answer</summary>True, true, false, true, false.</details>
 
 **E2.** `(max-width: 599.98px)` at 599, 600 and 601? Rewrite `(min-width:400px) and (max-width:800px)` with the range syntax.
-<details><summary>Answer</summary>True, false, false. `(400px <= width <= 800px)` (true at 599, 600 and 601, the three points I measured).</details>
+<details markdown="1"><summary>Answer</summary>True, false, false. `(400px <= width <= 800px)` (true at 599, 600 and 601, the three points I measured).</details>
 
 **E3.** Mobile-first block: 1 column, 2 columns at `>= 600px`, 3 at `>= 900px`. Columns at 500, 700 and 1000?
-<details><summary>Answer</summary>1, 2 and 3.</details>
+<details markdown="1"><summary>Answer</summary>1, 2 and 3.</details>
 
 **E4.** `html { font-size: 20px }`, viewport 700px, `(min-width: 40em)`: true or false, and what is the breakpoint in px?
-<details><summary>Answer</summary>True; the breakpoint is 640px (16px × 40), not 800.</details>
+<details markdown="1"><summary>Answer</summary>True; the breakpoint is 640px (16px × 40), not 800.</details>
 
 **E5.** Mobile emulation, 390px device: `innerWidth` with no meta; with `width=device-width`; with `width=600`?
-<details><summary>Answer</summary>980; 390; 600 (and the visual viewport scale is about 0.65).</details>
+<details markdown="1"><summary>Answer</summary>980; 390; 600 (and the visual viewport scale is about 0.65).</details>
 
 **E6.** Valid or `not all`: `min-width:600px`; `(min-width:600px) and not (hover:hover)`; `(width<400px) or (width>800px)`?
-<details><summary>Answer</summary>`not all`; `not all`; valid.</details>
+<details markdown="1"><summary>Answer</summary>`not all`; `not all`; valid.</details>
 
 **E7.** Orientation at 800×600, 600×800 and 600×600?
-<details><summary>Answer</summary>Landscape, portrait, portrait.</details>
+<details markdown="1"><summary>Answer</summary>Landscape, portrait, portrait.</details>
 
 **E8.** Touch mobile emulation at DPR 2: `(hover: none)`, `(pointer: coarse)`, `(min-resolution: 2dppx)`, `(min-resolution: 192dpi)`, `(min-resolution: 3dppx)`?
-<details><summary>Answer</summary>True, true, true, true, false.</details>
+<details markdown="1"><summary>Answer</summary>True, true, true, true, false.</details>
 
 **E9.** A `change` listener on `(min-width: 800px)`; the viewport goes 1000 → 700 → 900 → 950. How many events and with what values?
-<details><summary>Answer</summary>Two: `false` (at 700) and `true` (at 900). 950 does not fire.</details>
+<details markdown="1"><summary>Answer</summary>Two: `false` (at 700) and `true` (at 900). 950 does not fire.</details>
 
 **E10.** A visible 15px scrollbar and an 800px window: `innerWidth`, `clientWidth`, `(width: 800px)`?
-<details><summary>Answer</summary>800, 785 and true. (The 15px scrollbar is specific to my environment.)</details>
+<details markdown="1"><summary>Answer</summary>800, 785 and true. (The 15px scrollbar is specific to my environment.)</details>
 
 ---
 

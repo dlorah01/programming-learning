@@ -465,7 +465,7 @@ Implement **fulfilment integrity** on the simplified tables of Section 7.2 and e
 4. A `SECURITY DEFINER` function `ship_order_line(...)` that application roles call instead of writing to the tables, with a fixed `search_path` and no `PUBLIC` execute.
 5. A test script with at least six transactions: three valid, three violating (name the expected error for each).
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **Ran in this lesson:** the insert-time "at least one line" trigger, the "not over ordered" trigger on insert/update, the three-transaction test (no lines → error; valid; over-limit → error), the transition-table pattern (10 rows in one firing), and a `SECURITY DEFINER` function with `SET search_path` plus `REVOKE ... FROM PUBLIC`. **Not run:** the "last line deleted" trigger, the audit trigger on `ship_line`, the combined `ship_order_line` function and the six-transaction script.

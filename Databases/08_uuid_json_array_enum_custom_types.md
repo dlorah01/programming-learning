@@ -415,7 +415,7 @@ SELECT * FROM tickets WHERE meta->>'owner' = NULL AND priority > '10';
 
 Using the `webhooks` table from 9.3: (a) list paid invoices' ids; (b) total paid amount in USD (numeric, exact); (c) ids whose tags **contain** `"vip"`; (d) the count of webhooks per currency using `->>`; (e) propose two indexes (types and expressions) for (a)–(c) and say how you would verify they help without claiming speedups beforehand.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 ```sql

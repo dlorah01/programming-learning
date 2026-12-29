@@ -15,9 +15,11 @@ title: "Lesson 49 — Consensus, Raft and Paxos"
 1. Why is quorum overlap alone not linearizability?
 <details markdown="1"><summary>Answer</summary>Failed partial writes, concurrency and sloppy quorums (Lesson 48).</details>
 
+{:start="2"}
 2. Why can failure never be detected with certainty?
 <details markdown="1"><summary>Answer</summary>Slow and dead look the same (Lesson 44).</details>
 
+{:start="3"}
 3. Which invariants need coordination?
 <details markdown="1"><summary>Answer</summary>Uniqueness and other "only one" rules.</details>
 

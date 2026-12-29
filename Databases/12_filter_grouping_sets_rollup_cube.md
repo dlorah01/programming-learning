@@ -436,7 +436,7 @@ For **September 2024** (half-open range, UTC) on Meridian v2, produce one result
 
 Requirements: one query, one pass; the grand-total row must be labeled with `GROUPING()`; countries ordered alphabetically with ALL last; and a verification that the country revenues add up to the ALL row.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 ```sql

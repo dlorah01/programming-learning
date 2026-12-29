@@ -68,7 +68,7 @@ impl Speak for Dog { fn speak(&self) -> String { "woof".into() } }
 fn main() { let d: dyn Speak = Dog; }
 ```
 
-✓ `error[E0308]: mismatched types` and `error[E0277]: the size for values of type `dyn Speak` cannot be known at compilation time`. And passing one by value ✓:
+✓ `error[E0308]: mismatched types` and `` error[E0277]: the size for values of type `dyn Speak` cannot be known at compilation time ``. And passing one by value ✓:
 
 ```rust
 trait Speak { fn speak(&self) -> String; }
@@ -76,7 +76,7 @@ fn by_value(s: dyn Speak) {}
 fn main() {}
 ```
 
-✓ `error[E0277]: the size for values of type `(dyn Speak + 'static)` cannot be known at compilation time`. A `dyn Trait` therefore always lives **behind a pointer**: `&dyn Trait`, `&mut dyn Trait`, `Box<dyn Trait>`, `Rc<dyn Trait>`, `Arc<dyn Trait>`, `*const dyn Trait`. This is also why `T: ?Sized` (Lesson 19 §2.2) is how you accept them in generic code.
+✓ `` error[E0277]: the size for values of type `(dyn Speak + 'static)` cannot be known at compilation time ``. A `dyn Trait` therefore always lives **behind a pointer**: `&dyn Trait`, `&mut dyn Trait`, `Box<dyn Trait>`, `Rc<dyn Trait>`, `Arc<dyn Trait>`, `*const dyn Trait`. This is also why `T: ?Sized` (Lesson 19 §2.2) is how you accept them in generic code.
 
 Turning a `Box<Circle>` into a `Box<dyn Shape>` is an **unsizing coercion**: the compiler knows the concrete type at that spot and attaches the extra information a trait object needs. It happens implicitly at `let` bindings with a type annotation, function arguments, and `vec![...]` elements with an annotated element type (as above). The same works for `Rc`, `Arc` and references ✓ (`Rc<dyn Shape>` above).
 
@@ -116,7 +116,7 @@ I did not benchmark any of this; Lesson 41 shows how to measure it properly inst
 
 ## 3. Dyn compatibility: which traits can be `dyn`
 
-Not every trait can build a vtable. A trait is **dyn compatible** when every method can be called through a vtable without knowing `Self`. The rules, with the error the compiler gave me for each ✓ (all are `error[E0038]: the trait `X` is not dyn compatible`, followed by a note explaining which feature is responsible):
+Not every trait can build a vtable. A trait is **dyn compatible** when every method can be called through a vtable without knowing `Self`. The rules, with the error the compiler gave me for each ✓ (all are `` error[E0038]: the trait `X` is not dyn compatible ``, followed by a note explaining which feature is responsible):
 
 | Feature in the trait | Why it breaks | Compiler's reason ✓ |
 |---|---|---|
@@ -138,7 +138,7 @@ impl Gen for S { fn g<T: std::fmt::Debug>(&self, t: T) { println!("{t:?}"); } }
 fn main() { let _x: Box<dyn Gen> = Box::new(S); }
 ```
 
-✓ `error[E0038]: the trait `Gen` is not dyn compatible`. The error appears where you *use* `dyn Gen`, not where you define the trait; defining a non-dyn-compatible trait is perfectly fine and common (`Clone`, `Default`, `Iterator`'s `Self: Sized` methods).
+✓ `` error[E0038]: the trait `Gen` is not dyn compatible ``. The error appears where you *use* `dyn Gen`, not where you define the trait; defining a non-dyn-compatible trait is perfectly fine and common (`Clone`, `Default`, `Iterator`'s `Self: Sized` methods).
 
 A few more examples of the table:
 
@@ -304,7 +304,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0310]: the parameter type `R` may not live long enough` for `find2` only: downcasting needs `R: 'static` (which `R: Any` implies). Second trap, a box inside a box ✓:
+✓ `` error[E0310]: the parameter type `R` may not live long enough `` for `find2` only: downcasting needs `R: 'static` (which `R: Any` implies). Second trap, a box inside a box ✓:
 
 ```rust
 use std::any::Any;
@@ -362,7 +362,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0277]: `dyn Speak` cannot be sent between threads safely`. Write `Box<dyn Speak + Send + Sync>` where you need it ✓ (`Rc<dyn Speak>` with `Rc::clone` printed `woof 2`, and a `Box<dyn Speak + Send + Sync>` moved into `thread::spawn` printed `woof`), or make `Send + Sync` supertraits of your trait so every implementor must be thread-safe (the practical challenge does that). Lesson 22 covers `Send` and `Sync` in depth and Lesson 27 uses them with threads.
+✓ `` error[E0277]: `dyn Speak` cannot be sent between threads safely ``. Write `Box<dyn Speak + Send + Sync>` where you need it ✓ (`Rc<dyn Speak>` with `Rc::clone` printed `woof 2`, and a `Box<dyn Speak + Send + Sync>` moved into `thread::spawn` printed `woof`), or make `Send + Sync` supertraits of your trait so every implementor must be thread-safe (the practical challenge does that). Lesson 22 covers `Send` and `Sync` in depth and Lesson 27 uses them with threads.
 
 ---
 
@@ -407,7 +407,7 @@ fn pick(dog: bool) -> impl Speak { if dog { Dog } else { Cat } }
 fn main() { println!("{}", pick(true).speak()); }
 ```
 
-✓ `error[E0308]: `if` and `else` have incompatible types`. With a trait object ✓:
+✓ `` error[E0308]: `if` and `else` have incompatible types ``. With a trait object ✓:
 
 ```rust
 trait Speak { fn speak(&self) -> String; }
@@ -500,10 +500,10 @@ Try each before opening the answer. They are not marked complete unless you tell
    }
    ```
    `Vec<T>: Clone` needs `T: Clone`, and `Box<dyn Shape>: Clone` now holds.
-5. ✓ `error[E0277]: `dyn Speak` cannot be sent between threads safely`: a bare `dyn Speak` makes no promise about `Send`. Fix 1: annotate the box, `Box<dyn Speak + Send + Sync>` (✓ it compiled and the thread printed `woof`; `Send` alone suffices to move it). Fix 2: make it a supertrait, `trait Speak: Send + Sync`, so every implementor must be thread-safe (✓ the challenge's `Plugin: ... + Send + Sync` worked this way in the debugging challenge).
-6. ✓ `error[E0308]: `if` and `else` have incompatible types`: `impl Speak` stands for **one** hidden concrete type, but the branches return `Dog` and `Cat`. Smallest fix: return `Box<dyn Speak>` and box each branch (✓ printed `woof meow`; call syntax `pick(true).speak()` is unchanged). Alternatives: an enum `Pet { Dog, Cat }` implementing `Speak` (no allocation, closed set), or two functions.
+5. ✓ `` error[E0277]: `dyn Speak` cannot be sent between threads safely`: a bare `dyn Speak `` makes no promise about `Send`. Fix 1: annotate the box, `Box<dyn Speak + Send + Sync>` (✓ it compiled and the thread printed `woof`; `Send` alone suffices to move it). Fix 2: make it a supertrait, `trait Speak: Send + Sync`, so every implementor must be thread-safe (✓ the challenge's `Plugin: ... + Send + Sync` worked this way in the debugging challenge).
+6. ✓ `` error[E0308]: `if` and `else` have incompatible types`: `impl Speak `` stands for **one** hidden concrete type, but the branches return `Dog` and `Cat`. Smallest fix: return `Box<dyn Speak>` and box each branch (✓ printed `woof meow`; call syntax `pick(true).speak()` is unchanged). Alternatives: an enum `Pet { Dog, Cat }` implementing `Speak` (no allocation, closed set), or two functions.
 7. ✓ `struct Holder<'a> { s: Box<dyn Speak + 'a> }` with `fn make<'a>(d: &'a Dog) -> Holder<'a>`. Without it, `Holder { s: Box<dyn Speak> }` means `+ 'static`, and the compiler says `error: lifetime may not live long enough` ("coercion requires that `'a` must outlive `'static`"). Both versions were run.
-8. ✓ `fn find<R: Any>(items: &[Box<dyn Any>]) -> Option<&R> { items.iter().find_map(|i| i.downcast_ref::<R>()) }` returned `Some(5)` for `find::<u8>` on a vector holding `5u8`. Without the bound: `error[E0310]: the parameter type `R` may not live long enough`, because `Any` is only implemented for `'static` types and `downcast_ref` needs that; `R: Any` implies `R: 'static`.
+8. ✓ `fn find<R: Any>(items: &[Box<dyn Any>]) -> Option<&R> { items.iter().find_map(|i| i.downcast_ref::<R>()) }` returned `Some(5)` for `find::<u8>` on a vector holding `5u8`. Without the bound: `` error[E0310]: the parameter type `R` may not live long enough ``, because `Any` is only implemented for `'static` types and `downcast_ref` needs that; `R: Any` implies `R: 'static`.
 
 </details>
 
@@ -529,7 +529,7 @@ Fix it so plugins can be stored as trait objects **and** cloned. Then they add `
 <details markdown="1">
 <summary>Solution</summary>
 
-**Stage 1.** ✓ `error[E0038]: the trait `Plugin` is not dyn compatible`. `Clone` has `Sized` as a supertrait (and `clone` returns `Self`), so any trait that extends it requires `Self: Sized`, which a `dyn Plugin` can't satisfy. Remove `Clone` from the supertraits and use the `clone_box` pattern from §3.2:
+**Stage 1.** ✓ `` error[E0038]: the trait `Plugin` is not dyn compatible ``. `Clone` has `Sized` as a supertrait (and `clone` returns `Self`), so any trait that extends it requires `Self: Sized`, which a `dyn Plugin` can't satisfy. Remove `Clone` from the supertraits and use the `clone_box` pattern from §3.2:
 
 ```rust
 trait Plugin: PluginClone { fn name(&self) -> String; }
@@ -542,9 +542,9 @@ impl Clone for Box<dyn Plugin> {
 }
 ```
 
-**Stage 2.** ✓ With `fn describe<P: Plugin>(p: &P) -> String` and the call `describe(&*b)` (where `b: Box<dyn Plugin>`): `error[E0277]: the size for values of type `dyn Plugin` cannot be known at compilation time`. `&*b` is a `&dyn Plugin`, so `P` would be `dyn Plugin`, but every type parameter is implicitly `Sized`. Relax it (Lesson 19 §2.2): `fn describe<P: Plugin + ?Sized>(p: &P) -> String { p.name() }`.
+**Stage 2.** ✓ With `fn describe<P: Plugin>(p: &P) -> String` and the call `describe(&*b)` (where `b: Box<dyn Plugin>`): `` error[E0277]: the size for values of type `dyn Plugin` cannot be known at compilation time ``. `&*b` is a `&dyn Plugin`, so `P` would be `dyn Plugin`, but every type parameter is implicitly `Sized`. Relax it (Lesson 19 §2.2): `fn describe<P: Plugin + ?Sized>(p: &P) -> String { p.name() }`.
 
-**Stage 3.** ✓ `std::thread::spawn(move || b.name())` fails with `error[E0277]: `dyn Plugin` cannot be sent between threads safely`: a `dyn Plugin` promises nothing about `Send`. Make the guarantee part of the trait, so no implementor can forget it:
+**Stage 3.** ✓ `std::thread::spawn(move || b.name())` fails with `` error[E0277]: `dyn Plugin` cannot be sent between threads safely`: a `dyn Plugin `` promises nothing about `Send`. Make the guarantee part of the trait, so no implementor can forget it:
 
 ```rust
 trait Plugin: PluginClone + Send + Sync { fn name(&self) -> String; }
@@ -982,7 +982,7 @@ mod tests {
 }
 ```
 
-✓ With this exact file: `cargo fmt --check` clean, `cargo clippy --all-targets --locked -- -D warnings` clean, `cargo test --locked` → 10 unit tests, 1 passing doctest and 1 `compile_fail` doctest passed. Two real compiler complaints shaped the final code: my first `find<R: Rule>` failed with `error[E0310]: the parameter type `R` may not live long enough` (fixed with `R: Rule + 'static`, §4.1), and clippy 0.1.97 rejected `t.amount % 2 == 0` in a test closure in favor of `is_multiple_of(2)`. I also mutated the code to check the tests have teeth: replacing `(**rule).as_any()` with `rule.as_any()` in `find` made `find_downcasts_to_the_concrete_rule` fail. In a separate crate I confirmed ✓ that the `compile_fail` doctest's trait gives `error[E0038]: the trait `Visit` is not dyn compatible`; the doctest alone proves only that *some* error occurs.
+✓ With this exact file: `cargo fmt --check` clean, `cargo clippy --all-targets --locked -- -D warnings` clean, `cargo test --locked` → 10 unit tests, 1 passing doctest and 1 `compile_fail` doctest passed. Two real compiler complaints shaped the final code: my first `find<R: Rule>` failed with `` error[E0310]: the parameter type `R` may not live long enough `` (fixed with `R: Rule + 'static`, §4.1), and clippy 0.1.97 rejected `t.amount % 2 == 0` in a test closure in favor of `is_multiple_of(2)`. I also mutated the code to check the tests have teeth: replacing `(**rule).as_any()` with `rule.as_any()` in `find` made `find_downcasts_to_the_concrete_rule` fail. In a separate crate I confirmed ✓ that the `compile_fail` doctest's trait gives `` error[E0038]: the trait `Visit` is not dyn compatible ``; the doctest alone proves only that *some* error occurs.
 
 **Design notes.**
 

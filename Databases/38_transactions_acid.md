@@ -283,7 +283,7 @@ Attempt first; nothing is marked complete until you submit them.
 - V1. Explain ACID using a money transfer.
 - V2. What happens to a transaction when the server crashes before and after `COMMIT` returns?
 
-<details>
+<details markdown="1">
 <summary>Solutions (try first)</summary>
 
 **B1.** Atomicity: all or nothing. Consistency: declared rules hold at commit. Isolation: concurrent transactions don't see each other's partial work (to the chosen level). Durability: committed work survives crashes.
@@ -328,7 +328,7 @@ Implement a **money transfer service** in SQL on a scratch schema:
 5. A test script with at least eight scenarios including: success, insufficient funds, unknown account, same account, duplicate transfer id, a transfer interrupted by a simulated crash (throwaway server only), and a concurrent duplicate request (two sessions).
 6. A note on what is **not** transactional in your design (sequence values, any external notification).
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **Ran in this lesson:** each building block on small tables: statement and transaction atomicity, savepoints, exception-block recovery, deferred constraint failure at commit, transactional DDL, crash recovery, a two-session unique-key wait. **Not run:** the transfer schema, the procedure, the audit-on-reject pattern as a whole, the invariant trigger, the concurrent-duplicate test as a script, and balance-race behaviour (two simultaneous transfers on one account; Lessons 40–43). A good answer keeps the audit insert **outside** the rolled-back savepoint (or writes it after rolling back to the savepoint), tests each scenario with expected error text, and states clearly that sequence gaps and external notifications are not rolled back.

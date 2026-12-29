@@ -136,6 +136,7 @@ Measured through server rendering (`ServerStyleSheet` + `renderToString` for sty
 
 One build each, tree-shaking as esbuild did it; the CSS-in-JS libraries have more features than I imported.
 
+{:start="2"}
 2. **Dynamic values produce rules.** One hundred different widths interpolated into a styled-components template emitted 100 rules (3672 bytes); Emotion produced 100 classes (2316 bytes). The same effect with a custom property (`attrs` setting `--w` in a `style` prop, one rule `width: var(--w)`) emitted **1 rule (151 bytes)** and moved the values into the markup (checks 27 and 28 show the equivalent plain-CSS pair: 100 rules versus 1 rule, both giving the same 100 widths). Tailwind arbitrary values behave like the first case: 100 `w-[Npx]` classes generated 100 rules (2540 bytes) in UnoCSS (measured with UnoCSS only; I did not run the same loop through the Tailwind CLI).
 3. **The work happens in the browser** (or in the server render), so the cost is not in the CSS file. I did **not** measure that cost (no timings), so I make no claim about speed.
 
@@ -482,28 +483,28 @@ There is no row for "best": it depends on team, scale and constraints that this 
 Predict first, then check. E1–E8 were measured in the playground or the tool runs.
 
 **E1.** Do Sass, Less and plain CSS differ in the CSS the browser receives for the button?
-<details><summary>Answer</summary>Not in minified size (403 bytes each) or gzip (253), and not in computed styles (checks 4 to 6).</details>
+<details markdown="1"><summary>Answer</summary>Not in minified size (403 bytes each) or gzip (253), and not in computed styles (checks 4 to 6).</details>
 
 **E2.** Which approach added the most JavaScript, and about how much?
-<details><summary>Answer</summary>styled-components, +27 KB minified and +10.8 KB gzip over React DOM alone (4.5).</details>
+<details markdown="1"><summary>Answer</summary>styled-components, +27 KB minified and +10.8 KB gzip over React DOM alone (4.5).</details>
 
 **E3.** A utility button has `class="text-red-500 text-blue-500"`. Which colour applies?
-<details><summary>Answer</summary>Whichever rule comes later in the generated stylesheet, not the later class (check 24).</details>
+<details markdown="1"><summary>Answer</summary>Whichever rule comes later in the generated stylesheet, not the later class (check 24).</details>
 
 **E4.** An unlayered `.btn { padding: 0 }` and the utility `px-[12px]` in `@layer utilities`. Padding?
-<details><summary>Answer</summary>0: the unlayered rule wins (check 25).</details>
+<details markdown="1"><summary>Answer</summary>0: the unlayered rule wins (check 25).</details>
 
 **E5.** 100 different widths: how many rules in styled-components with a prop interpolation? And with a custom property?
-<details><summary>Answer</summary>100 versus 1 (4.5; checks 27 and 28 show the equivalent plain pair).</details>
+<details markdown="1"><summary>Answer</summary>100 versus 1 (4.5; checks 27 and 28 show the equivalent plain pair).</details>
 
 **E6.** Why did UnoCSS show a black, outset-bordered button at first?
-<details><summary>Answer</summary>The preflights (reset and variables) were switched off; `border` did not set a style and the opacity variables were undefined (4.4, check 13).</details>
+<details markdown="1"><summary>Answer</summary>The preflights (reset and variables) were switched off; `border` did not set a style and the opacity variables were undefined (4.4, check 13).</details>
 
 **E7.** What is the maximum specificity in any of the nine outputs?
-<details><summary>Answer</summary>(0,2,0) (check 18); an artefact (nesting or a marker rule) can make a naive reading say otherwise.</details>
+<details markdown="1"><summary>Answer</summary>(0,2,0) (check 18); an artefact (nesting or a marker rule) can make a naive reading say otherwise.</details>
 
 **E8.** Where does Tailwind move bytes compared with plain CSS?
-<details><summary>Answer</summary>Into the markup: about 12 times more class bytes (check 16).</details>
+<details markdown="1"><summary>Answer</summary>Into the markup: about 12 times more class bytes (check 16).</details>
 
 **E9 (project; you run it).** Take one component of your own, implement it in two approaches you use, and compare minified+gzip CSS, `class` bytes, rule count and, with `meas.py`-style diffing, computed styles. Record numbers and versions. *Not marked complete until you confirm.*
 

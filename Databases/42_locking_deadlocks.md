@@ -269,7 +269,7 @@ Attempt first; nothing is marked complete until you submit them.
 - **V1.** What are the row lock modes and which pairs conflict?
 - **V2.** What is a deadlock and how do you prevent it?
 
-<details>
+<details markdown="1">
 <summary>Solutions (try the exercises first)</summary>
 
 **B1.** `RowExclusiveLock` (observed).
@@ -314,7 +314,7 @@ On a scratch schema build a **seat inventory** with deliberate contention:
 5. Add a second table so two clients can deadlock; reproduce the deadlock and fix it with a consistent order.
 6. Add `lock_timeout` and show the cancellation; write a retry rule for each SQLSTATE you saw (55P03, 40P01).
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **Ran in this lesson:** the pieces on small tables: lock modes, the row-lock matrix, FK locking, waits and blockers, `NOWAIT`/`SKIP LOCKED`/`lock_timeout`, deadlock and ordering fix, lock queue. **Not run:** the `events`/`tickets` schema, the naive overbooking demonstration, the `FOR UPDATE` on the parent row as the fix, and the combined retry script. A good answer locks the **event row** first (all buyers serialise on it), counts under that lock, inserts, commits; shows the second session waiting on `transactionid` and its `pg_blocking_pids`; and retries 40P01 for the **whole** transaction but treats 55P03 as "busy, try later with backoff". Expect your numbers and pids to differ.

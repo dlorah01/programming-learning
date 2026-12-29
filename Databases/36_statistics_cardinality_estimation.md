@@ -288,7 +288,7 @@ Attempt first; nothing is marked complete until you submit them.
 - V1. How does PostgreSQL estimate the rows of `WHERE a = 5 AND b = 5`, and why can it be wrong?
 - V2. What does `ANALYZE` actually do, and why can two runs give different plans?
 
-<details>
+<details markdown="1">
 <summary>Solutions (try first)</summary>
 
 **B1.** `-1`: all values are distinct (a fraction of 1.0 of the rows). `4`: four distinct values.
@@ -332,7 +332,7 @@ Create a table `shipments(id, country, city, carrier, status, created_at)` with 
 4. Show one case where a fix over-corrects (for example `dependencies` on contradictory values).
 5. Write a short maintenance runbook: when to `ANALYZE`, which columns got higher targets, which extended statistics exist and why.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **Ran in this lesson:** each ingredient on `z`, `j1/j2`, `u1/u2` and Meridian (MCV and non-MCV equality, ranges, sampling variation, targets, dependencies/ndistinct/mcv/expression statistics, generic defaults, join estimates). **Not run:** the `shipments` table, a join-order change from extended statistics, and any measurement of `ANALYZE` or planning time. A strong answer documents each mis-estimate, the chosen tool and why a heavier tool would be wasteful (for example `ALTER ... SET STATISTICS` for the skewed `carrier`; `CREATE STATISTICS (dependencies, mcv) ON city, country`; extended statistics on `(status, created_at)` only if the plan is visibly wrong), shows the contradictory-values over-estimate, and ends with a maintenance runbook.

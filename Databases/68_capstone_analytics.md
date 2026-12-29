@@ -436,7 +436,7 @@ SELECT count(*) FROM event WHERE date_trunc('month', occurred_at) = timestamptz 
 **D2.** `CREATE TABLE event_2025_01 PARTITION OF event ...` fails with "updated partition constraint for default partition would be violated by some row". Why, and how do you proceed?
 **D3.** The audit reports "write privilege for postgres on event_2025_01". What happened and how do you prevent it?
 
-<details><summary>Solutions</summary>
+<details markdown="1"><summary>Solutions</summary>
 
 **B1.** *Ran (structure).* One row per **UTC day, event type and country**.
 **B2.** *Ran (R07).* A user active in several types is counted once per type; on 5 March the sum of per-type users was larger than the distinct users of that day.
@@ -484,7 +484,7 @@ SELECT count(*) FROM event WHERE date_trunc('month', occurred_at) = timestamptz 
 
 **Challenge.** Your rollup is refreshed by workers while loaders keep writing. A colleague claims "the design cannot lose a late event". **Write two tests that would show it can**, one deterministic (a forced interleaving) and one statistical (many concurrent sessions), and say what each can and cannot prove. Then write the **nightly audit** that returns rows only when something is wrong or needs a human decision, covering at least: rollup vs facts, dirty days stuck, days with facts but no rollup record, the default partition, a missing partition for next month, rejected rows by reason, orphan users, analyst access to personal columns, `SECURITY DEFINER` without a pinned path or executable by `PUBLIC`, write privileges, and object ownership.
 
-<details><summary>Solution (separated)</summary>
+<details markdown="1"><summary>Solution (separated)</summary>
 
 **The two tests are E3 and E4 (Appendix A.6), both Ran.**
 

@@ -551,34 +551,34 @@ How to use it: change `position-area: top` in the fallback scene to `bottom` and
 Predict first, then check. E1–E8 were measured in Chrome 153 (each is a case in the playground, except E8's numbers, which are from a probe outside the page).
 
 **E1.** Anchor at (300, 200) 100 × 40; box 80 × 30 with `position-area: left`. Where is the box's top-left corner?
-<details><summary>Answer</summary>(220, 205).</details>
+<details markdown="1"><summary>Answer</summary>(220, 205).</details>
 
 **E2.** Same anchor, `position-area: top span-right`. Why x = 300 and not 310?
-<details><summary>Answer</summary>Observed: with the span, the box starts at the anchor's left edge instead of being centred in the single cell. I measured it; I did not look up the alignment rule that produces it.</details>
+<details markdown="1"><summary>Answer</summary>Observed: with the span, the box starts at the anchor's left edge instead of being centred in the single cell. I measured it; I did not look up the alignment rule that produces it.</details>
 
 **E3.** Three list items each have an anchor `--item` and a box anchored to `--item`. All three boxes are at the third item. Fix?
-<details><summary>Answer</summary>`li { anchor-scope: --item }` (tops go from 195, 195, 195 to 115, 155, 195), or unique names.</details>
+<details markdown="1"><summary>Answer</summary>`li { anchor-scope: --item }` (tops go from 195, 195, 195 to 115, 155, 195), or unique names.</details>
 
 **E4.** A popover is opened with `el.showPopover()` and styled `position-area: bottom`. Where does it appear?
-<details><summary>Answer</summary>At the origin (0, 0) unless an anchor is set explicitly; the implicit anchor comes from an invoker.</details>
+<details markdown="1"><summary>Answer</summary>At the origin (0, 0) unless an anchor is set explicitly; the implicit anchor comes from an invoker.</details>
 
 **E5.** `height: 0` to `height: auto` with `transition: height 1s linear` and no `interpolate-size`. How many animations are created?
-<details><summary>Answer</summary>None; the height jumps to the content height.</details>
+<details markdown="1"><summary>Answer</summary>None; the height jumps to the content height.</details>
 
 **E6.** Same transition to `calc-size(auto, size + 50px)` with no `interpolate-size`, sampled at 500ms. Height?
-<details><summary>Answer</summary>75 (content 100 + 50 = 150, half of it).</details>
+<details markdown="1"><summary>Answer</summary>75 (content 100 + 50 = 150, half of it).</details>
 
 **E7.** An auto popover and a hint are open; a second auto popover opens. What is left open?
-<details><summary>Answer</summary>Only the second auto popover; hint and first auto close.</details>
+<details markdown="1"><summary>Answer</summary>Only the second auto popover; hint and first auto close.</details>
 
 **E8.** Hover a `interestfor` link with default delays and read the popover state at 0.1s and 1.3s.
-<details><summary>Answer</summary>Closed, then open (outside the page).</details>
+<details markdown="1"><summary>Answer</summary>Closed, then open (outside the page).</details>
 
 **E9 (design).** Choose a tier, failure mode and pattern for: (a) `corner-shape`, (b) anchored account menu, (c) `interpolate-size` on a FAQ accordion.
-<details><summary>Suggested answer (judgment)</summary>(a) Experimental, cosmetic: ship only as enhancement behind `@supports`. (b) Newly, broken without it: `@supports` plus a base absolute layout, flip fallbacks, tested at the edge. (c) Limited, degraded: opt in under reduced-motion, snaps elsewhere.</details>
+<details markdown="1"><summary>Suggested answer (judgment)</summary>(a) Experimental, cosmetic: ship only as enhancement behind `@supports`. (b) Newly, broken without it: `@supports` plus a base absolute layout, flip fallbacks, tested at the edge. (c) Limited, degraded: opt in under reduced-motion, snaps elsewhere.</details>
 
 **E10 (audit).** Run `emergingReport()` on a sheet with an unguarded `position-area` popover rule. What do you expect?
-<details><summary>Answer</summary>`unguardedAnchorUse` greater than 0, `anchoredPopoverWithoutReset: true` (a defensive flag: the reset is only required for `anchor()` offsets, check 33), and `anchorWithoutFallbacks: true` if no `position-try` is present.</details>
+<details markdown="1"><summary>Answer</summary>`unguardedAnchorUse` greater than 0, `anchoredPopoverWithoutReset: true` (a defensive flag: the reset is only required for `anchor()` offsets, check 33), and `anchorWithoutFallbacks: true` if no `position-try` is present.</details>
 
 *Not confirmed:* none of these are marked completed in the roadmap until you say so.
 

@@ -384,34 +384,34 @@ Combine with `gridReport()` (L25), `trackAudit()` (L26), `areaReport()` (L27) an
 Predict first, then check. E1–E9 were measured in Chrome 153. E10 is a design judgment: there is no single measured answer.
 
 **E1.** Five items, `flex: 1 1 200px`, wrap, in 700px. Then `repeat(auto-fit, minmax(200px, 1fr))`. Item widths on the second line?
-<details><summary>Answer</summary>Flex: two items at 350 (x = 0, 350). Grid: two items at 233.33 (x = 0, 233.33).</details>
+<details markdown="1"><summary>Answer</summary>Flex: two items at 350 (x = 0, 350). Grid: two items at 233.33 (x = 0, 233.33).</details>
 
 **E2.** `width: 50%` on two items: in a 300px flex container; in a 300px grid with tracks `100px 200px`. Widths?
-<details><summary>Answer</summary>Flex: 150 and 150. Grid: 50 and 100.</details>
+<details markdown="1"><summary>Answer</summary>Flex: 150 and 150. Grid: 50 and 100.</details>
 
 **E3.** Shell 300px tall, rows `50px minmax(0, 1fr)`, main with `overflow: auto` holding 1500px of content. Main height? Same with `50px 1fr`?
-<details><summary>Answer</summary>250 and 250 (a scroll container has automatic minimum 0).</details>
+<details markdown="1"><summary>Answer</summary>250 and 250 (a scroll container has automatic minimum 0).</details>
 
 **E4.** Same `50px 1fr`, but main has no overflow. Main height and the shell's `scrollHeight`?
-<details><summary>Answer</summary>1500 and 1550.</details>
+<details markdown="1"><summary>Answer</summary>1500 and 1550.</details>
 
 **E5.** Rows `50px 1fr`, with a child scroller (`height: 100%`) inside a plain main: main height? With `minmax(0, 1fr)`?
-<details><summary>Answer</summary>1500 (blowout). With `minmax(0, 1fr)`: 250, and the child scroller's `scrollHeight` is 1500.</details>
+<details markdown="1"><summary>Answer</summary>1500 (blowout). With `minmax(0, 1fr)`: 250, and the child scroller's `scrollHeight` is 1500.</details>
 
 **E6.** A sticky aside (`top: 0`) in a grid inside a 150px scroller scrolled by 200. Its top when it stretches with no height; with `align-self: start; height: 50px`?
-<details><summary>Answer</summary>−200 (scrolled away) and 0 (stuck).</details>
+<details markdown="1"><summary>Answer</summary>−200 (scrolled away) and 0 (stuck).</details>
 
 **E7.** Two children with `grid-area: 1 / 1`, heights 50 and 80 (the second has `margin-top: 5px`). Container height?
-<details><summary>Answer</summary>85. Both children start at x = 0.</details>
+<details markdown="1"><summary>Answer</summary>85. Both children start at x = 0.</details>
 
 **E8.** 1200px, `repeat(12, minmax(0, 1fr))`, gap 20. Width of a `span 4` and a `span 8` item?
-<details><summary>Answer</summary>386.66 and 793.34 (the 12 tracks are 81.67 each).</details>
+<details markdown="1"><summary>Answer</summary>386.66 and 793.34 (the 12 tracks are 81.67 each).</details>
 
 **E9.** Same grid, `grid-auto-rows: minmax(100px, auto)`, an item with `grid-row: span 2`. Its height?
-<details><summary>Answer</summary>220 (2 × 100 + 20).</details>
+<details markdown="1"><summary>Answer</summary>220 (2 × 100 + 20).</details>
 
 **E10 (judgment).** Pick flex, grid or both and say why: (a) a row of filter chips; (b) a product gallery that must align on every row; (c) a navbar with a right-aligned avatar; (d) a form with labels and fields; (e) an admin shell.
-<details><summary>Suggested answer</summary>(a) flex wrap (content-sized chips; ragged last line is fine). (b) grid `auto-fit`. (c) flex with `margin-inline-start: auto`. (d) grid (shared label column; subgrid if groups are components). (e) grid for the shell, flex inside header/cards. These follow the framework in 4.1; other reasonable answers exist if you can state which sizing authority you chose.</details>
+<details markdown="1"><summary>Suggested answer</summary>(a) flex wrap (content-sized chips; ragged last line is fine). (b) grid `auto-fit`. (c) flex with `margin-inline-start: auto`. (d) grid (shared label column; subgrid if groups are components). (e) grid for the shell, flex inside header/cards. These follow the framework in 4.1; other reasonable answers exist if you can state which sizing authority you chose.</details>
 
 ---
 

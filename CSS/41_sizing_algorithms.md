@@ -555,40 +555,40 @@ Predict first, then check. E1–E12 were measured in Chrome 153 in the playgroun
 Let `T` be the width of a paragraph's text on one line.
 
 **E1.** A `width: max-content` parent contains `<p style="width: 50%">` with that text. Parent width? Child width?
-<details><summary>Answer</summary>`T`; `T / 2`.</details>
+<details markdown="1"><summary>Answer</summary>`T`; `T / 2`.</details>
 
 **E2.** The child has `padding-inline: 10%` instead. Parent width? Does the text wrap?
-<details><summary>Answer</summary>`T` (the percentage adds nothing); yes, it wraps because the content box is narrower than `T`.</details>
+<details markdown="1"><summary>Answer</summary>`T` (the percentage adds nothing); yes, it wraps because the content box is narrower than `T`.</details>
 
 **E3.** A parent of children 100, 150 and 80px wide: `min-content` width for a flex row (`nowrap`), a flex row (`wrap`) and floats?
-<details><summary>Answer</summary>330; 150; 150.</details>
+<details markdown="1"><summary>Answer</summary>330; 150; 150.</details>
 
 **E4.** A `max-content` parent with a child `width: 100px; padding: 10px; border: 2px solid; margin: 5px` (content-box). Parent width?
-<details><summary>Answer</summary>134.</details>
+<details markdown="1"><summary>Answer</summary>134.</details>
 
 **E5.** A 300px-wide image in a `width: min-content` parent: parent width with no styles on the image, and with `max-width: 100%`?
-<details><summary>Answer</summary>300; 0.</details>
+<details markdown="1"><summary>Answer</summary>300; 0.</details>
 
 **E6.** In a `float: left` parent, an image with `width: 50%` (natural 300px): parent width and image width?
-<details><summary>Answer</summary>300; 150.</details>
+<details markdown="1"><summary>Answer</summary>300; 150.</details>
 
 **E7.** A child `height: 50%` in a parent that has only `min-height: 200px`: its height?
-<details><summary>Answer</summary>`auto` (one line of content): the parent's height is not definite.</details>
+<details markdown="1"><summary>Answer</summary>`auto` (one line of content): the parent's height is not definite.</details>
 
 **E8.** An absolutely positioned parent with `top: 0; bottom: 0` in a 300px box: a child `height: 50%`?
-<details><summary>Answer</summary>150.</details>
+<details markdown="1"><summary>Answer</summary>150.</details>
 
 **E9.** A flex row, auto height, with one stretched item and a 100px-tall sibling: the item's child at `height: 50%`?
-<details><summary>Answer</summary>50 (against the stretched height).</details>
+<details markdown="1"><summary>Answer</summary>50 (against the stretched height).</details>
 
 **E10.** `body { height: 100% }` and a child `height: 100%`, no `html` rule, in a 300px frame?
-<details><summary>Answer</summary>One text line (`auto`): the chain is broken at `html`. With `html, body { height: 100% }`: 300.</details>
+<details markdown="1"><summary>Answer</summary>One text line (`auto`): the chain is broken at `html`. With `html, body { height: 100% }`: 300.</details>
 
 **E11.** Parent 300px wide; child with 10px side margins. Content width with `width: 100%`, with `width: stretch`?
-<details><summary>Answer</summary>300 (overflowing the margin box); 280.</details>
+<details markdown="1"><summary>Answer</summary>300 (overflowing the margin box); 280.</details>
 
 **E12.** `contain: size` on an empty-content block with `contain-intrinsic-size: 200px 100px`: height? width? As an `inline-block` with `80px 40px`?
-<details><summary>Answer</summary>Height 100; width the stretched block width; as an inline-block 80 by 40.</details>
+<details markdown="1"><summary>Answer</summary>Height 100; width the stretched block width; as an inline-block 80 by 40.</details>
 
 ---
 

@@ -367,7 +367,7 @@ Attempt first; nothing is marked complete until you submit them.
 - **D2.** The database disk is filling and `pg_replication_slots` shows an inactive slot. What do you do, and what is the cost of each option?
 - **D3.** After a restart, an `UPDATE` hangs on a row no session is holding. What do you check?
 
-<details>
+<details markdown="1">
 <summary>Solutions (try first)</summary>
 
 **B1.** Writing to two systems that do not share a transaction, so a failure between the writes leaves them inconsistent (section 1).
@@ -422,7 +422,7 @@ On a scratch schema build a **small order-event pipeline** and break it on purpo
 8. Prepare a transaction, restart, and finish it.
 9. Reset every setting, drop the slot, and write one page: delivery, ordering, freshness, failure handling and rebuild for each flow, as in section 7.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **Ran in this lesson:** the dual-write failure (file append plus failed commit); the outbox cursor loss and the flag query; an inbox with redelivery against a handler without one; two relays with `SKIP LOCKED`; an event store with a stale-writer error, a racing duplicate-key error, a fold and an as-of-version fold, tampering and the immutability triggers, a compensating event; an asynchronous projection with a checkpoint (staleness, rebuild, double counting, a version guard); a materialized view refresh with and without a unique index; a synchronous projection by trigger; logical decoding with `test_decoding` (change types, rollback, `TRUNCATE`, replica identity, peek and get, DDL absence, commit order, slot retention); a prepared transaction (lock held, restart, `COMMIT PREPARED`, `ROLLBACK PREPARED`).

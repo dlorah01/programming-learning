@@ -290,7 +290,7 @@ Attempt first; nothing is marked complete until you submit them.
 - **V1.** What is TOAST and when does it matter?
 - **V2.** What does autovacuum do, and how do you tune it for a large table?
 
-<details>
+<details markdown="1">
 <summary>Solutions (try the exercises first)</summary>
 
 **B1.** The 24-byte page header (including `lower`/`upper`/`special`) followed by 4-byte line pointers to the tuples.
@@ -335,7 +335,7 @@ On a scratch schema, build a **table health report**:
 5. Set per-table autovacuum parameters so that it triggers at about 1% dead tuples, update rows, and show `autovacuum_count` increasing.
 6. A short note stating what you would monitor in production and which of your results would not carry over (for example your data distribution).
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **Ran in this lesson:** each ingredient separately on small tables: page header and tuple sizes, fillfactor effects, TOAST column sizes and chunks, update behaviour of toasted columns, `VACUUM` versus `VACUUM FULL` page counts, `pgstattuple` before/after, `ANALYZE` effects, a per-table autovacuum trigger, `VACUUM (FREEZE)` ages. **Not run:** the 100,000-row `events` schema, the 1% large-payload mix, and the combined report. A good answer prints each metric with the query that produced it, shows the HOT difference between the two fillfactors, explains why the delete of the oldest rows frees space for reuse but may not shrink the file, and states that all numbers depend on your row sizes and data. Expect your values to differ from mine.

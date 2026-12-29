@@ -410,7 +410,7 @@ Attempt first; nothing is marked complete until you submit them.
 - **D2.** On the sharded table, `WHERE customer_id = 1677` returns nothing for an order you can find by `id`. What happened, and how do you repair it?
 - **D3.** `ALTER TABLE ... ATTACH PARTITION` takes minutes and blocks other work. What do you inspect, and what do you change?
 
-<details>
+<details markdown="1">
 <summary>Solutions (try first)</summary>
 
 **B1.** Partitioning (one huge table, key-based queries, cheap retention); read replicas (read load, tolerating staleness); sharding (writes or data beyond one server). Section 1.
@@ -464,7 +464,7 @@ Design and test a **scale-out plan for Meridian's `orders`** as if it had grown 
 7. Build a standby; show a stale read; show the LSN-token wait and `remote_apply`; show `target_session_attrs` routing.
 8. Write a one-page recommendation: what you would do first, second and third for a thousand-fold growth, and what you would measure before each step.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **Ran in this lesson:** copy-and-swap to a partitioned twin with counts per partition; the composite-key and foreign-key errors; `pg_stats` before and after `ANALYZE`; `ATTACH` with and without a `CHECK` and a default partition (with `debug1` messages); `DETACH CONCURRENTLY` in three situations; lock modes of attach and detach; pruning at 12 partitions (key, non-key, function over key, stable expression); the time-zone boundary effect; an idempotent partition helper and a naming collision; partition-wise aggregate and join plans; a two-database `postgres_fdw` router (routing counts, `EXPLAIN (VERBOSE)` for five query shapes, duplicate ids, a failed two-shard commit, a shard-key update, DDL mismatch, hash modulus movement); a streaming standby with an artificial apply delay (stale read, LSN comparison, `on` versus `remote_apply`, standby outage, `target_session_attrs`).

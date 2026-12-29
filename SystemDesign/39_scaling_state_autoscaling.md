@@ -15,9 +15,11 @@ title: "Lesson 39 — Vertical and horizontal scale, state and autoscaling"
 1. What happens to latency as utilization approaches 100%?
 <details markdown="1"><summary>Answer</summary>Queueing grows steeply (Lesson 10).</details>
 
+{:start="2"}
 2. Why does one Node process not use all cores for JavaScript?
 <details markdown="1"><summary>Answer</summary>Its JavaScript runs on one event loop thread; use more processes or worker threads (Lesson 7).</details>
 
+{:start="3"}
 3. Why is in-memory session state a problem behind a balancer?
 <details markdown="1"><summary>Answer</summary>Requests must return to the same instance, and the state dies with it (Lesson 37).</details>
 

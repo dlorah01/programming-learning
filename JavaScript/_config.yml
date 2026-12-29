@@ -7,5 +7,5 @@ plugins:
   - jekyll-seo-tag
 
 header_pages:
-  - 00-roadmap.md
-  - 13-exercises-answer-key.md
+  - 00_roadmap.md
+  - 13_exercises_answer_key.md

@@ -408,7 +408,7 @@ Attempt first; nothing is marked complete until you submit them.
 - **D2.** A definer function worked for months, then returned results from the wrong table for one user. List two causes and how to prove each.
 - **D3.** The audit table has no rows for a bulk delete done by a DBA. List three reasons.
 
-<details>
+<details markdown="1">
 <summary>Solutions (try first)</summary>
 
 **B1.** User data is spliced into SQL text, so the server cannot tell it from your code.
@@ -460,7 +460,7 @@ On a scratch schema build a **hardened support portal API** for a small `tickets
 6. Encrypt one column with `pgcrypto`, and show where the key appears in the log; then describe how the application would avoid it.
 7. A short threat-model paragraph: what each control defends against and what it does not.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **Ran in this lesson:** each ingredient separately: concatenation, `USING`, `format('%L'/'%I')`, allow-list sorting, blind `CASE`, stacked statements, simple versus extended protocol, definer functions, `search_path` hijack and fix, `pg_temp` shadowing, injection inside a definer function, TLS enablement and `sslmode` results, `pgcrypto` hashing and column encryption, key exposure in the log, trigger audit (rollback, `TRUNCATE`, `session_replication_role`), event triggers, and server logging. **Not run:** the `tickets` portal as a whole, the combined role-and-function design, `pgaudit`, client certificates, `sql_drop` event triggers and any performance measurement. A good answer: the function owner has only the column grants it needs; the function sets `search_path = pg_catalog, pg_temp` and qualifies every name; the sort is an allow-list; the audit insert uses `session_user`; and the threat model states honestly that column encryption does not defend against someone who can read the logs or run as superuser. State the outputs **you** observed; expect them to differ from mine.

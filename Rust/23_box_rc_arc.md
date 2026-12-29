@@ -58,7 +58,7 @@ enum List { Cons(i32, List), Nil }
 fn main() {}
 ```
 
-✓ `error[E0072]: recursive type `List` has infinite size`, with the help "insert some indirection (e.g., a `Box`, `Rc`, or `&`) to break the cycle". `Cons(i32, Box<List>)` has a known size: an `i32` plus a pointer, 16 bytes with padding ✓. Trees and linked lists use `Option<Box<Node>>` (`None` is the end).
+✓ `` error[E0072]: recursive type `List` has infinite size ``, with the help "insert some indirection (e.g., a `Box`, `Rc`, or `&`) to break the cycle". `Cons(i32, Box<List>)` has a known size: an `i32` plus a pointer, 16 bytes with padding ✓. Trees and linked lists use `Option<Box<Node>>` (`None` is the end).
 
 ### 2.2 Moving in and out, and deref coercion
 
@@ -75,7 +75,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0507]: cannot move out of an `Rc``. (An `Rc` may have other owners, so it cannot give the value away; `Rc::try_unwrap` is the controlled way, §3.) Using a box after moving it is the ordinary E0382 ✓: `let c = b; println!("{b}");` gives `error[E0382]: borrow of moved value: `b``. `b.clone()` makes a deep copy (a new allocation) when `T: Clone`.
+✓ `` error[E0507]: cannot move out of an `Rc` ``. (An `Rc` may have other owners, so it cannot give the value away; `Rc::try_unwrap` is the controlled way, §3.) Using a box after moving it is the ordinary E0382 ✓: `let c = b; println!("{b}");` gives `` error[E0382]: borrow of moved value: `b` ``. `b.clone()` makes a deep copy (a new allocation) when `T: Clone`.
 
 **Deref coercion** (Lesson 11) lets a `&Box<String>` or `&Rc<String>` be passed where `&str` is expected ✓:
 
@@ -289,7 +289,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0596]: cannot borrow data in an `Rc` as mutable`. Two ways to get mutation, both ✓:
+✓ `` error[E0596]: cannot borrow data in an `Rc` as mutable ``. Two ways to get mutation, both ✓:
 
 ```rust
 use std::rc::Rc;
@@ -494,9 +494,9 @@ It does not compile. Fix it so the program prints a bumped value while another h
 <details markdown="1">
 <summary>Solution</summary>
 
-**Stage 1.** ✓ `error[E0072]: recursive type `Node` has infinite size`. `Node` contains an `Option<Node>` and so contains itself. The type errors are reported first, so you see only this one. Add indirection: `next: Option<Box<Node>>`.
+**Stage 1.** ✓ `` error[E0072]: recursive type `Node` has infinite size ``. `Node` contains an `Option<Node>` and so contains itself. The type errors are reported first, so you see only this one. Add indirection: `next: Option<Box<Node>>`.
 
-**Stage 2.** ✓ With `Box`, the type is fine and the remaining errors appear together: `error[E0594]: cannot assign to data in an `Rc`` (for `shared.value += 1`) and `error[E0507]: cannot move out of an `Rc`` (for `let owned: Node = *shared;`). `Rc` is shared ownership: it gives out only `&Node`, so it can neither be mutated through nor moved out of while other owners may exist.
+**Stage 2.** ✓ With `Box`, the type is fine and the remaining errors appear together: `` error[E0594]: cannot assign to data in an `Rc` `` (for `shared.value += 1`) and `` error[E0507]: cannot move out of an `Rc` `` (for `let owned: Node = *shared;`). `Rc` is shared ownership: it gives out only `&Node`, so it can neither be mutated through nor moved out of while other owners may exist.
 
 **Fix.** To mutate, use clone-on-write (`Node` must be `Clone`); to move out, require uniqueness:
 
@@ -1022,7 +1022,7 @@ mod tests {
 }
 ```
 
-✓ With this exact file: `cargo fmt --check` clean, `cargo clippy --all-targets --locked -- -D warnings` clean, `cargo test --locked` → 8 unit tests, 1 passing doctest and 1 `compile_fail` doctest passed. Mutation checks: deleting the `Drop` impl of `Stack`, and separately of `PList`, made the million-node test abort with "has overflowed its stack" (SIGABRT). Replacing `Arc::into_inner(ptr)` with `Arc::try_unwrap(ptr).ok()` did **not** make the concurrent test fail in three runs, so that test would not catch this particular regression reliably (§9). In a separate crate I confirmed ✓ that the `compile_fail` program gives `error[E0277]: `Rc<ptrlab::ListNode<u8, RcFamily>>` cannot be sent between threads safely`; the doctest alone proves only that *some* error occurs.
+✓ With this exact file: `cargo fmt --check` clean, `cargo clippy --all-targets --locked -- -D warnings` clean, `cargo test --locked` → 8 unit tests, 1 passing doctest and 1 `compile_fail` doctest passed. Mutation checks: deleting the `Drop` impl of `Stack`, and separately of `PList`, made the million-node test abort with "has overflowed its stack" (SIGABRT). Replacing `Arc::into_inner(ptr)` with `Arc::try_unwrap(ptr).ok()` did **not** make the concurrent test fail in three runs, so that test would not catch this particular regression reliably (§9). In a separate crate I confirmed ✓ that the `compile_fail` program gives `` error[E0277]: `Rc<ptrlab::ListNode<u8, RcFamily>>` cannot be sent between threads safely ``; the doctest alone proves only that *some* error occurs.
 
 **Design notes.**
 

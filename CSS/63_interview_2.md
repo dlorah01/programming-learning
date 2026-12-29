@@ -704,25 +704,25 @@ Engineering judgment about which fits a given page.
 Predict first, then check. E1–E7 are answered by the playground.
 
 **E1.** `#c { width: 50px; --y: 10; width: var(--y)px }` in an 800px page. Width?
-<details><summary>Answer</summary>800: invalid at computed-value time, so `unset`; the 50px is not restored (check D5).</details>
+<details markdown="1"><summary>Answer</summary>800: invalid at computed-value time, so `unset`; the 50px is not restored (check D5).</details>
 
 **E2.** A sticky header inside a wrapper with `overflow: auto`; the window is scrolled by 200. Header's top?
-<details><summary>Answer</summary>−200 (check D3). With `overflow: clip` it would be 0.</details>
+<details markdown="1"><summary>Answer</summary>−200 (check D3). With `overflow: clip` it would be 0.</details>
 
 **E3.** `transition: opacity .3s` while a class change alters width, color and margin-left. How many properties animate?
-<details><summary>Answer</summary>None (check C1).</details>
+<details markdown="1"><summary>Answer</summary>None (check C1).</details>
 
 **E4.** `@media (min-width: 600px) { #a { width: 300px } }` followed by `#a { width: 100px }`. Width at 800px?
-<details><summary>Answer</summary>100 (check C2).</details>
+<details markdown="1"><summary>Answer</summary>100 (check C2).</details>
 
 **E5.** `margin-left: 20px` on a 100px box in a 400px right-to-left container. Where is its left edge?
-<details><summary>Answer</summary>300 (check C3); `margin-right: 20px` moves it to 280.</details>
+<details markdown="1"><summary>Answer</summary>300 (check C3); `margin-right: 20px` moves it to 280.</details>
 
 **E6.** `will-change: opacity` on a card with a fixed child; and `contain: paint` on a card holding a `z-index: 999` child that overlaps a `z-index: 1` header. Where is the fixed child and who is on top?
-<details><summary>Answer</summary>(10, 10) and the header (check C4).</details>
+<details markdown="1"><summary>Answer</summary>(10, 10) and the header (check C4).</details>
 
 **E7.** 200 sections, `content-visibility: auto; contain-intrinsic-size: 10px`. Roughly how many are skipped?
-<details><summary>Answer</summary>40 in this playground (1,200×800 window, 600×400 frame; check P1); yours will differ, but it falls between the 1px result (0) and the 50px result (168).</details>
+<details markdown="1"><summary>Answer</summary>40 in this playground (1,200×800 window, 600×400 frame; check P1); yours will differ, but it falls between the 1px result (0) and the 50px result (168).</details>
 
 **E8 (project; you run it).** Review this stylesheet as if it were a pull request. Write a comment for each defect you find (defect, measured cost, smallest fix), then run the probes yourself.
 
@@ -738,7 +738,7 @@ Predict first, then check. E1–E7 are answered by the playground.
 .feed section { content-visibility: auto; }
 ```
 
-<details><summary>Model comments (open after you have tried)</summary>
+<details markdown="1"><summary>Model comments (open after you have tried)</summary>
 
 1. `.hero`: `100vw` overflows by the scrollbar width on a page with a vertical scrollbar (D2); use `width: 100%` or nothing.
 2. Button size 16×16 is under 24×24 (A2); `min-width`/`min-height: 24px` or padding.

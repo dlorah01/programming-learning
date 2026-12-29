@@ -348,7 +348,7 @@ For Meridian, the sales team wants **orders per customer** and **last order date
 3. Write the reconciliation query for (b) and (c).
 4. Recommend one version with a justification, and state what evidence would change your mind.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **What I ran (Section 4.3–4.4):** versions (a) and (b) for the **count** only, on scratch copies of the 200,000 orders: (a) read cost for 20 customers was **471** shared hits with a Nested Loop + Bitmap Heap Scan; (b) read cost was **42** hits with an Index Scan, correct after insert/move/delete with the `bump()` trigger and **wrong again** after the trigger was disabled; a plain insert without the trigger left a customer at 20 vs 21. I did **not** run version (c), nor `last_order_at`; those are yours to build and measure.

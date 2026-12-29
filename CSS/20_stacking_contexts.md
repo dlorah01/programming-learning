@@ -420,7 +420,7 @@ I ran this helper in Chrome 153 on `button` (positioned, z-index 9999) inside a 
 
 **E10 — Design a z-index system.** For an app with header, dropdowns, modal, toast and tooltips, propose tokens and describe which components get `isolation: isolate`. Say where the top layer replaces numbers.
 
-<details>
+<details markdown="1">
 <summary><strong>Self-check answers</strong></summary>
 
 - **E1:** Back to front: `z-index: -1` positioned box → in-flow block → float → inline-block (inline content) → positioned `z-index: auto` → positioned `z-index: 2`. (Block < float < inline: block-vs-float and block-vs-inline measured; float-vs-inline is from the standard.)

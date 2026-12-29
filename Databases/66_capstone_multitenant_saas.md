@@ -420,7 +420,7 @@ A good submission includes a failing test written **before** the change, the mig
 **D2.** Tests "`tn_a` cannot `SET ROLE tn_b`" and "`tn_a` cannot write a note for tenant 2" failed in the suite but passed in real logins. Why?
 **D3.** The mutation "`GRANT EXECUTE ON purge_tenant TO PUBLIC`" failed R07 with `got SH103 expected 42501`. What does that tell you?
 
-<details><summary>Solutions (B, P, Q)</summary>
+<details markdown="1"><summary>Solutions (B, P, Q)</summary>
 
 **B1.** The composite foreign key `(tenant_id, project_id) REFERENCES project (tenant_id, id)`; test **C06** (`23503`).
 **B2.** Zero rows and no error (**R09**): `current_tenant()` is `NULL`, so the policy is never true. A malformed value (`'abc'`) raises `22P02` (R10).
@@ -432,7 +432,7 @@ A good submission includes a failing test written **before** the change, the mig
 
 </details>
 
-<details><summary>Solutions (I, A, D)</summary>
+<details markdown="1"><summary>Solutions (I, A, D)</summary>
 
 **I1.**
 ```sql
@@ -470,7 +470,7 @@ WHERE c.relnamespace = 'saas'::regnamespace AND c.relkind = 'r' AND NOT c.relrow
 
 **Brief.** After a deploy, a developer adds a table `tag (tenant_id, id, name, ...)` without RLS and with a foreign key from `task` that does **not** include `tenant_id`. Write a **catalog query suite** that CI runs on every deploy and fails the build when it finds any of: a tenant-scoped table without RLS, RLS enabled with no policy, a foreign key to a tenant-scoped table that does not include `tenant_id` on the child side, a tenant-scoped table whose primary key does not start with `tenant_id`, or a non-owner role with privileges on a tenant-scoped table that has no RLS.
 
-<details><summary>Solution (separated)</summary>
+<details markdown="1"><summary>Solution (separated)</summary>
 
 **Ran** (A.10, against the freshly rebuilt seeded schema). Result, per check:
 

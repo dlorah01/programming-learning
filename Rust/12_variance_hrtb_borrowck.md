@@ -69,7 +69,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0597]: `local` does not live long enough`. The compiler refuses: the **`T` inside `&mut T` is invariant**. The same through a function boundary:
+✓ `` error[E0597]: `local` does not live long enough ``. The compiler refuses: the **`T` inside `&mut T` is invariant**. The same through a function boundary:
 
 ```rust
 fn overwrite<'a>(slot: &mut &'a str, val: &'a str) { *slot = val; }
@@ -190,7 +190,7 @@ fn call_with_local<'x, F>(f: F) -> usize where F: Fn(&'x str) -> usize {
 fn main() { println!("{}", call_with_local(|s| s.len())); }
 ```
 
-✓ `error[E0597]: `s` does not live long enough`. A fixed `'x` outlives the function body; `&s` doesn't.
+✓ `` error[E0597]: `s` does not live long enough ``. A fixed `'x` outlives the function body; `&s` doesn't.
 
 ### HRTB where the output borrows from the input
 
@@ -256,9 +256,9 @@ error[E0502]: cannot borrow `v` as mutable because it is also borrowed as immuta
 
 Other messages from this module, as the compiler actually prints them ✓:
 
-- **Closure borrows:** `error[E0502]: cannot borrow `count` as immutable because it is also borrowed as mutable` with the label "first borrow occurs due to use of `count` in closure". A closure that mutates a captured variable holds a `&mut` to it for as long as the closure is alive: `let mut inc = || count += 1; println!("{count}"); inc();` fails because `inc` is used again at the end.
-- **Move in a loop:** `error[E0382]: use of moved value: `s`` with "value moved here, in previous iteration of loop" and a `help: consider cloning`. The real fix is usually to pass a reference or restructure so the value is consumed once.
-- **Thread closure:** `error[E0373]: closure may outlive the current function, but it borrows `v`` with `help: ... use the `move` keyword`. Here the suggestion is right, if you really want the thread to own `v`.
+- **Closure borrows:** `` error[E0502]: cannot borrow `count` as immutable because it is also borrowed as mutable `` with the label "first borrow occurs due to use of `count` in closure". A closure that mutates a captured variable holds a `&mut` to it for as long as the closure is alive: `let mut inc = || count += 1; println!("{count}"); inc();` fails because `inc` is used again at the end.
+- **Move in a loop:** `` error[E0382]: use of moved value: `s` `` with "value moved here, in previous iteration of loop" and a `help: consider cloning`. The real fix is usually to pass a reference or restructure so the value is consumed once.
+- **Thread closure:** `` error[E0373]: closure may outlive the current function, but it borrows `v` `` with `help: ... use the `move` keyword`. Here the suggestion is right, if you really want the thread to own `v`.
 - **`error: lifetime may not live long enough`** has no code. It says "this function promised A but is returning B"; look at the signature, the labels name which lifetime must outlive which, and check for invariance (Sections 3–4).
 
 Errors in this family often come **in pairs** (the naive `IterMut` below prints a "lifetime may not live long enough" error *and* an E0506 for the same line). Fix the first, recompile, and the second often disappears.
@@ -375,7 +375,7 @@ impl<'a> Iterator for IterMut<'a> {
 fn main() {}
 ```
 
-✓ Two errors: `error: lifetime may not live long enough` ("assignment requires that `'1` must outlive `'a`") and `error[E0506]: cannot assign to `self.next` because it is borrowed`. This is the **debugging challenge** (Section 14). The working version ✓ is in the practical challenge below.
+✓ Two errors: `error: lifetime may not live long enough` ("assignment requires that `'1` must outlive `'a`") and `` error[E0506]: cannot assign to `self.next` because it is borrowed ``. This is the **debugging challenge** (Section 14). The working version ✓ is in the practical challenge below.
 
 ### 7.6 Deep structures and recursive `Drop`
 

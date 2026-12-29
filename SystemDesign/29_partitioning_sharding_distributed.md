@@ -15,9 +15,11 @@ title: "Lesson 29 — Partitioning, sharding and distributed databases"
 1. Do read replicas add write capacity?
 <details markdown="1"><summary>Answer</summary>No. Each replays every write (Lesson 28).</details>
 
+{:start="2"}
 2. Why does column order matter in a composite index?
 <details markdown="1"><summary>Answer</summary>It decides which predicates can narrow the search efficiently (Lesson 26).</details>
 
+{:start="3"}
 3. What limits throughput on one contended row?
 <details markdown="1"><summary>Answer</summary>How long each transaction holds the lock (Lesson 27).</details>
 

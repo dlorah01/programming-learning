@@ -27,24 +27,31 @@ Answer closed-book, then open the answers. Mark each **solid**, **shaky** or **m
 1. Which is worse coupling: sharing a table, or calling a published function?
 <details markdown="1"><summary>Answer</summary>Sharing a table: each module depends on the other's internal structure and rules (Lesson 16).</details>
 
+{:start="2"}
 2. In hexagonal architecture, which way do dependencies point?
 <details markdown="1"><summary>Answer</summary>Toward the domain. It defines ports; adapters implement or call them (Lesson 17).</details>
 
+{:start="3"}
 3. What is a bounded context?
 <details markdown="1"><summary>Answer</summary>The scope in which one model and its terms have one consistent meaning (Lesson 18).</details>
 
+{:start="4"}
 4. What does a modular monolith give up compared with services?
 <details markdown="1"><summary>Answer</summary>Independent deployment, scaling and fault isolation; in exchange it avoids network and distributed-data costs (Lesson 19).</details>
 
+{:start="5"}
 5. Why keyset rather than offset pagination for a deep list?
 <details markdown="1"><summary>Answer</summary>Offset still reads and discards the skipped rows, and pages shift under concurrent changes (Lesson 20).</details>
 
+{:start="6"}
 6. What must commit together for idempotent creation?
 <details markdown="1"><summary>Answer</summary>The key claim, the effect and the stored response (Lesson 21).</details>
 
+{:start="7"}
 7. When does a BFF earn its cost?
 <details markdown="1"><summary>Answer</summary>When clients' data needs diverge and a client team can own the adaptation (Lesson 22).</details>
 
+{:start="8"}
 8. Why is a valid token not enough to return a record?
 <details markdown="1"><summary>Answer</summary>The caller must be allowed to act on that specific object (Lesson 23).</details>
 

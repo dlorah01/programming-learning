@@ -15,9 +15,11 @@ title: "Lesson 65 — Backoff, jitter, circuit breakers, bulkheads, load sheddin
 1. Which operations are safe to retry?
 <details markdown="1"><summary>Answer</summary>Idempotent ones, or those with an idempotency key (Lesson 14).</details>
 
+{:start="2"}
 2. What happens to latency as utilization approaches 100%?
 <details markdown="1"><summary>Answer</summary>Queueing delay grows sharply (Lesson 40).</details>
 
+{:start="3"}
 3. Why is a shared slow dependency dangerous for health checks?
 <details markdown="1"><summary>Answer</summary>Every instance fails at once (Lesson 44).</details>
 

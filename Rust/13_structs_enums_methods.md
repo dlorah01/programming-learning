@@ -72,7 +72,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0382]: borrow of moved value: `a.name``, labeled "value moved here" at the `..a` line. `a.logins` (a `u32`, `Copy`) is still readable ✓; `a.name` was a partial move (Lesson 07). Use `..a.clone()` or `..Default::default()` when you don't want to give up `a`.
+✓ `` error[E0382]: borrow of moved value: `a.name` ``, labeled "value moved here" at the `..a` line. `a.logins` (a `u32`, `Copy`) is still readable ✓; `a.name` was a partial move (Lesson 07). Use `..a.clone()` or `..Default::default()` when you don't want to give up `a`.
 
 ### 2.3 Field errors
 
@@ -85,7 +85,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0063]: missing field `y` in initializer of `P``, `error[E0560]: struct `P` has no field named `z``, `error[E0609]: no field `w` on type `P``. Every field must be initialized; there is no default zero. That is a feature: no struct can ever be observed half-built.
+✓ `` error[E0063]: missing field `y` in initializer of `P` ``, `` error[E0560]: struct `P` has no field named `z` ``, `` error[E0609]: no field `w` on type `P` ``. Every field must be initialized; there is no default zero. That is a feature: no struct can ever be observed half-built.
 
 ### 2.4 Privacy: fields are private to the module by default
 
@@ -103,7 +103,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0616]: field `balance` of struct `Account` is private`. And building one by hand from outside also fails (✓ run separately): `bank::Account { id: 2, balance: 5 }` gives `error[E0451]: field `balance` of struct `Account` is private`. So the only way to get an `Account` is through `new`, which sets the invariants. **If a struct has an invariant ("balance never exceeds the limit", "email contains `@`"), make the fields private and expose constructors and methods that maintain it.** Public fields are right for plain data bundles with no invariants.
+✓ `` error[E0616]: field `balance` of struct `Account` is private ``. And building one by hand from outside also fails (✓ run separately): `bank::Account { id: 2, balance: 5 }` gives `` error[E0451]: field `balance` of struct `Account` is private ``. So the only way to get an `Account` is through `new`, which sets the invariants. **If a struct has an invariant ("balance never exceeds the limit", "email contains `@`"), make the fields private and expose constructors and methods that maintain it.** Public fields are right for plain data bundles with no invariants.
 
 ---
 
@@ -161,7 +161,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0382]: borrow of moved value: `t``, with a note that `into_inner` "takes ownership of the receiver `self`". Used on purpose, this is how the type system encodes "this can happen once" (Lesson 07's `Ticket`, Lesson 15's typestates).
+✓ `` error[E0382]: borrow of moved value: `t` ``, with a note that `into_inner` "takes ownership of the receiver `self`". Used on purpose, this is how the type system encodes "this can happen once" (Lesson 07's `Ticket`, Lesson 15's typestates).
 
 ### Builders: consuming vs `&mut` chaining
 
@@ -231,7 +231,7 @@ fn name(c: Color) -> &'static str { match c { Color::Red => "r", Color::Green =>
 fn main() { println!("{}", name(Color::Blue)); }
 ```
 
-✓ `error[E0004]: non-exhaustive patterns: `Color::Blue` not covered`. When you add a variant later, every `match` that doesn't have a wildcard becomes a compile error pointing at what to update. That is the main reason to avoid `_ =>` arms on enums you own: the wildcard silences exactly the errors you want.
+✓ `` error[E0004]: non-exhaustive patterns: `Color::Blue` not covered ``. When you add a variant later, every `match` that doesn't have a wildcard becomes a compile error pointing at what to update. That is the main reason to avoid `_ =>` arms on enums you own: the wildcard silences exactly the errors you want.
 
 ### Enums as C-like integers
 
@@ -326,7 +326,7 @@ fn main() {
 Two warnings:
 
 1. **Derived ordering is lexicographic in declaration order.** If you reorder the fields (or variants) of a type that derives `Ord`, you change how it sorts, silently. If sort order is part of your behavior (versions, priorities), write a test, or implement `Ord` by hand.
-2. **Floats are not `Eq`/`Ord`.** ✓ `#[derive(PartialEq, PartialOrd, Eq, Ord)] struct Reading { celsius: f64 }` fails with `error[E0277]: the trait bound `f64: Eq` is not satisfied` (and the same for `Ord`). Without `Eq`/`Ord` it compiles, and ✓ `NAN == NAN` is `false` and `partial_cmp` returns `None`. Use `total_cmp` (Lesson 04) or a wrapper type that rejects NaN when you need a total order.
+2. **Floats are not `Eq`/`Ord`.** ✓ `#[derive(PartialEq, PartialOrd, Eq, Ord)] struct Reading { celsius: f64 }` fails with `` error[E0277]: the trait bound `f64: Eq` is not satisfied `` (and the same for `Ord`). Without `Eq`/`Ord` it compiles, and ✓ `NAN == NAN` is `false` and `partial_cmp` returns `None`. Use `total_cmp` (Lesson 04) or a wrapper type that rejects NaN when you need a total order.
 
 Derive `Copy` only for small, plain-data types where an implicit copy is what you want. A `Copy` type's by-value methods silently work on a copy (see the debugging challenge).
 
@@ -390,7 +390,7 @@ error[E0004]: non-exhaustive patterns: `&_` not covered
    = note: `OrderError` is marked as non-exhaustive, so a wildcard `_` is necessary to match exhaustively
 ```
 
-and trying to assign a private field from outside gave `error[E0616]: field `state` of struct `Order` is private`. The practical challenge's `OrderError` is `#[non_exhaustive]` and its doctest checks that a wildcard-less match does not compile. Use it for error enums and for config/option structs you expect to grow; avoid it for closed sets (`Ordering`-like) where exhaustive matching is the point. (Lesson 33 returns to API evolution and semver.)
+and trying to assign a private field from outside gave `` error[E0616]: field `state` of struct `Order` is private ``. The practical challenge's `OrderError` is `#[non_exhaustive]` and its doctest checks that a wildcard-less match does not compile. Use it for error enums and for config/option structs you expect to grow; avoid it for closed sets (`Ordering`-like) where exhaustive matching is the point. (Lesson 33 returns to API evolution and semver.)
 
 ---
 
@@ -455,7 +455,7 @@ impl Counter { fn inc(mut self) -> u32 { self.n += 1; self.n } }
 fn main() { let c = Counter { n: 0 }; println!("{} {} {}", c.inc(), c.inc(), c.n); }
 ```
 
-✓ It compiles and prints `1 1 0`. Their first attempt (before `mut self`) was `fn inc(self) -> u32 { self.n += 1; self.n }`, which gave ✓ `error[E0594]: cannot assign to `self.n`, as `self` is not declared as mutable`, and the compiler's `help: consider changing this to be mutable` led them to `mut self`. Why is this program wrong although the compiler accepts it, and what is the right fix? What happens if `Counter` is **not** `Copy`?
+✓ It compiles and prints `1 1 0`. Their first attempt (before `mut self`) was `fn inc(self) -> u32 { self.n += 1; self.n }`, which gave ✓ `` error[E0594]: cannot assign to `self.n`, as `self` is not declared as mutable ``, and the compiler's `help: consider changing this to be mutable` led them to `mut self`. Why is this program wrong although the compiler accepts it, and what is the right fix? What happens if `Counter` is **not** `Copy`?
 
 <details markdown="1">
 <summary>Solution</summary>
@@ -469,7 +469,7 @@ impl Counter { fn inc(&mut self) -> u32 { self.n += 1; self.n } }
 fn main() { let mut c = Counter { n: 0 }; println!("{} {} {}", c.inc(), c.inc(), c.n); }
 ```
 
-✓ Prints `1 2 2` (and `c` must be declared `let mut`; without it ✓ `error[E0596]: cannot borrow `c` as mutable, as it is not declared as mutable`). If `Counter` is **not** `Copy`, the buggy version fails loudly instead: ✓ the second `c.inc()` is `error[E0382]: use of moved value: `c``. So `Copy` turned a compile error into a silent logic bug. Lesson: take the receiver the operation *means* (`&mut self` to change in place), be wary of "just add `mut`" fixes, and derive `Copy` only when copies are what you want.
+✓ Prints `1 2 2` (and `c` must be declared `let mut`; without it ✓ `` error[E0596]: cannot borrow `c` as mutable, as it is not declared as mutable ``). If `Counter` is **not** `Copy`, the buggy version fails loudly instead: ✓ the second `c.inc()` is `` error[E0382]: use of moved value: `c` ``. So `Copy` turned a compile error into a silent logic bug. Lesson: take the receiver the operation *means* (`&mut self` to change in place), be wary of "just add `mut`" fixes, and derive `Copy` only when copies are what you want.
 
 </details>
 

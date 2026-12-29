@@ -15,9 +15,11 @@ title: "Lesson 40 — Little's Law, queueing, tail latency and concurrency limit
 1. Define latency and throughput.
 <details markdown="1"><summary>Answer</summary>Time for one operation; operations completed per unit of time (Lesson 10).</details>
 
+{:start="2"}
 2. 580 requests/s held for 8 ms: how many are in flight on average?
 <details markdown="1"><summary>Answer</summary>About 4.6 (Lesson 30).</details>
 
+{:start="3"}
 3. Why did round robin fail with one slow server?
 <details markdown="1"><summary>Answer</summary>That server received more than it could serve, so its queue grew without bound (Lesson 37).</details>
 

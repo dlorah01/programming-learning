@@ -270,16 +270,19 @@ This is for Linux on a local filesystem. It does not coordinate concurrent write
 
 **Level 2**
 
+{:start="3"}
 3. A volume gives 6,000 IOPS and 250 MB/s. What limits 16 KB random reads? 1 MB sequential reads?
 4. An export endpoint loads 80 MB per request. With 20 concurrent requests and a 1 GB limit, what happens?
 
 **Level 3**
 
+{:start="5"}
 5. A service writes orders to a local file, returns 201, and a cron job uploads them every minute. List every way to lose an order and propose a design.
 6. Debug: p99 write latency jumps every few minutes while CPU is low. Give three hypotheses and how to separate them.
 
 **Level 4**
 
+{:start="7"}
 7. Run the three experiments and record results. Change the record size in 5.1 and batch 10 writes per flush. Explain the change.
 
 ## 12. System design questions

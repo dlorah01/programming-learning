@@ -15,9 +15,11 @@ title: "Lesson 52 — Idempotency, deduplication and the limits of exactly-once"
 1. What must an idempotency key record besides the key?
 <details markdown="1"><summary>Answer</summary>A request fingerprint, state and the stored result (Lesson 21).</details>
 
+{:start="2"}
 2. What does an outbox guarantee?
 <details markdown="1"><summary>Answer</summary>The message is eventually published if the state committed; duplicates are possible.</details>
 
+{:start="3"}
 3. Why can a timeout not be read as failure?
 <details markdown="1"><summary>Answer</summary>The work may have happened (Lesson 44).</details>
 

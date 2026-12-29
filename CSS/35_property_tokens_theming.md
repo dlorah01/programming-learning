@@ -519,34 +519,34 @@ How to use it: change `inherits` and watch check 2 fail; remove an initial value
 Predict first, then check. Answers were measured in Chrome 153.
 
 **E1.** Registered `<length>` `--s: 2em` on a 10px parent; a 20px child uses `width: var(--s)`. Width? Unregistered?
-<details><summary>Answer</summary>20px; 40px.</details>
+<details markdown="1"><summary>Answer</summary>20px; 40px.</details>
 
 **E2.** `@property --n { syntax: '<number>'; inherits: true; initial-value: 7 }`, parent `--n: 3`, child `--n: banana`. Child's `--n`? With `inherits: false`?
-<details><summary>Answer</summary>3 (like unset: inherits); 7.</details>
+<details markdown="1"><summary>Answer</summary>3 (like unset: inherits); 7.</details>
 
 **E3.** `@property --w { syntax: '<length>'; inherits: false }` and `p { --w: banana }`. What does `getPropertyValue('--w')` return, and why?
-<details><summary>Answer</summary>`banana`: the rule has no initial value, so it is ignored and the property is unregistered.</details>
+<details markdown="1"><summary>Answer</summary>`banana`: the rule has no initial value, so it is ignored and the property is unregistered.</details>
 
 **E4.** Two `@property --x` rules with initial values 1 then 2, and no `--x` set. Value?
-<details><summary>Answer</summary>2 (the last wins).</details>
+<details markdown="1"><summary>Answer</summary>2 (the last wins).</details>
 
 **E5.** `@property` placed inside a shadow root's `<style>`, then `--x: banana` in that tree. What is stored?
-<details><summary>Answer</summary>`banana`: the registration is ignored.</details>
+<details markdown="1"><summary>Answer</summary>`banana`: the registration is ignored.</details>
 
 **E6.** `CSS.registerProperty` twice with the same name; once with no initial value for `<number>`; once with initial value `1em` for `<length>`. Errors?
-<details><summary>Answer</summary>`InvalidModificationError`; `SyntaxError`; `SyntaxError`.</details>
+<details markdown="1"><summary>Answer</summary>`InvalidModificationError`; `SyntaxError`; `SyntaxError`.</details>
 
 **E7.** Animate `--n` from 0 to 10 over 1000 ms, registered and not. Values at 400 ms and at 500 ms?
-<details><summary>Answer</summary>Registered: 4 and 5. Unregistered: 0 and 10.</details>
+<details markdown="1"><summary>Answer</summary>Registered: 4 and 5. Unregistered: 0 and 10.</details>
 
 **E8.** `color: light-dark(red, blue)` with the browser in dark mode. Colour with no `color-scheme`? With `color-scheme: light dark`? With `only light`?
-<details><summary>Answer</summary>Red; blue; red.</details>
+<details markdown="1"><summary>Answer</summary>Red; blue; red.</details>
 
 **E9.** `--c: light-dark(red, blue)` is declared in a `color-scheme: light` element; a child with `color-scheme: dark` uses `color: var(--c)`. Colour when `--c` is unregistered? When registered as `<color>`?
-<details><summary>Answer</summary>Blue; red.</details>
+<details markdown="1"><summary>Answer</summary>Blue; red.</details>
 
 **E10.** `.root { --b: blue; --a: var(--b) }`, `.dark { --b: red }`, an element in `.dark` uses `color: var(--a)`. Colour? How do you fix it?
-<details><summary>Answer</summary>Blue (`--a` was resolved on `.root`). Declare `--a` again where `--b` changes, for example `.root, .dark { --a: var(--b) }`.</details>
+<details markdown="1"><summary>Answer</summary>Blue (`--a` was resolved on `.root`). Declare `--a` again where `--b` changes, for example `.root, .dark { --a: var(--b) }`.</details>
 
 ---
 

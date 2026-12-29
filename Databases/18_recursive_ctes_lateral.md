@@ -700,7 +700,7 @@ On Meridian v1 and v2.1 (session time zone UTC):
 
 **C.** For customers 1–8, the id of each customer's **latest order in October 2024 (UTC)**; keep customers without one; report how many have none; show the plan shape of the lateral subquery with and without an index on `orders (customer_id, placed_at DESC, id DESC)` (create, `ANALYZE`, compare, drop).
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **A.** Team size (Section 4.5): Ada 3, Alan 1, Grace 1, Don 2, Peggy 1, Jordan 1. Chains (Section 4.3): `Ada Lovelace`, `Ada Lovelace > Alan Turing`, `Ada Lovelace > Grace Hopper`, `Don Draper`, `Don Draper > Peggy Olson`, `Jordan Lee`. Both come from adjacency-list recursion: the first starts from **every** row and carries `root_id`; the second starts from roots and appends names. The roots are `manager_id IS NULL` (Ada, Don, Jordan).

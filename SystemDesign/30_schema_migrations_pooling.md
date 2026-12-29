@@ -15,9 +15,11 @@ title: "Lesson 30 — Schema evolution, zero-downtime migrations and pooling"
 1. What are the steps of expand, migrate, contract?
 <details markdown="1"><summary>Answer</summary>Add the new form, move users to it while measuring, then remove the old one (Lesson 21).</details>
 
+{:start="2"}
 2. Why is a long transaction harmful in PostgreSQL?
 <details markdown="1"><summary>Answer</summary>It can hold locks and keeps old row versions from being vacuumed (Lesson 27).</details>
 
+{:start="3"}
 3. Why can adding app instances hurt a database?
 <details markdown="1"><summary>Answer</summary>Their pools add up to more connections and concurrent work than it handles well (Lessons 10 and 14).</details>
 

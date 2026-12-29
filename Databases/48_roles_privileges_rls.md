@@ -400,7 +400,7 @@ Attempt first; nothing is marked complete until you submit them.
 - **D2.** After `ALTER TABLE ... OWNER TO new_owner` the app starts failing with `permission denied`. What do you inspect and what do you re-grant?
 - **D3.** An RLS policy "works" in psql as `postgres` and does nothing for the app. List three reasons.
 
-<details>
+<details markdown="1">
 <summary>Solutions (try first)</summary>
 
 **B1.** Authentication (`pg_hba.conf`, role attributes); role identity (`pg_auth_members`); privileges (ACLs); row-level security (policies).
@@ -453,7 +453,7 @@ On a scratch schema build a **support-tickets service with least privilege and t
 6. Prove with tests: wrong-tenant insert fails, cross-tenant select returns zero rows, `SELECT *` fails for `tk_report`, an FK note on a hidden ticket succeeds (and say whether that is acceptable here), and a view over `tickets` with and without `security_invoker`.
 7. A short note on how you would add authentication rules (`pg_hba.conf`) for these roles.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **Ran in this lesson:** each ingredient separately: role attributes and membership, inheritance, column privileges, sequence grants, default privileges, grant option and `CASCADE`, `PUBLIC` function execute, `NOLOGIN`, expiry, connection limits, `pg_hba.conf` rules and results, RLS with `USING`/`WITH CHECK`, per-command, restrictive, `FORCE`, `BYPASSRLS`, a setting-based policy, views and FK checks. **Not run:** the `tickets` schema, the combined policy set (including the restrictive `legal_hold` policy), the ordering of default privileges with the real owner, the tests listed in step 6, and any `pg_dump` behavior. A good answer: grants the schema `USAGE` as well as the table rights; uses `current_setting('app.tenant', true)` so unset yields no rows; sets it with `set_config(..., true)` inside each transaction; `FORCE ROW LEVEL SECURITY`; makes the view `security_invoker`; notes the FK covert channel; and writes first-match `pg_hba.conf` lines with `reject` placed above broader ones. State the numbers **you** observed; expect them to differ from mine.

@@ -280,7 +280,7 @@ Attempt first; nothing is marked complete until you submit them.
 - V1. Explain bitmap scans to a colleague who knows only index scans.
 - V2. Why can an index-only scan still read the heap?
 
-<details>
+<details markdown="1">
 <summary>Solutions (try first)</summary>
 
 **B1.** Heap: unordered file of pages holding row versions. TID: `(page, offset)` address of a tuple. Leaf page: B-tree page with `(key, TID)` entries. Root: top page of the tree.
@@ -326,7 +326,7 @@ On a scratch copy of `orders` (200,000 rows) answer, with evidence, for each of 
 
 Deliverables: a table of query, plan before, index proposed, plan after, buffers, index size, and a one-line verdict. Include at least one query where your conclusion is **no index**.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **Not run in this lesson:** I did not run this on Meridian `orders`; the building blocks (selectivity versus scan type, bitmap versus index scan, sargability, size measurement) were run on the synthetic table above. A sound answer:

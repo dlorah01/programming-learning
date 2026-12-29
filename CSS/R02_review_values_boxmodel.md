@@ -56,6 +56,7 @@ Answer each in 1–3 sentences, from memory. Blocks A1–A4 are separated so you
 
 ### A2 — Values, units and color (Lessons 08–10)
 
+{:start="13"}
 13. What is a CSS `px`? What are `em`, `rem`, `ch` and `lh` relative to?
 14. What do `svh`, `lvh` and `dvh` mean, and why do `100vh` and `100vw` misbehave?
 15. What does `%` refer to for `padding-top`, `height`, `line-height` and `translate`? When does a percentage `height` behave like `auto`?
@@ -71,6 +72,7 @@ Answer each in 1–3 sentences, from memory. Blocks A1–A4 are separated so you
 
 ### A3 — Box model and flow (Lessons 11–13)
 
+{:start="25"}
 25. Name the four box areas. What does `box-sizing: border-box` change, and which properties does it apply to?
 26. Write the horizontal constraint equation for a block-level, non-replaced box. What happens when it is over-constrained (ltr)?
 27. In what order are `width`, `min-width` and `max-width` resolved? Who wins when `min-width > max-width`?
@@ -86,6 +88,7 @@ Answer each in 1–3 sentences, from memory. Blocks A1–A4 are separated so you
 
 ### A4 — Spiral back to Module 1 (Lessons 02–04)
 
+{:start="37"}
 37. `li { display: flex }` is in your stylesheet and `<li hidden>` is still visible. Which cascade criterion explains it? What is the least-escalating fix?
 38. `:root { --gap: 1 rem } .x { padding: var(--gap) }`. What is the used padding, and which stage of the pipeline "fails late"?
 39. Compute the specificity of `.card:not(#a, .b) .t`, `:where(.card) .t` and `#hero :is(.a, .b)`.
@@ -431,7 +434,7 @@ Create `r02-lab.html` with the markup below. Write **only the CSS** (in the `<st
 
 ## Answers (open only after you have attempted every part)
 
-<details>
+<details markdown="1">
 <summary><strong>Part A answers</strong></summary>
 
 **A1 — Selectors**
@@ -451,6 +454,7 @@ Create `r02-lab.html` with the markup below. Write **only the CSS** (in the `<st
 
 **A2 — Values, units and color**
 
+{:start="13"}
 13. A CSS pixel is a unit defined by a visual angle (the reference pixel at 96 dpi at arm's length), not a hardware pixel: one CSS px is several device pixels on high-density screens. `em` = the element's own computed `font-size` (for `font-size` itself: the parent's); `rem` = the root element's font-size; `ch` = the advance width of `0` in the element's font; `lh` = the element's computed line-height.
 14. `svh` = *small* viewport (browser UI shown), `lvh` = *large* viewport (UI retracted), `dvh` = *dynamic* (changes as the UI moves). `100vh` equals the large viewport, so on a phone with a visible toolbar content is cut off; `100vw` includes the vertical scrollbar, so a full-width element overflows by the scrollbar width (and causes a horizontal scroll).
 15. `padding-top` (and all padding/margin sides) → the containing block's **width**; `height` → the containing block's height (only if it is *definite*, otherwise the percentage behaves as `auto`); `line-height` → the element's **own** font-size; `translate` → the element's **own** border-box size.
@@ -466,6 +470,7 @@ Create `r02-lab.html` with the markup below. Write **only the CSS** (in the `<st
 
 **A3 — Box model and flow**
 
+{:start="25"}
 25. Content, padding, border, margin (the margin area is the outermost). `border-box` makes `width`/`height` (and `min-`/`max-`) refer to the **border box**; padding and border come out of that size instead of being added to it. It does not affect margin.
 26. `margin-left + border-left + padding-left + width + padding-right + border-right + margin-right = width of the containing block`. If over-constrained in ltr, **`margin-right` is recomputed** (the ignored one); `auto` margins absorb the free space: both `auto` → centered.
 27. `width` is resolved first; then `max-width` is applied (clamps down); then `min-width` (clamps up). So **`min-width` wins** over `max-width`.
@@ -481,12 +486,13 @@ Create `r02-lab.html` with the markup below. Write **only the CSS** (in the `<st
 
 **A4 — Spiral back**
 
+{:start="37"}
 37. **Origin**: the UA stylesheet's `[hidden] { display: none }` is in the user-agent origin; your `li { display: flex }` is in the author origin and normal author declarations beat normal UA declarations (specificity isn't even compared). Least escalation: `li:where([hidden]) { display: none }` (or scope your `display` to `li:not([hidden])`).
 38. `1 rem` has a space, so `--gap` holds two tokens; `var(--gap)` substitutes fine at parse time, the declaration is "valid", and the failure is detected at computed-value time: **invalid at computed-value time (IACVT)**, so `padding` behaves as `unset` (initial `0`; padding isn't inherited). It "fails late", in the style-calculation stage.
 39. `.card:not(#a, .b) .t` = `(1,2,0)` (`.card` + `:not` takes the most specific argument `#a` + `.t`); `:where(.card) .t` = `(0,1,0)`; `#hero :is(.a, .b)` = `(1,1,0)`.
 </details>
 
-<details>
+<details markdown="1">
 <summary><strong>Part B answers</strong></summary>
 
 *(All were run in headless Chrome 153 while writing this review; where a browser deviates from the spec I say so.)*
@@ -506,7 +512,7 @@ Create `r02-lab.html` with the markup below. Write **only the CSS** (in the `<st
 - **B13:** (a) `color(srgb 0.5 0 0.5 / 0.6)`: both percentages sum to 60%, so the mix is 50/50 and the alpha is 0.6. (b) `color(srgb 0.5 0 0.5)` (opaque): the sum is 160%, which is normalized down to 100% (50/50), with no alpha reduction.
 </details>
 
-<details>
+<details markdown="1">
 <summary><strong>Part C answers (defects, symptoms, fixes)</strong></summary>
 
 Numbers in brackets are what the broken page measured in headless Chrome 153 at a 1000px window with classic scrollbars; the fixed page's values follow the arrow.
@@ -561,7 +567,7 @@ body { margin: 0; font: 16px/1.5 system-ui, sans-serif; }
 After fixing: resize to 375px (title ≈ `1.5rem` floor, grid never overflows), zoom to 200% (title keeps growing since the `clamp()` has a `rem` term), and tab to the link (focus ring shows; hover and focus turn it red).
 </details>
 
-<details>
+<details markdown="1">
 <summary><strong>Part D model review comments</strong></summary>
 
 1. `.container { width: 100vw; padding: 0 20px }`: two bugs. `100vw` includes the scrollbar (horizontal scroll), and under `content-box` the padding is added on top of the width. Use `inline-size: min(100% - 2rem, 70rem); margin-inline: auto`, or `width: auto` + padding.
@@ -578,7 +584,7 @@ After fixing: resize to 375px (title ≈ `1.5rem` floor, grid never overflows), 
 12. `.tooltip { position: absolute; top: 100% }` is only correct if some ancestor is positioned. Make the trigger `position: relative` (and say so in a comment), or the tooltip anchors to the initial containing block.
 </details>
 
-<details>
+<details markdown="1">
 <summary><strong>Part E: what a good answer contains</strong></summary>
 
 1. **Overflowing `width: 100%`.** Cause: under `content-box`, `width` is the *content* width, so padding + border are added on top (and `100vw` also includes the scrollbar). Checklist: (1) is `box-sizing: border-box` applied? (2) can you drop `width` entirely, since a block's `auto` fills the parent? (3) do the margins/borders belong to the box? (4) is the parent narrower than you think (flex/grid items with `min-width: auto`)? Rule: *let `auto` do the arithmetic; use `100%` only with `border-box`*.
@@ -587,7 +593,7 @@ After fixing: resize to 375px (title ≈ `1.5rem` floor, grid never overflows), 
 4. **Choosing units.** Ask: "what should this size follow?" Text and rhythm → `rem`/`em`/`lh`/`ch` (user setting; the component's own text); parent → `%`; the viewport → `vw`/`svh`/`dvh` (and `clamp()` with a `rem` term for type); the container → `cq*`; fixed hairlines/shadows → `px`. Never pure `vw` for text; never `100vh` for full-height on mobile (use `svh/dvh`); `em` for padding that should scale with a component's text, `rem` for global spacing.
 </details>
 
-<details>
+<details markdown="1">
 <summary><strong>Part F: what a good answer contains</strong></summary>
 
 1. `width`/`height` then describe the **border box** (padding and border come out of them), so declared sizes are the sizes you see and percentages plus padding don't overflow; resets set it globally so that components compose predictably (not applicable to margin).
@@ -604,7 +610,7 @@ After fixing: resize to 375px (title ≈ `1.5rem` floor, grid never overflows), 
 12. The block that resolves a box's percentages and offsets (`static/relative` → parent content box; `absolute` → nearest positioned ancestor's padding box; `fixed` → viewport). An ancestor with `transform`/`filter`/`perspective`/`contain` (check the list per engine) becomes the containing block for **fixed and absolute descendants**, so modals, toasts and tooltips rendered inside it are positioned and clipped relative to it; the usual fix is a portal or removing the property.
 </details>
 
-<details>
+<details markdown="1">
 <summary><strong>Part G: reference solution and explanations</strong></summary>
 
 ```css

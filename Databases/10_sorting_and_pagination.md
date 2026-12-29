@@ -501,7 +501,7 @@ Build a **paged feed of `paid` orders, highest `total` first**, 5 rows per page,
 4. Explain exactly what goes wrong if the tiebreaker is omitted, using this data (four paid orders have `total = 499.99`; three more share `499.97` across the page boundary).
 5. Define the cursor: which values, which types, and how you would serialize `total`.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 ```sql

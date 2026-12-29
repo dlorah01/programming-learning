@@ -23,21 +23,27 @@ For every incident write: **symptom, hypotheses, evidence that would separate th
 1. Which anomaly survives repeatable read in PostgreSQL?
 <details markdown="1"><summary>Answer</summary>Write skew (Lesson 27).</details>
 
+{:start="2"}
 2. Why is a replica not a backup?
 <details markdown="1"><summary>Answer</summary>It copies mistakes too (Lesson 28).</details>
 
+{:start="3"}
 3. What should lead a composite index for `clinic_id = ? AND starts_at >= ?`?
 <details markdown="1"><summary>Answer</summary>The equality column, clinic_id (Lesson 26).</details>
 
+{:start="4"}
 4. Why does a waiting ALTER TABLE block reads?
 <details markdown="1"><summary>Answer</summary>Later lock requests queue behind it (Lesson 30).</details>
 
+{:start="5"}
 5. Does consistent hashing fix a hot key?
 <details markdown="1"><summary>Answer</summary>No. It reduces movement when nodes change (Lesson 29).</details>
 
+{:start="6"}
 6. What bounds staleness if an invalidation is lost?
 <details markdown="1"><summary>Answer</summary>The TTL, including TTLs at every layer (Lessons 32 and 33).</details>
 
+{:start="7"}
 7. What is the first protection against cross-tenant access in pooled tables?
 <details markdown="1"><summary>Answer</summary>Scoping every access by the verified tenant; database policy is a second barrier (Lesson 31).</details>
 

@@ -424,7 +424,7 @@ On Meridian v2.1 (session time zone UTC):
 
 **C.** Classify customers by whether they placed a **paid** order in the first half (Sept 1–15) and/or the second half (Sept 16–30) of September 2024, and prove the classification against `UNION` and `INTERSECT`.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **A.**

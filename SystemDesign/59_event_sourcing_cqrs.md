@@ -15,9 +15,11 @@ title: "Lesson 59 — Event sourcing and CQRS"
 1. What is the difference between a command and an event?
 <details markdown="1"><summary>Answer</summary>A command asks for action; an event states what happened (Lesson 54).</details>
 
+{:start="2"}
 2. How does optimistic concurrency reject a stale write?
 <details markdown="1"><summary>Answer</summary>By checking the version it was based on (Lesson 27).</details>
 
+{:start="3"}
 3. Why can `position > checkpoint` miss rows?
 <details markdown="1"><summary>Answer</summary>Late commits with lower positions (Lesson 45).</details>
 

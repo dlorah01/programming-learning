@@ -24,6 +24,7 @@ A progressive program from foundations to Staff/Principal-level judgment, for an
 
 ### Phase 1 — Machine and network foundations
 
+{:start="7"}
 7. [Processes, threads, the event loop, concurrency and parallelism](07_processes_threads_concurrency.md)
 8. [CPU, memory, storage, filesystems and I/O](08_memory_cpu_io_filesystems.md)
 9. [Race conditions, locks, deadlocks and resource limits](09_synchronization_races_deadlocks.md)
@@ -108,6 +109,7 @@ A progressive program from foundations to Staff/Principal-level judgment, for an
 
 ### Phase 8 — Infrastructure, cloud and delivery
 
+{:start="76"}
 76. [Containers vs VMs, Docker internals, images, networking, storage, Compose](76_containers_docker.md)
 77. [Kubernetes control plane, pods, deployments, jobs and stateful sets](77_kubernetes_core.md)
 78. [Services, ingress, probes, resources, autoscaling and alternatives](78_kubernetes_traffic_scaling.md)
@@ -119,6 +121,7 @@ A progressive program from foundations to Staff/Principal-level judgment, for an
 
 ### Phase 9 — Service decomposition and modern patterns
 
+{:start="84"}
 84. [Service boundaries, data ownership and independent deployment](84_service_boundaries_ownership.md)
 85. [Discovery, inter-service calls, tracing, versioning and testing](85_inter_service_communication.md)
 86. [Anti-patterns, organization and monolith migration](86_antipatterns_and_migration.md)
@@ -132,6 +135,7 @@ A progressive program from foundations to Staff/Principal-level judgment, for an
 
 ### Phase 10 — Data-intensive systems
 
+{:start="94"}
 94. [OLTP, OLAP, columnar storage, warehouses, lakes and lakehouses](94_analytical_storage.md)
 95. [ETL/ELT, batch, streams, Spark and Kafka Streams](95_batch_and_stream_pipelines.md)
 96. [Inverted indexes, Elasticsearch and OpenSearch](96_search_indexes.md)
@@ -147,6 +151,7 @@ A progressive program from foundations to Staff/Principal-level judgment, for an
 
 ### Phase 11 — SaaS, AI and economics
 
+{:start="106"}
 106. [Tenant isolation, routing, authorization and noisy neighbors](106_tenant_isolation.md)
 107. [Quotas, metering, billing, domains, branding, webhooks and audit](107_saas_control_plane.md)
 108. [Case study: multi-tenant SaaS platform](108_case_saas_platform.md)
@@ -159,6 +164,7 @@ A progressive program from foundations to Staff/Principal-level judgment, for an
 
 ### Phase 12 — Interviews and Staff/Principal practice
 
+{:start="115"}
 115. [The full design method and how to adapt it](115_design_method.md)
 116. [Clarifying, prioritizing, diagramming and handling feedback](116_communicating_design.md)
 117. [Mock interview: senior level](117_mock_interview_senior.md)

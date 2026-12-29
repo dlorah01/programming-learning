@@ -397,7 +397,7 @@ A good submission for any of these includes a failing test written **before** th
 **D2.** After dropping `stock_on_hand_check`, the suite printed no `FAIL` line but errored with "insufficient stock for product 1500" and then "current transaction is aborted". Reconstruct what happened.
 **D3.** The first concurrency run reported "0 orders" and every session printed `product 9001 is unavailable or has no current price`. What was wrong with the experiment?
 
-<details><summary>Solutions (B, P, Q)</summary>
+<details markdown="1"><summary>Solutions (B, P, Q)</summary>
 
 **B1.** The partial unique index `address_one_default ON address (customer_id) WHERE is_default` **[PG]**; test **C03**.
 **B2.** Prices change; an order is a historical fact. The invariant I06 checks that the copy equals the price valid at `placed_at`.
@@ -409,7 +409,7 @@ A good submission for any of these includes a failing test written **before** th
 
 </details>
 
-<details><summary>Solutions (I, A, D)</summary>
+<details markdown="1"><summary>Solutions (I, A, D)</summary>
 
 **I1.**
 ```sql
@@ -445,7 +445,7 @@ WHERE o.subtotal <> i.s;   -- must return no rows (this is I01 from the suite, w
 
 **Brief.** Your team's nightly job must prove the shop is **internally consistent**. Write the checks that would have caught each of these three incidents, and explain what each check cannot catch: (a) a script edited `stock.on_hand` by hand; (b) a support tool changed an order's `total` after payment; (c) someone loaded 500 orders with prices from last year's price list.
 
-<details><summary>Solution (separated)</summary>
+<details markdown="1"><summary>Solution (separated)</summary>
 
 **Ran** (as invariants in the suite, over the whole seeded dataset, all returning no violations):
 

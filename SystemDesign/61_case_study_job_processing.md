@@ -15,9 +15,11 @@ title: "Lesson 61 — Case study: distributed job processing"
 1. What protects a resource from a holder whose lease expired?
 <details markdown="1"><summary>Answer</summary>A fencing token the resource checks (Lesson 50).</details>
 
+{:start="2"}
 2. Does `FOR UPDATE SKIP LOCKED` keep strict order?
 <details markdown="1"><summary>Answer</summary>No (Lesson 45).</details>
 
+{:start="3"}
 3. What happens to a poison message without an attempt limit?
 <details markdown="1"><summary>Answer</summary>It is retried forever (Lesson 56).</details>
 

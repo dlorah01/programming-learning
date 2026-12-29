@@ -479,7 +479,7 @@ What to notice: swatch 1 vs 2 differ at the overlap (group fade vs per-element a
 
 **E10 — Choose and map.** (a) For each of: disabled button, hidden dialog, soft image edge, circular avatar, hard diagonal crop, tint a photo, scope z-index in a component: pick the tool. (b) Map two of them to Tailwind utilities. (c) Name two ways to keep a blur effect cheap.
 
-<details>
+<details markdown="1">
 <summary><strong>Self-check answers</strong></summary>
 
 - **E1:** (a) group fade: the blue square hides the red one, then the group is faded: overlap ≈ **(126, 126, 255)** (measured); (b) per-child alpha: overlap ≈ **(127, 63, 191)**, a purple where red shows through blue. Disabled card → **(a) `opacity` on the card** (uniform, text fades with it, no see-through artefacts).

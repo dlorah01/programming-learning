@@ -52,6 +52,7 @@ Answer in your own words, in one to three sentences. Aim for the mechanism, not 
 
 ### A2 — Keyframes and motion design (Lesson 37)
 
+{:start="7"}
 7. Where does an omitted `from` or `to` take its value from?
 8. Does `animation-timing-function` apply to the whole animation or each interval?
 9. For a delayed animation, what do `none`, `forwards`, `backwards` and `both` show before, during and after?
@@ -61,6 +62,7 @@ Answer in your own words, in one to three sentences. Aim for the mechanism, not 
 
 ### A3 — Scroll-driven animation, `@starting-style`, view transitions (Lesson 38)
 
+{:start="13"}
 13. What drives progress under `animation-timeline: scroll()`, and what happens to `animation-duration`?
 14. Why must `animation-timeline` come after the `animation` shorthand?
 15. What are the cover, entry, contain and exit ranges of `view()`?
@@ -70,6 +72,7 @@ Answer in your own words, in one to three sentences. Aim for the mechanism, not 
 
 ### A4 — Generated content and interaction states (Lesson 39)
 
+{:start="19"}
 19. When does a `::before` get a box at all, and is it in the DOM, in `textContent`, in the selection?
 20. What does the `/ "alt"` form of `content` do for accessible names?
 21. After a mouse click on a button, which of `:focus` and `:focus-visible` match? After Tab? On a text input after a click?
@@ -78,6 +81,7 @@ Answer in your own words, in one to three sentences. Aim for the mechanism, not 
 
 ### A5 — Form controls (Lesson 40)
 
+{:start="24"}
 24. What does `appearance: none` do to a checkbox's size, and what must you rebuild?
 25. What is the difference between `:invalid` and `:user-invalid`, and what triggers the latter?
 26. What does `accent-color` tint, and does it inherit?
@@ -86,6 +90,7 @@ Answer in your own words, in one to three sentences. Aim for the mechanism, not 
 
 ### A6 — Sizing algorithms (Lesson 41)
 
+{:start="29"}
 29. What are min-content, max-content and a contribution? What does a child contribute?
 30. Why can a percentage width not make its max-content parent bigger?
 31. When does a percentage height resolve, and when does it behave as `auto`?
@@ -94,6 +99,7 @@ Answer in your own words, in one to three sentences. Aim for the mechanism, not 
 
 ### A7 — Aspect ratio, `object-fit`, scroll snap (Lesson 42)
 
+{:start="34"}
 34. When is `aspect-ratio` ignored, and why can content break it?
 35. What do `width`/`height` attributes on an image compute to, and what does `auto 16 / 9` do?
 36. What do `fill`, `contain`, `cover` and `none` do to the box and the picture?
@@ -103,6 +109,7 @@ Answer in your own words, in one to three sentences. Aim for the mechanism, not 
 
 ### A8 — Logical properties, writing modes, multicol (Lesson 43)
 
+{:start="40"}
 40. Which physical side is `margin-inline-start` in horizontal ltr, rtl and `vertical-rl`?
 41. What do percentage padding and margin refer to?
 42. What do `writing-mode` and `direction` each control?
@@ -111,6 +118,7 @@ Answer in your own words, in one to three sentences. Aim for the mechanism, not 
 
 ### A9 — Modern platform (Lesson 44)
 
+{:start="45"}
 45. What are the two ways to position against an anchor?
 46. Why do repeated anchor names stick to the last anchor, and what fixes it?
 47. Which popovers get an implicit anchor?
@@ -120,6 +128,7 @@ Answer in your own words, in one to three sentences. Aim for the mechanism, not 
 
 ### A10 — Spiral back (Lessons 02–35)
 
+{:start="51"}
 51. Which wins, an unlayered `.a` rule or a layered `#a` rule, and what changes with `!important`?
 52. What does `margin: auto` do to a block, a flex item and an absolutely positioned box?
 53. What creates a stacking context and what does `z-index` compare?

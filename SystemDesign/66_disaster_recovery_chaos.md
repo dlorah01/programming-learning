@@ -15,9 +15,11 @@ title: "Lesson 66 — RTO, RPO, multi-region and chaos engineering"
 1. Why is a replica not a backup?
 <details markdown="1"><summary>Answer</summary>It copies mistakes and deletions too (Lesson 28).</details>
 
+{:start="2"}
 2. What limits availability when replicas share configuration?
 <details markdown="1"><summary>Answer</summary>The common cause (Lesson 64).</details>
 
+{:start="3"}
 3. What is a metastable failure?
 <details markdown="1"><summary>Answer</summary>One that sustains itself after the trigger is gone (Lesson 65).</details>
 

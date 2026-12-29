@@ -222,34 +222,34 @@ After the harness reports 12 / 12, do these by hand:
 
 ## 8. Hints (open one at a time)
 
-<details><summary>Hint 1 — layers</summary>
+<details markdown="1"><summary>Hint 1 — layers</summary>
 
 The statement must come first and list `vendor` before `components`: a layer first mentioned later is ordered later, and the vendor sheet is loaded after yours (Lesson 33, check S1 and S5 of Lesson 64).
 </details>
 
-<details><summary>Hint 2 — tokens</summary>
+<details markdown="1"><summary>Hint 2 — tokens</summary>
 
 Put primitives on `:root`. Put the semantic tokens on `:root, [data-theme]` (so every island re-resolves them) and the dark values on `[data-theme="dark"]`. A theme island also needs `background` and `color` on `[data-theme]`, or text inside it keeps the page's ink.
 </details>
 
-<details><summary>Hint 3 — the button</summary>
+<details markdown="1"><summary>Hint 3 — the button</summary>
 
 Give `.btn` private variables (`--_bg`, `--_fg`, `--_h`) that read the public hook (`var(--btn-bg, var(--accent))`), and let the variants re-declare only the private ones. Derive hover from the private background with `color-mix()`.
 </details>
 
-<details><summary>Hint 4 — density</summary>
+<details markdown="1"><summary>Hint 4 — density</summary>
 
 One unitless custom property (`--density`) multiplied into the control heights; the compact and comfortable attributes only change that property. The inherited property flows into nested islands, so the nested `comfortable` island must set it back to 1.
 </details>
 
-<details><summary>Hint 5 — the card</summary>
+<details markdown="1"><summary>Hint 5 — the card</summary>
 
 A public custom property that a variant sets is inherited by nested cards. Let the variant set the **private** variable instead, and have each `.card` derive its private variable from the public hook again (Lesson 61).
 </details>
 
 ## 9. Reference solution (open after you have tried)
 
-<details><summary>CSS that passes 12 / 12 (replace the contents of `<style id="lib-css">` in the starter)</summary>
+<details markdown="1"><summary markdown="span">CSS that passes 12 / 12 (replace the contents of `<style id="lib-css">` in the starter)</summary>
 
 ```css
 @layer vendor, reset, tokens, base, components, utilities;

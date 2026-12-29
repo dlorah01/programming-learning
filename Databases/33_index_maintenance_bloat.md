@@ -269,7 +269,7 @@ Attempt first; nothing is marked complete until you submit them.
 - V1. How would you decide whether to drop an index in production?
 - V2. Why can adding an index make a system slower overall?
 
-<details>
+<details markdown="1">
 <summary>Solutions (try first)</summary>
 
 **B1.** Selectivity: fraction of rows a predicate matches. Correlation: how closely a column's order matches physical row order.
@@ -312,7 +312,7 @@ You inherit a table `events(id, user_id, kind, payload jsonb, created_at, proces
 3. A rollout plan using `CONCURRENTLY`, including how you detect invalid indexes and how you can undo each drop.
 4. An experiment plan measuring WAL per insert before and after on a copy.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **Not run as a whole:** I ran the pieces on synthetic tables: usage statistics with `last_idx_scan`, duplicate detection, invalid-index detection, `REINDEX CONCURRENTLY`, and WAL measurement with `pg_wal_lsn_diff`. A good answer joins `pg_stat_user_indexes`, `pg_index` (`indisunique`, `indisprimary`, `indisvalid`), `pg_constraint.conindid` and `pg_relation_size`; flags duplicates (exact match query) and prefix-redundant indexes (manual); defers dropping anything that backs a constraint, appeared recently, or serves a periodic job; collects stats from primary and replicas over at least one business cycle; drops with `DROP INDEX CONCURRENTLY` after saving the `CREATE INDEX` statement (via `pg_get_indexdef`); and compares `pg_wal_lsn_diff` per insert before and after on a copy. A partial index on `processed = false` for a queue pattern is a typical replacement for a wide index.

@@ -546,28 +546,28 @@ grid overlay changed region (bbox): (8, 26, 616, 60); computed tracks: 100px 160
 Predict first, then check. E1–E8 were measured in Chrome 153.
 
 **E1.** Which wins: `@layer a{.t{color:green!important}}` or an unlayered `.t{color:blue!important}`?
-<details><summary>Answer</summary>The layered one (check 8).</details>
+<details markdown="1"><summary>Answer</summary>The layered one (check 8).</details>
 
 **E2.** Two layers `a, b`, both important on the same element: which wins?
-<details><summary>Answer</summary>The earlier layer, `a` (check 7).</details>
+<details markdown="1"><summary>Answer</summary>The earlier layer, `a` (check 7).</details>
 
 **E3.** A rule is inside `@media (min-width: 99999px)`. Is it in the matched list or the trace?
-<details><summary>Answer</summary>No (check 10; the protocol list also omitted it).</details>
+<details markdown="1"><summary>Answer</summary>No (check 10; the protocol list also omitted it).</details>
 
 **E4.** A `z-index: 9999` child in a context at 1 against a sibling context at 2: who is on top?
-<details><summary>Answer</summary>The sibling context (check 17).</details>
+<details markdown="1"><summary>Answer</summary>The sibling context (check 17).</details>
 
 **E5.** Which has `min-width: auto` in Chrome's computed style: a block `div` or a flex item?
-<details><summary>Answer</summary>The flex item; the block reports `0px`.</details>
+<details markdown="1"><summary>Answer</summary>The flex item; the block reports `0px`.</details>
 
 **E6.** `ddmin` on 16 items needing items 3 and 11: result and calls?
-<details><summary>Answer</summary>`[3, 11]` in 49 calls (check 18).</details>
+<details markdown="1"><summary>Answer</summary>`[3, 11]` in 49 calls (check 18).</details>
 
 **E7.** Resolved tracks of `100px 1fr 2fr` with gap 10 px in 600 px?
-<details><summary>Answer</summary>100, 160, 320 (check 24).</details>
+<details markdown="1"><summary>Answer</summary>100, 160, 320 (check 24).</details>
 
 **E8.** How do you ask Chrome which font actually rendered some text?
-<details><summary>Answer</summary>`CSS.getPlatformFontsForNode` ; in `p1.py` it returned `Liberation Sans`.</details>
+<details markdown="1"><summary>Answer</summary>`CSS.getPlatformFontsForNode` ; in `p1.py` it returned `Liberation Sans`.</details>
 
 **E9 (project; you run it).** Take a real "my style does not apply" bug from your codebase. Write the one-sentence disagreement, run `cascadeTrace`, state the cause, reduce it, and keep the reduced case. *Not marked complete until you confirm.*
 

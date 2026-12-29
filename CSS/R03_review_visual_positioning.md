@@ -58,6 +58,7 @@ Answer each in your own words in one to three sentences (code where asked). Do n
 
 ### A2 — Backgrounds and effects (Lessons 17–18)
 
+{:start="14"}
 14. List the layer rule for `background` (which layer is on top, where the colour goes) and the default origin, clip and size. What does the shorthand do to unlisted longhands?
 15. What happens to `border-width` when `border-style: none`? Values of `thin`/`medium`/`thick`?
 16. Why does `border-radius: 9999px` give a pill and `50%` an ellipse on a non-square box?
@@ -70,6 +71,7 @@ Answer each in your own words in one to three sentences (code where asked). Do n
 
 ### A3 — Positioning and stacking (Lessons 19–21)
 
+{:start="23"}
 23. For each of the five `position` values: in flow? offsets measured from? what moves it when scrolling? is space reserved?
 24. What is the containing block of an absolute box? Of a fixed box? Name seven properties on an ancestor that capture a fixed child and three that do not.
 25. How is an absolute box with `left`, `right` and `width` all set resolved in `ltr` and `rtl`? How do you center a box of known size with insets, and what does `margin: auto` need?
@@ -83,6 +85,7 @@ Answer each in your own words in one to three sentences (code where asked). Do n
 
 ### A4 — Spiral back (Lessons 02–13)
 
+{:start="33"}
 33. State the cascade's sort criteria in order.
 34. What is the specificity of `:where(.a, #b)` and of `:is(.a, #b)`?
 35. For a property like `color`, which value is inherited: declared, specified or computed?
@@ -499,6 +502,7 @@ Build a **product card** page. Start from the skeleton below, write the CSS (and
 
 **A2 — Backgrounds and effects**
 
+{:start="14"}
 14. The **first** layer is on top; the colour can only be in the **last** layer (otherwise the declaration is invalid). Origin `padding-box`, clip `border-box`, size `auto`. The `background` shorthand **resets** all unlisted longhands. (L17)
 15. `border-style: none` forces the used width to **0**. `thin`/`medium`/`thick` = 1/3/5px; fractional widths snap at DPR 1 (measured 2.7 → 2). (L17)
 16. If the sum of radii on a side exceeds the box side, all radii are scaled down by the same factor, so `9999px` scales to half the shorter side (a pill). `50%` is 50% of width horizontally and 50% of height vertically: an ellipse on a non-square box. (L17)
@@ -511,6 +515,7 @@ Build a **product card** page. Start from the skeleton below, write the CSS (and
 
 **A3 — Positioning and stacking**
 
+{:start="23"}
 23. `static`: in flow, offsets ignored, space reserved. `relative`: in flow, offsets from its own normal position, original space kept, moves with its flow position. `absolute`: out of flow, from the containing block's padding box, scrolls with the scroller that contains its CB, no space. `fixed`: out of flow, from the viewport (or a capturing ancestor), doesn't scroll, no space. `sticky`: in flow, clamped by the scrollport (minus insets) and its parent, space kept. (L19)
 24. Absolute: the padding box of the nearest ancestor that is **positioned or** has a CB-forming property, else the initial containing block. Fixed: the viewport unless captured. **Capture:** `transform` (and `translate`/`rotate`/`scale`), `filter`, `backdrop-filter`, `perspective`, `contain: layout/paint`, `will-change` of those, `content-visibility: auto`. **Don't:** `opacity`, `isolation`, `mask`, `clip-path`, `overflow`, `container-type`, `will-change: opacity`. (L19, measured)
 25. `left` wins in `ltr`, `right` wins in `rtl` (the start side wins). Center a known-size box with `inset: 0; width; height; margin: auto`; `margin: auto` needs explicit sizes, otherwise the box stretches. (L19)
@@ -524,6 +529,7 @@ Build a **product card** page. Start from the skeleton below, write the CSS (and
 
 **A4 — Spiral back**
 
+{:start="33"}
 33. Origin and importance → context (shadow trees) → element-attached styles → cascade layers → specificity → scoping proximity → order of appearance. (Lessons 02–13)
 34. `:where()` contributes **0**; `:is()` takes the specificity of its **most specific argument** (here an id: (1,0,0)). (Lessons 02–13)
 35. The **computed** value is inherited. (Lessons 02–13)

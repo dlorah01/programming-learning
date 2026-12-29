@@ -85,7 +85,7 @@ The harness cannot switch the browser into forced-colours mode, so I measured it
 
 Without the forced-colours rule the checked and unchecked checkboxes are the **same** (184 and 184 pixels): the browser replaces the accent background with the system background and the white check mark disappears. The radio still differs because its border is thicker when checked. The switch knob without the rule computed to white on a white switch. These are one engine, one emulation, and pixel counts, not a visual review. The script:
 
-<details><summary>x5.py (Playwright, Pillow)</summary>
+<details markdown="1"><summary>x5.py (Playwright, Pillow)</summary>
 
 ```python
 import io,re,sys
@@ -357,34 +357,34 @@ After the harness reports 12 / 12, do these by hand:
 
 ## 8. Hints (open one at a time)
 
-<details><summary>Hint 1 — specificity of states</summary>
+<details markdown="1"><summary>Hint 1 — specificity of states</summary>
 
 A base rule such as `input:not([type="checkbox"], [type="radio"])` has the specificity of its most specific argument plus the element, so it beats a state rule like `[aria-invalid="true"]`. Wrap the base selector in `:where()`.
 </details>
 
-<details><summary>Hint 2 — required marker</summary>
+<details markdown="1"><summary>Hint 2 — required marker</summary>
 
 `.field:has(> [required]) > label::after { content: " (required)" }` marks only required fields. The marker is text, so it does not rely on colour.
 </details>
 
-<details><summary>Hint 3 — custom checkbox</summary>
+<details markdown="1"><summary>Hint 3 — custom checkbox</summary>
 
 `appearance: none`, a 24px box with a 2px border, `::before` for the check mark (`clip-path`) that scales from 0 to 1 when checked. A switch is the same input with a wider box and a knob that translates. Make sure the checkbox mark rules do not also shape the switch knob.
 </details>
 
-<details><summary>Hint 4 — text that grows</summary>
+<details markdown="1"><summary>Hint 4 — text that grows</summary>
 
 The root font size is what the user's browser setting changes. Set text in `rem` (or `em`), not `px`, and avoid fixed heights on anything that contains text. Use `min-height` for the 44px targets.
 </details>
 
-<details><summary>Hint 5 — forced colours</summary>
+<details markdown="1"><summary>Hint 5 — forced colours</summary>
 
 In forced-colours mode the browser replaces many colours with system colours and drops backgrounds. Keep a border, and draw marks with system colours (`CanvasText`, `Highlight`) inside `@media (forced-colors: active)`.
 </details>
 
 ## 9. Reference solution (open after you have tried)
 
-<details><summary>CSS that passes 12 / 12 (replace the contents of `<style id="form-css">` in the starter)</summary>
+<details markdown="1"><summary markdown="span">CSS that passes 12 / 12 (replace the contents of `<style id="form-css">` in the starter)</summary>
 
 ```css
 @layer reset, tokens, base, layout, components, utilities;

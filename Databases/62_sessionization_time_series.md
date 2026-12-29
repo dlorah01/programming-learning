@@ -363,7 +363,7 @@ Attempt first; nothing is marked complete until you submit them.
 - **D2.** After a router firmware update, total bytes per day doubled. The query is `reading - lag(reading)`. Why?
 - **D3.** A month-over-month chart ends with a huge drop in the current month. Why, and what do you change?
 
-<details>
+<details markdown="1">
 <summary>Solutions (try first)</summary>
 
 **B1.** Whether row *n* starts a new session depends on where the current session started, which depends on earlier decisions; a lag-based flag has no memory of that. Use a recursive CTE or a loop (1.3).
@@ -419,7 +419,7 @@ Build a small **analytics module** on a synthetic event stream (at least 200,000
 5. **A smoothed series** (EWMA) verified against a PL/pgSQL loop.
 6. For each query, `EXPLAIN (ANALYZE, BUFFERS)` totals, and a list of what you did **not** measure.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **Ran in this lesson (PostgreSQL 16.15):** the synthetic event stream (288,120 events, 2,000 users); idle-timeout sessionization (90,587 sessions) and threshold sensitivity (5, 15, 30, 60, 120 minutes); the capped recursive variant (111,037 sessions, 50,372 events with a different session start) and three plan shapes for it; `date_bin` and `date_trunc` with zones; DST day lengths for New York (23 and 25 hours) and three Bogota days; `'1 day'` vs `'24 hours'`; the `::date` trap; UTC vs Bogota months (1,499 orders move); range vs wrapped predicate plans; calendar gap filling; the as-of join two ways (5,000 probes, 0 differences, 15,032 vs 40 buffers); counter deltas (9 restarts, 78,616 total vs 19,245 naive); EWMA recursive vs PL/pgSQL (0 difference); a clamped balance; month-over-month with a partial month and no YoY data.

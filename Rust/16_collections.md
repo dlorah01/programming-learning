@@ -104,7 +104,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0502]: cannot borrow `v` as mutable because it is also borrowed as immutable`. That is exactly the bug (a reference into a buffer that `push` may move) that C++ calls iterator invalidation; Rust refuses to compile it (Lesson 10). The same error appears for the loop version:
+✓ `` error[E0502]: cannot borrow `v` as mutable because it is also borrowed as immutable ``. That is exactly the bug (a reference into a buffer that `push` may move) that C++ calls iterator invalidation; Rust refuses to compile it (Lesson 10). The same error appears for the loop version:
 
 ```rust
 fn main() {
@@ -300,7 +300,7 @@ Ok(3) Err(2)
 ```
 
 - `sort` and `sort_by_key` are **stable** (equal elements keep their order; they allocate scratch space); `sort_unstable*` is usually faster and uses no extra memory but may reorder equal elements. Prefer unstable when equal elements are indistinguishable.
-- `f64` is not `Ord` because of `NaN`, so `f.sort()` doesn't compile ✓ (`error[E0277]: the trait bound `{float}: Ord` is not satisfied`). `partial_cmp(...).unwrap()` works until a `NaN` shows up, and then it **panics** ✓ (`called Option::unwrap() on a None value` for `[1.0, NaN]`). `f64::total_cmp` defines a total order (negative zero before positive zero, `NaN` last) and never panics.
+- `f64` is not `Ord` because of `NaN`, so `f.sort()` doesn't compile ✓ (`` error[E0277]: the trait bound `{float}: Ord` is not satisfied ``). `partial_cmp(...).unwrap()` works until a `NaN` shows up, and then it **panics** ✓ (`called Option::unwrap() on a None value` for `[1.0, NaN]`). `f64::total_cmp` defines a total order (negative zero before positive zero, `NaN` last) and never panics.
 - `binary_search` returns `Ok(index)` if found, or `Err(insertion_point)` that keeps the slice sorted ✓. If the slice isn't sorted the result is unspecified (but not unsafe).
 
 ---
@@ -479,7 +479,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0499]: cannot borrow `m` as mutable more than once at a time`. It cannot know that "a" and "b" are different entries. Options: copy a value out first (`let b = m["b"]; *m.get_mut("a").unwrap() += b;`), restructure, or use `get_disjoint_mut`, which checks at run time that the keys are distinct ✓:
+✓ `` error[E0499]: cannot borrow `m` as mutable more than once at a time ``. It cannot know that "a" and "b" are different entries. Options: copy a value out first (`let b = m["b"]; *m.get_mut("a").unwrap() += b;`), restructure, or use `get_disjoint_mut`, which checks at run time that the keys are distinct ✓:
 
 ```rust
 use std::collections::HashMap;
@@ -509,7 +509,7 @@ fn get_or_make(m: &mut HashMap<u32, String>, k: u32) -> &String {
 fn main() { let mut m = HashMap::new(); println!("{}", get_or_make(&mut m, 1)); }
 ```
 
-✓ `error[E0502]: cannot borrow `*m` as mutable because it is also borrowed as immutable`. This is the conditional-return-of-a-borrow case from Lesson 11 (the current borrow checker cannot see that the early-returned borrow is dead on the other path). The fix is the `entry` API ✓, which needs only one borrow:
+✓ `` error[E0502]: cannot borrow `*m` as mutable because it is also borrowed as immutable ``. This is the conditional-return-of-a-borrow case from Lesson 11 (the current borrow checker cannot see that the early-returned borrow is dead on the other path). The fix is the `entry` API ✓, which needs only one borrow:
 
 ```rust
 use std::collections::HashMap;
@@ -847,7 +847,7 @@ fn get_or_make(m: &mut HashMap<u32, String>, k: u32) -> &String {
 fn main() { let mut m = HashMap::new(); println!("{}", get_or_make(&mut m, 1)); }
 ```
 
-✓ It fails with `error[E0502]: cannot borrow `*m` as mutable because it is also borrowed as immutable`. The author says "the `return v` path ends the borrow, so the `insert` is fine!" Why does the compiler disagree, and what is the fix?
+✓ It fails with `` error[E0502]: cannot borrow `*m` as mutable because it is also borrowed as immutable ``. The author says "the `return v` path ends the borrow, so the `insert` is fine!" Why does the compiler disagree, and what is the fix?
 
 <details markdown="1">
 <summary>Solution</summary>

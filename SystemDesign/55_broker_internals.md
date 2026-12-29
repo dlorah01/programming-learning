@@ -17,9 +17,11 @@ title: "Lesson 55 — Kafka, RabbitMQ, SQS, SNS and EventBridge internals"
 1. Which shape lets every consumer group read every message again?
 <details markdown="1"><summary>Answer</summary>A log (Lesson 54).</details>
 
+{:start="2"}
 2. When should a consumer acknowledge?
 <details markdown="1"><summary>Answer</summary>After the effect is durable.</details>
 
+{:start="3"}
 3. Which consensus algorithm uses terms and majorities?
 <details markdown="1"><summary>Answer</summary>Raft (Lesson 49).</details>
 

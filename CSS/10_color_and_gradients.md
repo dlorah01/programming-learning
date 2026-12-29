@@ -616,7 +616,7 @@ Check contrast at the *worst* pixel behind the text, not the average.
 
 **Self-check answers**
 
-<details>
+<details markdown="1">
 <summary>Show answers (try first!)</summary>
 
 **E1.** (a) `#f80` → `#ff8800` → `rgb(255 136 0)`. (b) `#ff800080`: `rgb(255 128 0 / 50%)` (`0x80 = 128`, `128/255 ≈ 50.2%` → 50%). (c) `51 = 0x33`, `102 = 0x66`, `153 = 0x99` → **`#336699`**. (d) 4-digit hex = `#aabbccdd`: `rgb(170 187 204 / 87%)` (`0xdd = 221`, `221/255 ≈ 86.7%`).

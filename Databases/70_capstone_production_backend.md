@@ -504,7 +504,7 @@ SELECT id, during FROM booking WHERE room_id = 5 AND during && tstzrange('2025-0
 **D2.** A mobile client retries and a member ends up with two bookings. List the possible causes.
 **D3.** Under load some calls fail with `deadlock detected` and others with `canceling statement due to lock timeout`. How do you tell the causes apart?
 
-<details><summary>Solutions</summary>
+<details markdown="1"><summary>Solutions</summary>
 
 **B1 (Not run).** One request key of one member. Scoping by member means a key chosen by one client cannot collide with, or replay the answer of, another member (test A12).
 
@@ -579,7 +579,7 @@ Test it by dropping the constraint in a rolled-back transaction. Whether `conval
 
 **Challenge.** A colleague claims: "the API is idempotent, so retries are safe." **Write one deterministic test and one statistical test that probe the claim**, and say what each can and cannot prove. Then write the **nightly audit** that returns rows only when something is wrong, and mutation-test it.
 
-<details><summary>Solution (separated)</summary>
+<details markdown="1"><summary>Solution (separated)</summary>
 
 **The claim is true for one thing and silent about the rest.** A retry with the same member, key and payload **replays the first answer and creates nothing**. It says nothing about a retry **after the key was purged**, a retry with a **new** key, an **external** effect, or a client that cannot tell whether its request ran (the key is exactly what makes that retry safe, but I did not kill a connection mid-request to test it).
 

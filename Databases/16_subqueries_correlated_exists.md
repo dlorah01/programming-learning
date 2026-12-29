@@ -453,7 +453,7 @@ On Meridian v2.1 (session time zone UTC):
 
 **C.** For customer 7, show the id of an arbitrary order (`LIMIT 1`) and of the deterministic newest order; explain why the first is not a valid scalar subquery design.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **A.** (i) correlated:

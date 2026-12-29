@@ -66,7 +66,7 @@ ab-42
   }
   ```
 
-  ✓ `error[E0382]: borrow of moved value: `s1``. `&s2` is a `&String` that auto-derefs to `&str` (deref coercion, Lesson 23). For many pieces prefer `format!` or `push_str`.
+  ✓ `` error[E0382]: borrow of moved value: `s1` ``. `&s2` is a `&String` that auto-derefs to `&str` (deref coercion, Lesson 23). For many pieces prefer `format!` or `push_str`.
 - Ways to make a `String` from a `&str`: `String::from(s)`, `s.to_string()`, `s.to_owned()`, `s.into()`. They are equivalent in effect (one allocation and copy); choose one and be consistent.
 
 ### 1.1 Capacity and reallocation
@@ -81,7 +81,7 @@ ab-42
 fn main() { let s = String::from("hello"); let c = s[0]; println!("{c}"); }
 ```
 
-✓ `error[E0277]: the type `str` cannot be indexed by `{integer}``. This is deliberate: a `str` is bytes, a "character" is a variable number of bytes, so `s[i]` would either return a byte (surprising) or need an O(n) scan (hidden cost). You must say which view you mean:
+✓ `` error[E0277]: the type `str` cannot be indexed by `{integer}` ``. This is deliberate: a `str` is bytes, a "character" is a variable number of bytes, so `s[i]` would either return a byte (surprising) or need an O(n) scan (hidden cost). You must say which view you mean:
 
 | You want | Use |
 |---|---|
@@ -449,7 +449,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0004]: non-exhaustive patterns: `101_u8..=u8::MAX` not covered`. The compiler computes which values are missing and names them. This is why `enum` matches (Lesson 13) are so valuable: add a variant, and every `match` that forgot it stops compiling. Use `_ =>` only when you really mean "everything else"; a wildcard silently swallows future variants.
+✓ `` error[E0004]: non-exhaustive patterns: `101_u8..=u8::MAX` not covered ``. The compiler computes which values are missing and names them. This is why `enum` matches (Lesson 13) are so valuable: add a variant, and every `match` that forgot it stops compiling. Use `_ =>` only when you really mean "everything else"; a wildcard silently swallows future variants.
 
 In the other direction, an arm that can never match is a warning:
 
@@ -558,7 +558,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0382]: borrow of partially moved value: `opt``. The `String` inside moved into `s`. Fix by matching on a reference, `if let Some(s) = &opt`, or with `ref`:
+✓ `` error[E0382]: borrow of partially moved value: `opt` ``. The `String` inside moved into `s`. Fix by matching on a reference, `if let Some(s) = &opt`, or with `ref`:
 
 ```rust
 fn main() {

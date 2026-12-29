@@ -125,8 +125,8 @@ fn main() { println!("{}", total(&Bag(vec![1, 2, 3]))); }
 
 ### 2.4 Limits you will run into
 
-- **Not dyn compatible** (Lesson 21) ✓: `fn takes(_: &mut dyn LendingIterator) {}` gives `error[E0038]: the trait `LendingIterator` is not dyn compatible`, "because it contains generic associated type `Item`". A trait object would have to name the item type for every lifetime.
-- **A closure bound over a lent item can force `'static`.** I wrote the obvious convenience method on the trait: `fn for_each_item<F>(mut self, mut f: F) where Self: Sized, F: for<'a> FnMut(Self::Item<'a>)`. It compiles, and even worked on a type that happened to be `'static`, but calling it on a `WindowsMut` borrowing a local array ✓ failed with `error[E0597]: `v` does not live long enough`, "argument requires that `v` is borrowed for `'static`", and the note **"due to a current limitation of the type system, this implies a `'static` lifetime"**. This is a known limitation of `for<'a>` bounds that mention a GAT with `where Self: 'a` (the discussion is in the tracking issue the compiler prints, #87479). The workaround I used in the practical challenge: give the concrete type an inherent `for_each_window(self, f: impl FnMut(&mut [T]))`, which has no GAT in its bound. If you design a lending trait, expect to write `next` and implement helpers per type.
+- **Not dyn compatible** (Lesson 21) ✓: `fn takes(_: &mut dyn LendingIterator) {}` gives `` error[E0038]: the trait `LendingIterator` is not dyn compatible ``, "because it contains generic associated type `Item`". A trait object would have to name the item type for every lifetime.
+- **A closure bound over a lent item can force `'static`.** I wrote the obvious convenience method on the trait: `fn for_each_item<F>(mut self, mut f: F) where Self: Sized, F: for<'a> FnMut(Self::Item<'a>)`. It compiles, and even worked on a type that happened to be `'static`, but calling it on a `WindowsMut` borrowing a local array ✓ failed with `` error[E0597]: `v` does not live long enough ``, "argument requires that `v` is borrowed for `'static`", and the note **"due to a current limitation of the type system, this implies a `'static` lifetime"**. This is a known limitation of `for<'a>` bounds that mention a GAT with `where Self: 'a` (the discussion is in the tracking issue the compiler prints, #87479). The workaround I used in the practical challenge: give the concrete type an inherent `for_each_window(self, f: impl FnMut(&mut [T]))`, which has no GAT in its bound. If you design a lending trait, expect to write `next` and implement helpers per type.
 - **No `for` loops.** `for` takes an `IntoIterator`; use `while let Some(x) = it.next()`.
 - **`std` has no lending iterator trait yet.** At the time of writing the standard library's iterators remain non-lending (from memory; I did not search for proposals). Crates provide their own, like the one here.
 - GATs were stabilized in Rust 1.65 (from memory); everything above ran on 1.97.
@@ -185,7 +185,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0277]: `Rc<i32>` cannot be sent between threads safely`, with "within this `{closure...}`, the trait `Send` is not implemented for `Rc<i32>`". Sharing a `RefCell` through an `Arc` fails with the **other** wording ✓:
+✓ `` error[E0277]: `Rc<i32>` cannot be sent between threads safely ``, with "within this `{closure...}`, the trait `Send` is not implemented for `Rc<i32>`". Sharing a `RefCell` through an `Arc` fails with the **other** wording ✓:
 
 ```rust
 use std::{cell::RefCell, sync::Arc};
@@ -197,7 +197,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0277]: `RefCell<i32>` cannot be shared between threads safely`. Read the verbs: "**sent**" is `Send`; "**shared**" is `Sync`. The fix swaps in the synchronized counterparts ✓:
+✓ `` error[E0277]: `RefCell<i32>` cannot be shared between threads safely ``. Read the verbs: "**sent**" is `Send`; "**shared**" is `Sync`. The fix swaps in the synchronized counterparts ✓:
 
 ```rust
 use std::sync::{Arc, Mutex};
@@ -228,7 +228,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0277]: `*mut u8` cannot be sent between threads safely`. (A trap I hit: my first version wrote `let _ = r.p;` inside the closure and it compiled without any error. A `_` pattern does not read the place, so the closure captured nothing and there was nothing non-`Send` to complain about. The error appears once the closure really uses the field.)
+✓ `` error[E0277]: `*mut u8` cannot be sent between threads safely ``. (A trap I hit: my first version wrote `let _ = r.p;` inside the closure and it compiled without any error. A `_` pattern does not read the place, so the closure captured nothing and there was nothing non-`Send` to complain about. The error appears once the closure really uses the field.)
 
 If **you** know the pointer is safe to move, say so with an `unsafe impl` ✓:
 
@@ -266,7 +266,7 @@ fn main() { is_send::<Plain>(); is_send::<HasRc>(); is_send::<NotSend>(); }
 
 ✓ Two errors: `Rc<u32>` cannot be sent (through `HasRc`), and `*const ()` cannot be sent (through `NotSend`), while `Plain` passes. Negative impls (`impl !Send for T`) are not stable; the `PhantomData<*const ()>` trick is the stable way.
 
-`thread::spawn` also demands `'static`, so a closure borrowing a local fails with the lifetime error ✓: `std::thread::spawn(|| println!("{v:?}"))` with `v` a local `Vec` gives `error[E0373]: closure may outlive the current function, but it borrows `v``. **Scoped threads** lift that restriction because the scope joins before it returns ✓:
+`thread::spawn` also demands `'static`, so a closure borrowing a local fails with the lifetime error ✓: `std::thread::spawn(|| println!("{v:?}"))` with `v` a local `Vec` gives `` error[E0373]: closure may outlive the current function, but it borrows `v` ``. **Scoped threads** lift that restriction because the scope joins before it returns ✓:
 
 ```rust
 use std::sync::Mutex;
@@ -345,7 +345,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0597]: `owned` does not live long enough`: since `s` is declared `&'static str` and `&mut` is invariant, `assign` would need `'a = 'static`, so `&owned` would have to be borrowed for `'static`. Drop the annotation (`let mut s: &str = "static";`) and it compiles and prints `short-lived` ✓, because `s` can then simply have the shorter type. `Cell<T>` (interior mutability) is invariant for the same reason ✓: returning `Cell<&'static str>` as `Cell<&'a str>` gives `error: lifetime may not live long enough`.
+✓ `` error[E0597]: `owned` does not live long enough`: since `s `` is declared `&'static str` and `&mut` is invariant, `assign` would need `'a = 'static`, so `&owned` would have to be borrowed for `'static`. Drop the annotation (`let mut s: &str = "static";`) and it compiles and prints `short-lived` ✓, because `s` can then simply have the shorter type. `Cell<T>` (interior mutability) is invariant for the same reason ✓: returning `Cell<&'static str>` as `Cell<&'a str>` gives `error: lifetime may not live long enough`.
 
 ### 5.3 Contravariant: the direction flips
 
@@ -397,7 +397,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0597]: `s` does not live long enough`, with "borrow might be used here, when `g` is dropped and runs the `Drop` code for type `Guard`". `g` is declared first, so it is dropped last, after `s`. The same code with `struct Plain<'a>(&'a String);` (no `Drop` impl) compiled and printed `made` ✓: without a destructor nothing touches the reference at drop time. Fix: declare `s` before `g`.
+✓ `` error[E0597]: `s` does not live long enough ``, with "borrow might be used here, when `g` is dropped and runs the `Drop` code for type `Guard`". `g` is declared first, so it is dropped last, after `s`. The same code with `struct Plain<'a>(&'a String);` (no `Drop` impl) compiled and printed `made` ✓: without a destructor nothing touches the reference at drop time. Fix: declare `s` before `g`.
 
 ---
 
@@ -541,11 +541,11 @@ It does not compile. The compiler reports the problems in stages as you fix them
 <details markdown="1">
 <summary>Solution</summary>
 
-**Stage 1.** ✓ `error[E0277]: `Rc<RefCell<i32>>` cannot be sent between threads safely`. `thread::spawn` requires the closure to be `Send`, and the closure owns an `Rc`, whose reference count is not atomic. Replace `Rc` with `Arc`.
+**Stage 1.** ✓ `` error[E0277]: `Rc<RefCell<i32>>` cannot be sent between threads safely ``. `thread::spawn` requires the closure to be `Send`, and the closure owns an `Rc`, whose reference count is not atomic. Replace `Rc` with `Arc`.
 
-**Stage 2.** ✓ `error[E0277]: `RefCell<i32>` cannot be shared between threads safely`. `Arc<T>` can be sent only if `T: Send + Sync`, and `RefCell` is not `Sync` (it allows unsynchronized mutation through `&`). Replace `RefCell` with `Mutex`.
+**Stage 2.** ✓ `` error[E0277]: `RefCell<i32>` cannot be shared between threads safely ``. `Arc<T>` can be sent only if `T: Send + Sync`, and `RefCell` is not `Sync` (it allows unsynchronized mutation through `&`). Replace `RefCell` with `Mutex`.
 
-**Stage 3.** ✓ With `Arc<Mutex<i32>>` the thread-safety errors are gone and a new one appears: `error[E0597]: `data` does not live long enough`. `chunk` is a `&[i32]` borrowed from the local `data`, and `thread::spawn` requires `'static` (the thread might outlive `main`). Cloning the chunk into a `Vec` per thread would work (`chunk.to_vec()`) but allocates; **scoped threads** are the right tool because the scope joins every thread before returning:
+**Stage 3.** ✓ With `Arc<Mutex<i32>>` the thread-safety errors are gone and a new one appears: `` error[E0597]: `data` does not live long enough ``. `chunk` is a `&[i32]` borrowed from the local `data`, and `thread::spawn` requires `'static` (the thread might outlive `main`). Cloning the chunk into a `Vec` per thread would work (`chunk.to_vec()`) but allocates; **scoped threads** are the right tool because the scope joins every thread before returning:
 
 ```rust
 use std::sync::Mutex;
@@ -1107,7 +1107,7 @@ mod tests {
 }
 ```
 
-✓ With this exact file: `cargo fmt --check` clean, `cargo clippy --all-targets --locked -- -D warnings` clean, `cargo test --locked` → 11 unit tests, 1 passing doctest and 2 `compile_fail` doctests passed. I mutated the code to check the tests have teeth: ignoring the generation in `get` failed `stale_handles_never_see_reused_slots` and the model test; replacing the `PhantomData<fn() -> T>` field with `PhantomData<T>` produced three E0277 errors in the `Send + Sync` assertions; and replacing `checked_add` with `wrapping_add` failed `exhausted_generation_retires_the_slot`. In a separate binary crate I confirmed ✓ that the two `compile_fail` programs give `error[E0308]: mismatched types` (wrong slab) and `error[E0277]: `Rc<u8>` cannot be sent between threads safely`; the doctests alone prove only that *some* error occurs.
+✓ With this exact file: `cargo fmt --check` clean, `cargo clippy --all-targets --locked -- -D warnings` clean, `cargo test --locked` → 11 unit tests, 1 passing doctest and 2 `compile_fail` doctests passed. I mutated the code to check the tests have teeth: ignoring the generation in `get` failed `stale_handles_never_see_reused_slots` and the model test; replacing the `PhantomData<fn() -> T>` field with `PhantomData<T>` produced three E0277 errors in the `Send + Sync` assertions; and replacing `checked_add` with `wrapping_add` failed `exhausted_generation_retires_the_slot`. In a separate binary crate I confirmed ✓ that the two `compile_fail` programs give `error[E0308]: mismatched types` (wrong slab) and `` error[E0277]: `Rc<u8>` cannot be sent between threads safely ``; the doctests alone prove only that *some* error occurs.
 
 **Design notes.**
 

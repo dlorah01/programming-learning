@@ -645,34 +645,34 @@ with sync_playwright() as p:
 Predict first, then check. E1–E8 were measured in Chrome 153 (E5, E6 and E7 from the outside probes).
 
 **E1.** `<p>a<div>b</div>`: how many children does the container have after `innerHTML`?
-<details><summary>Answer</summary>Two, `P` and `DIV` (check 1).</details>
+<details markdown="1"><summary>Answer</summary>Two, `P` and `DIV` (check 1).</details>
 
 **E2.** `parent.append(div)` where `parent` is a `<p>`: where does the div end up?
-<details><summary>Answer</summary>Inside the `<p>`; the DOM API does not repair (check 7).</details>
+<details markdown="1"><summary>Answer</summary>Inside the `<p>`; the DOM API does not repair (check 7).</details>
 
 **E3.** `a{color:red} b{color red} c:nope{color:blue} d{width:10xp;color:green}`: which rules exist and how many declarations does each keep?
-<details><summary>Answer</summary>`a`, `b`, `d`; 1, 0, 1 (check 8).</details>
+<details markdown="1"><summary>Answer</summary>`a`, `b`, `d`; 1, 0, 1 (check 8).</details>
 
 **E4.** After `sheet.insertRule(...)`, does the `<style>` element's `textContent` change?
-<details><summary>Answer</summary>No (check 14).</details>
+<details markdown="1"><summary>Answer</summary>No (check 14).</details>
 
 **E5.** UTF-8 CSS containing `é`, document windows-1252, no header: what does the pseudo-element show?
-<details><summary>Answer</summary>`Ã©`; with an HTTP `charset=utf-8`, a BOM or a first-bytes `@charset "utf-8";` it shows `é` (section 4.6).</details>
+<details markdown="1"><summary>Answer</summary>`Ã©`; with an HTTP `charset=utf-8`, a BOM or a first-bytes `@charset "utf-8";` it shows `é` (section 4.6).</details>
 
 **E6.** A classic script after a slow stylesheet link: when does it run, and what does `getComputedStyle` read?
-<details><summary>Answer</summary>After the stylesheet arrives (about 846 ms against 800 ms of delay); it reads the stylesheet's colour (4.5).</details>
+<details markdown="1"><summary>Answer</summary>After the stylesheet arrives (about 846 ms against 800 ms of delay); it reads the stylesheet's colour (4.5).</details>
 
 **E7.** Put a class on `<html>`: which costs more, a rule `.a .b` matching 10,000 elements or `.a .nomatch`?
-<details><summary>Answer</summary>`.a .b` (about 30 ms against about 1.5 ms; 4.7).</details>
+<details markdown="1"><summary>Answer</summary>`.a .b` (about 30 ms against about 1.5 ms; 4.7).</details>
 
 **E8.** Does `getComputedStyle(el).width` for `width:auto` under `display:none` return pixels?
-<details><summary>Answer</summary>No, `auto` (check 20).</details>
+<details markdown="1"><summary>Answer</summary>No, `auto` (check 20).</details>
 
 **E9 (audit).** What does `cssLossReport('.a{colour:red;width:10xp;color:blue}')` report?
-<details><summary>Answer</summary>One rule, two dropped declarations (`colour: red`, `width: 10xp`; check 25).</details>
+<details markdown="1"><summary>Answer</summary>One rule, two dropped declarations (`colour: red`, `width: 10xp`; check 25).</details>
 
 **E10 (design).** Your site switches themes with a class on `<html>` and the page has 20,000 elements using theme variables. Where would you move the class, what would you measure first, and what would you not claim?
-<details><summary>Suggested answer (judgment)</summary>Measure the change plus a flush in your own page first. Narrow to the smallest wrapper that contains everything that themes if the numbers are bad. Do not claim a figure from this lesson for your machine or for another browser.</details>
+<details markdown="1"><summary>Suggested answer (judgment)</summary>Measure the change plus a flush in your own page first. Narrow to the smallest wrapper that contains everything that themes if the numbers are bad. Do not claim a figure from this lesson for your machine or for another browser.</details>
 
 *Not confirmed:* none of these are marked completed in the roadmap until you say so.
 

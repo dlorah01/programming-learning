@@ -511,7 +511,7 @@ What to notice: `.r80` renders as a circle; the wrapper `.ds` shows a triangle-s
 
 **E10 — Tokens and frameworks.** (a) Define `--shadow-1/2/3` and `--radius-*` tokens and dark-mode overrides. (b) Map `shadow-*`, `rounded-*`, `ring-*` and `bg-clip-text` in Tailwind terms. (c) Where does a `background-image` hero sit relative to `next/image` optimization, and what do you do? (d) Give a cheaper hover animation for a large shadow.
 
-<details>
+<details markdown="1">
 <summary><strong>Self-check answers</strong></summary>
 
 - **E1:** size **`auto`**, position **`0% 0%`**, repeat **`repeat`**, origin **`padding-box`**, clip **`border-box`** (all measured). Fix: put the longhands **after** `background: red`, or use `background-color: red`, or write them inside the shorthand: `background: red center / cover no-repeat`.

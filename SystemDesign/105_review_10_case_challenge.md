@@ -34,6 +34,7 @@ No new theory. Problems are mixed on purpose, so you must first recognize **whic
 5. When follower counts are very skewed.
 </details>
 
+{:start="6"}
 6. What bounds the memory of an image decoder?
 7. Why publish video segments before the manifest?
 8. Why search neighboring cells?
@@ -42,6 +43,7 @@ No new theory. Problems are mixed on purpose, so you must first recognize **whic
 
 <details markdown="1"><summary>Answers 6–10</summary>
 
+{:start="6"}
 6. Pixel dimensions and process limits, not the file size.
 7. So a player never sees a reference to a missing file.
 8. The nearest item can be just across a border.

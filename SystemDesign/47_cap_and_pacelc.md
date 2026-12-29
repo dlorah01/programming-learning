@@ -15,9 +15,11 @@ title: "Lesson 47 — CAP and PACELC with their assumptions"
 1. What does linearizability require that sequential consistency does not?
 <details markdown="1"><summary>Answer</summary>Respect for real-time order across clients (Lesson 46).</details>
 
+{:start="2"}
 2. Name a partial partition.
 <details markdown="1"><summary>Answer</summary>A reaches B and C, but B cannot reach C (Lesson 44).</details>
 
+{:start="3"}
 3. What does synchronous replication cost?
 <details markdown="1"><summary>Answer</summary>Write latency, and availability when the replica is unreachable (Lesson 28).</details>
 

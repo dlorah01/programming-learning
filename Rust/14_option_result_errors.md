@@ -237,7 +237,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0277]: the `?` operator can only be used in a function that returns `Result` or `Option` (or another type that implements `FromResidual`)`, with `help: consider adding return type`. Fix: `fn main() -> Result<(), Box<dyn std::error::Error>>` (or handle the error).
+✓ `` error[E0277]: the `?` operator can only be used in a function that returns `Result` or `Option` (or another type that implements `FromResidual`) ``, with `help: consider adding return type`. Fix: `fn main() -> Result<(), Box<dyn std::error::Error>>` (or handle the error).
 
 **2. Using `?` on an `Option` in a `Result` function (or the reverse):**
 
@@ -249,7 +249,7 @@ fn f(v: &[i32]) -> Result<i32, String> {
 fn main() { println!("{:?}", f(&[1])); }
 ```
 
-✓ `error[E0277]: the `?` operator can only be used on `Result`s, not `Option`s, in a function that returns `Result``. Convert explicitly: `v.first().ok_or("empty")?` (the other direction: `.ok()?`, ✓ `tok.parse::<i32>().ok()?` inside an `Option` function gave `Some(12) None None` for `"12 x"`, `"a"`, `""`). The explicit conversion is a feature: you decide what the missing value means as an error.
+✓ `` error[E0277]: the `?` operator can only be used on `Result`s, not `Option`s, in a function that returns `Result` ``. Convert explicitly: `v.first().ok_or("empty")?` (the other direction: `.ok()?`, ✓ `tok.parse::<i32>().ok()?` inside an `Option` function gave `Some(12) None None` for `"12 x"`, `"a"`, `""`). The explicit conversion is a feature: you decide what the missing value means as an error.
 
 **3. No `From` impl for your error type:**
 
@@ -260,7 +260,7 @@ fn f(s: &str) -> Result<i32, MyErr> { let n = s.parse::<i32>()?; Ok(n) }
 fn main() { println!("{:?}", f("1")); }
 ```
 
-✓ `error[E0277]: `?` couldn't convert the error to `MyErr``: "the trait `From<ParseIntError>` is not implemented for `MyErr`" and a note "`MyErr` needs to implement `From<ParseIntError>`". (If you write `let n: i32 = s.parse()?` with the type on the binding instead, ✓ the compiler reports a different code: `error[E0271]: type mismatch resolving `<i32 as FromStr>::Err == MyErr``, because inference is steered by the annotation. Annotating the turbofish on `parse` gives the clearer message.)
+✓ `` error[E0277]: `?` couldn't convert the error to `MyErr``: "the trait `From<ParseIntError> `` is not implemented for `MyErr`" and a note "`MyErr` needs to implement `From<ParseIntError>`". (If you write `let n: i32 = s.parse()?` with the type on the binding instead, ✓ the compiler reports a different code: `` error[E0271]: type mismatch resolving `<i32 as FromStr>::Err == MyErr` ``, because inference is steered by the annotation. Annotating the turbofish on `parse` gives the clearer message.)
 
 ### `main` can return a `Result`
 
@@ -314,6 +314,7 @@ fn main() {
 
 ✓ Output: `err plain str | is Custom: false`, `err formatted 1 | is Custom: false`, `err custom 2 | is Custom: true`, `err invalid digit found in string | is Custom: false`, `ok 4`. You lose the static type of the error, but can recover it with `downcast_ref` (use sparingly: if callers need to branch on kinds, use an enum). If the error must cross threads, use `Box<dyn Error + Send + Sync>` (Lesson 27).
 
+{:start="4"}
 4. **Helper crates** (`thiserror` for deriving the boilerplate of enums, `anyhow` for application errors with context). Lesson 26 compares them; today you write the boilerplate by hand so you know what they generate.
 
 ### Chains of causes: `source()`
@@ -496,7 +497,7 @@ Try each before opening the answer. They are not marked complete unless you tell
 <summary>Answers</summary>
 
 1. ✓ `o.as_ref().map_or(0, |s| s.len())`; both versions returned `3` for `Some("abc")` and `0` for `None`. (`as_ref` turns `&Option<String>` into `Option<&String>` so nothing is moved.)
-2. ✓ It does not compile: `error[E0277]: the `?` operator can only be used on `Option`s, not `Result`s, in a function that returns `Option``. Fix A: `tok.parse::<i32>().ok()?` (✓ gives `Some(12)` for `"12 x"`, `None` for `"a"` and `""`). Fix B: change the function to return `Result<i32, E>` and convert the `Option` with `ok_or(...)`. A decides that "not a number" and "nothing there" are the same `None`; B keeps them distinguishable.
+2. ✓ It does not compile: `` error[E0277]: the `?` operator can only be used on `Option`s, not `Result`s, in a function that returns `Option` ``. Fix A: `tok.parse::<i32>().ok()?` (✓ gives `Some(12)` for `"12 x"`, `None` for `"a"` and `""`). Fix B: change the function to return `Result<i32, E>` and convert the `Option` with `ok_or(...)`. A decides that "not a number" and "nothing there" are the same `None`; B keeps them distinguishable.
 3. ✓ (all four calls below were run)
    ```rust
    use std::num::ParseIntError;

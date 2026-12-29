@@ -259,7 +259,7 @@ Attempt first; nothing is marked complete until you submit them.
 - **V1.** Explain write-ahead logging and why commit does not write data pages.
 - **V2.** What does a checkpoint do and what are the trade-offs of its frequency?
 
-<details>
+<details markdown="1">
 <summary>Solutions (try the exercises first)</summary>
 
 **B1.** Checkpointer (flushes dirty pages and records the redo point); background writer (writes some dirty buffers early); walwriter (flushes WAL); autovacuum launcher (starts vacuum workers).
@@ -305,7 +305,7 @@ On a **throwaway** cluster build a **WAL and checkpoint lab**:
 6. Stop the server cleanly, restart, and compare the log with a `kill -9` restart.
 7. Write a note about what you would monitor on a production server (checkpoint frequency, WAL volume, dirty buffers).
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **Ran in this lesson:** the building blocks on small tables: process listing, backend processes per connection, buffer hit/read, `pg_buffercache` dirty counts, LSN and segment names, full-page image comparison with `pg_waldump`, `pg_controldata`, a manual checkpoint, a clean restart (the `kill -9` recovery was Lesson 38). **Not run:** the 100,000-row version of the lab, the `pg_stat_wal` before/after comparison, and the combined script. Expect: second update logs much less than the first (full-page images), dirty buffers go to 0 after `CHECKPOINT`, a clean restart logs a shutdown checkpoint and no redo. Your numbers will differ from mine.

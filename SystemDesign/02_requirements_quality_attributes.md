@@ -365,17 +365,20 @@ The third is my recommendation for a team of your scenario's size.
 
 **Level 2**
 
+{:start="3"}
 3. Turn these into six-part scenarios: "Uploads should be reliable"; "It should be easy to add payment providers".
 4. A service receives 40 million requests in 30 days with a 99.95% success SLO. How many may fail? How many minutes of full outage would a 99.95% time-based target allow?
 5. Write five questions for a product manager who asks for "real-time notifications".
 
 **Level 3**
 
+{:start="6"}
 6. Sales promises a customer 99.99%. Your request path needs three components at 99.95% each. Show the problem and give the options you would present.
 7. Review and rewrite: "The platform must be highly available, infinitely scalable, strongly consistent everywhere, and cheap."
 
 **Level 4**
 
+{:start="8"}
 8. Write a one-page brief with five scenarios for a product you have built. Mark every number as measured or assumed. This begins project P0.
 
 ## 13. System design questions

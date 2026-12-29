@@ -82,7 +82,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0499]: cannot borrow `s` as mutable more than once at a time`.
+✓ `` error[E0499]: cannot borrow `s` as mutable more than once at a time ``.
 
 A shared borrow still alive when mutation starts:
 
@@ -95,7 +95,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0502]: cannot borrow `s` as mutable because it is also borrowed as immutable`. (The same code covers the reverse: a `&mut` alive when a shared borrow starts.)
+✓ `` error[E0502]: cannot borrow `s` as mutable because it is also borrowed as immutable ``. (The same code covers the reverse: a `&mut` alive when a shared borrow starts.)
 
 Assigning to, or moving out of, something that is borrowed:
 
@@ -108,7 +108,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0506]: cannot assign to `n` because it is borrowed`.
+✓ `` error[E0506]: cannot assign to `n` because it is borrowed ``.
 
 ```rust
 fn main() {
@@ -119,7 +119,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0505]: cannot move out of `s` because it is borrowed`. A move may relocate the value (Lesson 07), which would leave `r` pointing at nothing, so it is forbidden while borrowed.
+✓ `` error[E0505]: cannot move out of `s` because it is borrowed ``. A move may relocate the value (Lesson 07), which would leave `r` pointing at nothing, so it is forbidden while borrowed.
 
 Mutating through something that isn't mutable:
 
@@ -128,13 +128,13 @@ fn add(v: &Vec<i32>) { v.push(1); }   // E0596: behind a `&` reference
 fn main() { let mut v = vec![]; add(&v); println!("{v:?}"); }
 ```
 
-✓ `error[E0596]: cannot borrow `*v` as mutable, as it is behind a `&` reference`. The compiler also warned that `let mut v` was unnecessary: nothing mutable ever happens to `v` itself.
+✓ `` error[E0596]: cannot borrow `*v` as mutable, as it is behind a `&` reference ``. The compiler also warned that `let mut v` was unnecessary: nothing mutable ever happens to `v` itself.
 
 ```rust
 fn main() { let s = String::from("a"); let r = &mut s; r.push('b'); println!("{r}"); }
 ```
 
-✓ `error[E0596]: cannot borrow `s` as mutable, as it is not declared as mutable`. You can only take `&mut` of a place that is itself `mut` (or already reachable through a `&mut`). I did not trigger E0594 (assignment through a `&`) in this session; it is the same idea applied to `*r = value;` where `r: &T`.
+✓ `` error[E0596]: cannot borrow `s` as mutable, as it is not declared as mutable ``. You can only take `&mut` of a place that is itself `mut` (or already reachable through a `&mut`). I did not trigger E0594 (assignment through a `&`) in this session; it is the same idea applied to `*r = value;` where `r: &T`.
 
 **Rule of thumb for reading these errors:** find the two lines the compiler points to (where the first borrow was created, where the conflicting use happens), then find the **last use** of the first borrow. That last use is what keeps it alive (next section).
 
@@ -217,7 +217,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0502]: cannot borrow `v` as immutable because it is also borrowed as mutable`. The explicit `let r = &mut v` activated the borrow immediately.
+✓ `` error[E0502]: cannot borrow `v` as immutable because it is also borrowed as mutable ``. The explicit `let r = &mut v` activated the borrow immediately.
 
 ---
 
@@ -467,7 +467,7 @@ fn drop_negatives(v: &mut Vec<i32>) {
 fn main() { let mut a = vec![1, -1, -2, 3]; drop_negatives(&mut a); println!("{a:?}"); }
 ```
 
-✓ It fails with `error[E0502]: cannot borrow `*v` as mutable because it is also borrowed as immutable`. The `for` loop holds a shared borrow of `*v` (through the iterator) for its whole duration while `v.remove` needs `&mut`.
+✓ It fails with `` error[E0502]: cannot borrow `*v` as mutable because it is also borrowed as immutable ``. The `for` loop holds a shared borrow of `*v` (through the iterator) for its whole duration while `v.remove` needs `&mut`.
 
 They "fix" it with an index loop:
 

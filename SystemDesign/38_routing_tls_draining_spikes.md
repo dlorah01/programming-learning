@@ -15,9 +15,11 @@ title: "Lesson 38 — Consistent hashing, global routing, TLS termination, drain
 1. Why is liveness that checks the database dangerous?
 <details markdown="1"><summary>Answer</summary>A database outage would restart every instance without helping (Lesson 37).</details>
 
+{:start="2"}
 2. What does consistent hashing reduce?
 <details markdown="1"><summary>Answer</summary>The number of keys that move when nodes are added or removed (Lesson 29).</details>
 
+{:start="3"}
 3. What does the TLS handshake cost on a new connection?
 <details markdown="1"><summary>Answer</summary>At least an extra round trip before data, with TLS 1.3 full handshake (Lesson 12).</details>
 

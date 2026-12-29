@@ -326,16 +326,19 @@ Retrying is safe only if repeating the **whole** transaction is safe, including 
 
 **Level 2**
 
+{:start="3"}
 3. Write one statement that reserves a seat only if one remains.
 4. Two users edit the same invoice. Design the API responses with optimistic locking.
 
 **Level 3**
 
+{:start="5"}
 5. Design a rule "at least one doctor on call" safe against write skew. Compare two methods.
 6. Debug: after adding audit logging through a second repository call inside transactions, the service freezes at peak. Explain and fix.
 
 **Level 4**
 
+{:start="7"}
 7. Run both experiments. Change the deadlock to use one lock order. Then add `CHECK (value <= 50)` and handle the failures.
 
 ## 12. System design questions

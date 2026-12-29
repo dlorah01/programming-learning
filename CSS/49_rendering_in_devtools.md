@@ -530,34 +530,34 @@ with sync_playwright() as p:
 Predict first, then check. E1–E8 were measured in Chrome 153.
 
 **E1.** Growing a 60 px-high element above another: how many layout-shift entries, and what do the sources say?
-<details><summary>Answer</summary>One entry; the node below, moved 60 px (check 3).</details>
+<details markdown="1"><summary>Answer</summary>One entry; the node below, moved 60 px (check 3).</details>
 
 **E2.** Which reports a shift: `transform: translateY(60px)` or `position: relative; top: 60px`?
-<details><summary>Answer</summary>The relative offset only (checks 4, 5).</details>
+<details markdown="1"><summary>Answer</summary>The relative offset only (checks 4, 5).</details>
 
 **E3.** A 120 ms script in a frame: what are the frame's `blockingDuration` and the script's forced layout time, roughly?
-<details><summary>Answer</summary>About 70 ms and about 0 (check 8).</details>
+<details markdown="1"><summary>Answer</summary>About 70 ms and about 0 (check 8).</details>
 
 **E4.** The thrash loop and the batched loop do the same writes. Which produces a long frame?
-<details><summary>Answer</summary>The thrash loop; batched produced none (checks 9, 10).</details>
+<details markdown="1"><summary>Answer</summary>The thrash loop; batched produced none (checks 9, 10).</details>
 
 **E5.** How many Layout events do 2,000 write-read pairs produce against 2,000 writes and one read?
-<details><summary>Answer</summary>1,957 against 1 (4.2).</details>
+<details markdown="1"><summary>Answer</summary>1,957 against 1 (4.2).</details>
 
 **E6.** Add class `a` to a root with 50 `.i` children under `.a .i` and `.a .nomatch`: how many elements are recalculated, and is `.a .nomatch` tried?
-<details><summary>Answer</summary>50; no (4.3).</details>
+<details markdown="1"><summary>Answer</summary>50; no (4.3).</details>
 
 **E7.** Paint flashing: does a `transform` on a promoted box flash? Does a `left` change?
-<details><summary>Answer</summary>No; yes, over the old and new areas (4.4).</details>
+<details markdown="1"><summary>Answer</summary>No; yes, over the old and new areas (4.4).</details>
 
 **E8.** The same 120 ms script opened from `file://` and `http://`: what differs in the long-frame entry?
-<details><summary>Answer</summary>`scripts` has 0 entries from `file://` and 1 from `http://` (4.6).</details>
+<details markdown="1"><summary>Answer</summary>`scripts` has 0 entries from `file://` and 1 from `http://` (4.6).</details>
 
 **E9 (audit).** A frame is 110 ms with 2 ms of script and `styleAndLayoutStart` 5 ms after it began. What does `frameReport` call it, and what do you do next?
-<details><summary>Answer</summary>`rendering`; take an invalidation trace and look at selector stats (4.3).</details>
+<details markdown="1"><summary>Answer</summary>`rendering`; take an invalidation trace and look at selector stats (4.3).</details>
 
 **E10 (design).** Your team wants a CI gate for "no frame over 100 ms in the checkout flow". Which instrument do you use, what does it miss, and what would you not claim?
-<details><summary>Suggested answer (judgment)</summary>A Playwright run with a long-animation-frame observer served over http, with CPU throttling noted. It misses GPU and raster time and other engines. Do not claim the result predicts a phone.</details>
+<details markdown="1"><summary>Suggested answer (judgment)</summary>A Playwright run with a long-animation-frame observer served over http, with CPU throttling noted. It misses GPU and raster time and other engines. Do not claim the result predicts a phone.</details>
 
 *Not confirmed:* none of these are marked completed in the roadmap until you say so.
 

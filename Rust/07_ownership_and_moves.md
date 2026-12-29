@@ -72,7 +72,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0382]: borrow of moved value: `a``, with three labels: "move occurs because `a` has type `String`, which does not implement the `Copy` trait", "value moved here", and "value borrowed here after move". It also suggests `a.clone()` — read that as "if a copy is genuinely what you want", not as the default fix.
+✓ `` error[E0382]: borrow of moved value: `a` ``, with three labels: "move occurs because `a` has type `String`, which does not implement the `Copy` trait", "value moved here", and "value borrowed here after move". It also suggests `a.clone()` — read that as "if a copy is genuinely what you want", not as the default fix.
 
 Why forbid it? If both `a` and `b` were usable, both would drop at scope end and free the same heap buffer twice (a double free), or one would free it while the other still used it (use-after-free). Rust prevents the *possibility* by making the old name unusable.
 
@@ -87,7 +87,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0382]: borrow of moved value: `s``, plus a note: "consider changing this parameter type in function `length` to borrow instead if owning the value isn't necessary" pointing at `s: String`. Passing a value to a function moves it into the parameter; the callee now owns it and drops it when it returns (unless it returns or stores it).
+✓ `` error[E0382]: borrow of moved value: `s` ``, plus a note: "consider changing this parameter type in function `length` to borrow instead if owning the value isn't necessary" pointing at `s: String`. Passing a value to a function moves it into the parameter; the callee now owns it and drops it when it returns (unless it returns or stores it).
 
 Three ways to fix, in order of preference:
 
@@ -117,7 +117,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0382]: use of moved value: `s`` with the label "value moved here, in previous iteration of loop". The compiler reasons about *every control-flow path*, including loops.
+✓ `` error[E0382]: use of moved value: `s` `` with the label "value moved here, in previous iteration of loop". The compiler reasons about *every control-flow path*, including loops.
 
 A move inside a branch makes the value "maybe moved" afterwards. The compiler handles this with **drop flags**: a hidden runtime boolean per such variable, so the destructor runs only if the value was not moved. ✓ Demonstration:
 
@@ -195,7 +195,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0382]: borrow of partially moved value: `u``, "value partially moved here", note: "partial move occurs because `u.name` has type `String`, which does not implement the `Copy` trait". Line 6, which only touches `u.email` and `u.age`, was accepted; line 7, which needs all of `u`, was not.
+✓ `` error[E0382]: borrow of partially moved value: `u` ``, "value partially moved here", note: "partial move occurs because `u.name` has type `String`, which does not implement the `Copy` trait". Line 6, which only touches `u.email` and `u.age`, was accepted; line 7, which needs all of `u`, was not.
 
 ### 2.6 What you *cannot* move out of
 
@@ -209,14 +209,14 @@ fn main() {
 }
 ```
 
-✓ `error[E0507]: cannot move out of index of `Vec<String>``, with two suggestions: borrow (`&v[0]`) or clone (`v[0].clone()`). Moving `v[0]` out would leave a hole in the vector, and the vector's destructor would later drop an element that was already moved.
+✓ `` error[E0507]: cannot move out of index of `Vec<String>` ``, with two suggestions: borrow (`&v[0]`) or clone (`v[0].clone()`). Moving `v[0]` out would leave a hole in the vector, and the vector's destructor would later drop an element that was already moved.
 
 ```rust
 fn take(r: &String) -> String { *r }
 fn main() { println!("{}", take(&String::from("x"))); }
 ```
 
-✓ `error[E0507]: cannot move out of `*r` which is behind a shared reference`. The reference's owner is elsewhere and will drop the `String` itself.
+✓ `` error[E0507]: cannot move out of `*r` which is behind a shared reference ``. The reference's owner is elsewhere and will drop the `String` itself.
 
 **How to move out when you really need to** — replace the value with something else so the slot stays valid:
 
@@ -261,7 +261,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0382]: borrow of moved value: `names``, with the label "`names` moved due to this implicit call to `.into_iter()`" and the help "consider iterating over a slice of the `Vec<String>`'s content to avoid moving into the `for` loop" (`for n in &names`). `for x in v` consumes `v`; `for x in &v` borrows it; `for x in &mut v` borrows it mutably. ✓ A borrowing iteration followed by a consuming one works:
+✓ `` error[E0382]: borrow of moved value: `names` ``, with the label "`names` moved due to this implicit call to `.into_iter()`" and the help "consider iterating over a slice of the `Vec<String>`'s content to avoid moving into the `for` loop" (`for n in &names`). `for x in v` consumes `v`; `for x in &v` borrows it; `for x in &mut v` borrows it mutably. ✓ A borrowing iteration followed by a consuming one works:
 
 ```rust
 fn main() {
@@ -325,7 +325,7 @@ Point { x: 1, y: 2 } Point { x: 1, y: 2 }
 struct Named { id: u32, name: String }
 ```
 
-✓ `error[E0204]: the trait `Copy` cannot be implemented for this type` — the field `name` is not `Copy`.
+✓ `` error[E0204]: the trait `Copy` cannot be implemented for this type `` — the field `name` is not `Copy`.
 
 ```rust
 #[derive(Clone, Copy)]
@@ -333,14 +333,14 @@ struct Handle(u32);
 impl Drop for Handle { fn drop(&mut self) {} }
 ```
 
-✓ `error[E0184]: the trait `Copy` cannot be implemented for this type; the type has a destructor`. A type that releases a resource when dropped cannot be bitwise-duplicated, or the resource would be released twice.
+✓ `` error[E0184]: the trait `Copy` cannot be implemented for this type; the type has a destructor ``. A type that releases a resource when dropped cannot be bitwise-duplicated, or the resource would be released twice.
 
 ```rust
 #[derive(Copy)]
 struct P(u32);
 ```
 
-✓ `error[E0277]: the trait bound `P: Clone` is not satisfied`: `Clone` is a supertrait of `Copy`, so you derive both (`#[derive(Clone, Copy)]`).
+✓ `` error[E0277]: the trait bound `P: Clone` is not satisfied`: `Clone `` is a supertrait of `Copy`, so you derive both (`#[derive(Clone, Copy)]`).
 
 **Design points.**
 
@@ -361,7 +361,7 @@ struct P(u32);
   }
   ```
 
-  while using `r` after `let r2 = r;` is ✓ `error[E0382]: use of moved value: `r``. Reborrowing is Lesson 10.
+  while using `r` after `let r2 = r;` is ✓ `` error[E0382]: use of moved value: `r` ``. Reborrowing is Lesson 10.
 - `Copy` is a *language-level* trait: it changes how moves behave. You cannot implement it with custom logic; it always means "bitwise copy".
 
 ---
@@ -424,7 +424,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0382]: borrow of moved value: `s``. The `move` keyword makes the closure take ownership of captured variables; afterwards the original name is unusable. Without `move`, the closure would capture by reference where it can. This matters for threads (Lesson 27): a spawned thread may outlive the function, so it must own its captures (or have them proven to live long enough). Closures get a full treatment in Lesson 18.
+✓ `` error[E0382]: borrow of moved value: `s` ``. The `move` keyword makes the closure take ownership of captured variables; afterwards the original name is unusable. Without `move`, the closure would capture by reference where it can. This matters for threads (Lesson 27): a spawned thread may outlive the function, so it must own its captures (or have them proven to live long enough). Closures get a full treatment in Lesson 18.
 
 ---
 
@@ -573,7 +573,7 @@ Explain (a) why the compiler reports only **one** error at first, and which erro
 <details markdown="1">
 <summary>Solution</summary>
 
-(a) ✓ The first compile reports only `error[E0308]: mismatched types` at `run(j)` inside the closure (`j` is a `&Job`, `run` expects a `Job`). The ownership error is hidden because rustc checks types before it runs the **borrow checker**; if type checking fails, borrow checking does not run. ✓ When I removed the `total` line to get past type checking, the next error appeared: `error[E0507]: cannot move out of index of `Vec<Job>`` at `let first = jobs[0];`. This is the same phased reporting you saw with privacy errors in Lesson 03: fixing one error can reveal the next.
+(a) ✓ The first compile reports only `error[E0308]: mismatched types` at `run(j)` inside the closure (`j` is a `&Job`, `run` expects a `Job`). The ownership error is hidden because rustc checks types before it runs the **borrow checker**; if type checking fails, borrow checking does not run. ✓ When I removed the `total` line to get past type checking, the next error appeared: `` error[E0507]: cannot move out of index of `Vec<Job>` `` at `let first = jobs[0];`. This is the same phased reporting you saw with privacy errors in Lesson 03: fixing one error can reveal the next.
 
 (b) E0308: `iter()` yields references; the function wants ownership. E0507: `jobs[0]` would move a `Job` out of the vector, leaving a hole that the vector's destructor would later drop again; indexing only gives you a place to *borrow*, not to take from.
 

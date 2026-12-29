@@ -344,7 +344,7 @@ Attempt first; nothing is marked complete until you submit them.
 - **D2.** After moving the API behind a transaction-mode pooler, some users see other users' tenant data. What is the likely cause and the fix?
 - **D3.** A lock wait is reported by users, but nothing is happening now. How do you find out what waited, and what must have been configured in advance?
 
-<details>
+<details markdown="1">
 <summary>Solutions (try first)</summary>
 
 **B1.** Configuration file(s) (+ `ALTER SYSTEM` file), `ALTER DATABASE`/`ALTER ROLE`, session `SET`/`SET LOCAL`; the most specific wins (observed: role-in-database beat role and database).
@@ -397,7 +397,7 @@ On a scratch cluster or database build a **small operations kit for an API servi
 6. A lock-wait demonstration with `log_lock_waits` on, showing the log lines, then reset the settings.
 7. A short runbook: what you look at, in order, for "database is slow", "too many connections", "someone is blocked".
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **Ran in this lesson:** each ingredient separately: setting layers and `source`, `pg_db_role_setting`, role changes not reaching open sessions, `pg_file_settings` with a bad include, `ALTER SYSTEM` edge cases, `max_connections` exhaustion with both FATAL messages, `pgbench` session counts, session-state leakage and `DISCARD ALL`/`RESET ALL`, transaction-local patterns, `pg_stat_activity` wait events and privilege masking, `pg_stat_database`, `pg_stat_io`, `pg_stat_statements` (preload, normalization, masking), and `log_lock_waits`/`log_temp_files`/`log_min_duration_statement`. **Not run:** the combined kit, a real pooler (none available), `reserved_connections`, `auto_explain`, `pg_stat_progress_*`, a failed server start from a bad config, and any overhead or performance measurement. A good answer: sets and verifies per-role values by reconnecting (not by looking at an old session); makes the `pg_file_settings` check exit non-zero; counts capacity per role and per application; resets with `DISCARD ALL` and uses only transaction-local context; grants `pg_read_all_stats` narrowly; resets the logging settings afterwards. State the outputs **you** observed; expect them to differ from mine.

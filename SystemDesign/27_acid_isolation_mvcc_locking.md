@@ -15,9 +15,11 @@ title: "Lesson 27 — ACID, isolation levels, MVCC and locking"
 1. What is a race condition?
 <details markdown="1"><summary>Answer</summary>A result that depends on the timing of concurrent operations (Lesson 9).</details>
 
+{:start="2"}
 2. What does the write-ahead log protect?
 <details markdown="1"><summary>Answer</summary>Committed changes after a crash, once the log is durably flushed (Lessons 8 and 26).</details>
 
+{:start="3"}
 3. Why did the idempotency claim in Lesson 21 use a unique constraint?
 <details markdown="1"><summary>Answer</summary>So the database decides the winner atomically instead of a check followed by an insert.</details>
 

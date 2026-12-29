@@ -15,9 +15,11 @@ title: "Lesson 64 — Availability math, redundancy, failure domains and SPOFs"
 1. What is a gray failure?
 <details markdown="1"><summary>Answer</summary>Partial breakage that health checks miss (Lesson 44).</details>
 
+{:start="2"}
 2. Why separate zones for consensus voters?
 <details markdown="1"><summary>Answer</summary>So one zone loss cannot remove the majority (Lesson 49).</details>
 
+{:start="3"}
 3. What did moving email behind an outbox do to the booking request?
 <details markdown="1"><summary>Answer</summary>Removed the provider from its critical path (Lesson 54).</details>
 

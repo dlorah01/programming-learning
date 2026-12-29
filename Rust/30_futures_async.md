@@ -63,7 +63,7 @@ s.poll(&mut cx);                     // ✓ error[E0599]: no method named `poll`
                                      //   help: consider pinning the expression: `std::pin::pin!(s)`
 ```
 
-and the compiler confirms that the state machine of an `async fn` which borrows its own local across an `.await` is not `Unpin` ✓ (`error[E0277]: `{async fn body of borrow_across()}` cannot be unpinned`, "consider using the `pin!` macro"). `Box::pin(fut)` pins on the heap; `std::pin::pin!(fut)` pins on the stack.
+and the compiler confirms that the state machine of an `async fn` which borrows its own local across an `.await` is not `Unpin` ✓ (`` error[E0277]: `{async fn body of borrow_across()}` cannot be unpinned ``, "consider using the `pin!` macro"). `Box::pin(fut)` pins on the heap; `std::pin::pin!(fut)` pins on the stack.
 
 ---
 
@@ -204,8 +204,8 @@ impl Future for FlagFuture {
 
 - `async fn f(args) -> T` is sugar for `fn f(args) -> impl Future<Output = T>`; **calling it runs none of the body** ✓ (`work();` alone gives `warning: unused implementer of `Future` that must be used`, note "futures do nothing unless you `.await` or poll them").
 - `async { … }` creates an anonymous future; `async move { … }` moves captured variables in.
-- `.await` is only allowed inside async context ✓: `error[E0728]: `await` is only allowed inside `async` functions and blocks`.
-- A future is not its output ✓: `let n: i32 = f() + 1;` gives `error[E0369]: cannot add `{integer}` to `impl Future<Output = i32>``. Forgetting `.await` is the most common beginner error and, thanks to those diagnostics, a cheap one.
+- `.await` is only allowed inside async context ✓: `` error[E0728]: `await` is only allowed inside `async` functions and blocks ``.
+- A future is not its output ✓: `let n: i32 = f() + 1;` gives `` error[E0369]: cannot add `{integer}` to `impl Future<Output = i32>` ``. Forgetting `.await` is the most common beginner error and, thanks to those diagnostics, a cheap one.
 - Errors with `?` work inside async functions exactly as in sync ones (Lesson 26); the future's `Output` is the `Result`.
 - **Dropping a future cancels it.** There is no `cancel()`: when a future is dropped, its state machine is dropped, destroying whatever locals were alive at the last suspension point, and nothing after that `.await` ever runs. This is powerful and dangerous; Lesson 32 is about doing it safely.
 - **Polling a finished future panics** ✓ (`` `async fn` resumed after completion``) for async blocks; other futures may do anything.

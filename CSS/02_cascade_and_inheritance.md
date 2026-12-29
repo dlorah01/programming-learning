@@ -467,7 +467,7 @@ small { font-size: 10px; }
 
 **E10 (interleaving, from Lesson 01).** A stylesheet has `.menu a:hover, .menu a:focus-visible-within { color: red; }`. Which Lesson 01 rule applies, and what is the effect on `:hover` styling? Fix it.
 
-<details>
+<details markdown="1">
 <summary><strong>Self-check answers (attempt first)</strong></summary>
 
 - **E1:** `green`. Criterion 2 (origin and importance): only `p` is `!important`, so it outranks both normal declarations before specificity is even considered.

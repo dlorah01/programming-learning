@@ -238,7 +238,7 @@ Attempt first; nothing is marked complete until you submit them.
 - **V1.** Compare optimistic and pessimistic concurrency control.
 - **V2.** How do you build a counter that does not lose updates?
 
-<details>
+<details markdown="1">
 <summary>Solutions (try the exercises first)</summary>
 
 **B1.** Pessimistic: waiting/locks held. Optimistic: conflicts to handle. Atomic statement: only for changes expressible in SQL.
@@ -283,7 +283,7 @@ On a scratch schema build a **concurrent-safe inventory and edit service**:
 5. A HOT experiment: 2,000 `reserve` calls on one item with and without an index on `qty`; report pages, `n_tup_hot_upd`, `n_dead_tup`.
 6. A note on which parts you would put behind retries and which would be shown to the user.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **Ran in this lesson:** the building blocks on small tables: pessimistic `FOR UPDATE`, version-column conflict, `xmin` token, guarded decrement, unguarded check-then-act, upsert counter, WAL of locking reads, HOT versus non-HOT with 2,000 updates, `VACUUM (VERBOSE)`. **Not run:** the `items` schema, the `reserve` and `edit_name` functions, and the combined test script. A good answer returns the row count from each statement, treats `reserve` failure as "out of stock" (not a retry), treats the `edit_name` conflict as user-visible, and reports your own page and dead-tuple numbers for the indexed and unindexed `qty` variants (expect the indexed one to lose HOT).

@@ -17,9 +17,11 @@ Spend 20 minutes designing it first: requirements, algorithm, where state lives,
 1. Why does a fixed window allow double bursts?
 <details markdown="1"><summary>Answer</summary>Requests on both sides of a boundary count in different windows (Lesson 23).</details>
 
+{:start="2"}
 2. What is the relief for one hot key?
 <details markdown="1"><summary>Answer</summary>Local caching or splitting the key, not more shards (Lesson 34).</details>
 
+{:start="3"}
 3. Why set a short timeout on a dependency in the request path?
 <details markdown="1"><summary>Answer</summary>Otherwise its slowness becomes yours and holds resources (Lesson 40).</details>
 

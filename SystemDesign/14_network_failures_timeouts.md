@@ -15,12 +15,15 @@ title: "Lesson 14 — Proxies, pooling, keep-alive, firewalls, packet loss, time
 1. A client's 100 ms deadline expires on a call. What do you know about the server's work?
 <details markdown="1"><summary>Answer</summary>Nothing certain. It may still commit afterwards (Lesson 13).</details>
 
+{:start="2"}
 2. Which status does a proxy return when its upstream takes too long, and which when the upstream's answer is unusable?
 <details markdown="1"><summary>Answer</summary>504 and 502 (Lesson 12).</details>
 
+{:start="3"}
 3. Why can a pooled connection fail on first use after a quiet period?
 <details markdown="1"><summary>Answer</summary>A NAT or proxy expired it while idle (Lesson 11).</details>
 
+{:start="4"}
 4. What happens to latency as utilization approaches 100%?
 <details markdown="1"><summary>Answer</summary>Queueing delay grows sharply, so extra load such as retries is most harmful exactly then (Lesson 10).</details>
 

@@ -538,40 +538,40 @@ How to use it: delete the `.check:focus-visible` rule and run `controlsReport()`
 Predict first, then check. E1–E12 were measured in Chrome 153 (E5–E7, E10 and E11 outside the page with real input, pixels or emulation).
 
 **E1.** Computed `appearance` of a `div` and of a checkbox?
-<details><summary>Answer</summary>`none` and `auto`.</details>
+<details markdown="1"><summary>Answer</summary>`none` and `auto`.</details>
 
 **E2.** `input[type=checkbox] { appearance: none }` with no size: computed width and height?
-<details><summary>Answer</summary>`0px` and `0px`.</details>
+<details markdown="1"><summary>Answer</summary>`0px` and `0px`.</details>
 
 **E3.** Body text is `20px Georgia`. What font does an `<input>` get? How do you fix it?
-<details><summary>Answer</summary>Not Georgia (`Arial 13.3333px` in the Linux probe). `font: inherit`.</details>
+<details markdown="1"><summary>Answer</summary>Not Georgia (`Arial 13.3333px` in the Linux probe). `font: inherit`.</details>
 
 **E4.** A checkbox has `checked = true` and `indeterminate = true`. Which of `:checked` and `:indeterminate` match?
-<details><summary>Answer</summary>`:indeterminate` only; the `checked` property is still true.</details>
+<details markdown="1"><summary>Answer</summary>`:indeterminate` only; the `checked` property is still true.</details>
 
 **E5.** A required email, you type `bad` and stay in the field. `:invalid`? `:user-invalid`? After Tab?
-<details><summary>Answer</summary>`:invalid` yes, `:user-invalid` no; after Tab, `:user-invalid` yes.</details>
+<details markdown="1"><summary>Answer</summary>`:invalid` yes, `:user-invalid` no; after Tab, `:user-invalid` yes.</details>
 
 **E6.** You click into an empty required text field and Tab away without typing. `:user-invalid`?
-<details><summary>Answer</summary>No.</details>
+<details markdown="1"><summary>Answer</summary>No.</details>
 
 **E7.** `el.value = 'bad'`, dispatch `input` and `change`, call `blur()`. `:user-invalid`? Then `form.requestSubmit()`?
-<details><summary>Answer</summary>No; then yes.</details>
+<details markdown="1"><summary>Answer</summary>No; then yes.</details>
 
 **E8.** `input[type=range]::-webkit-slider-thumb { appearance: none; background: red }` and nothing on the input. Red thumb pixels?
-<details><summary>Answer</summary>0. With `appearance: none` on the input too: 281 in my measurement.</details>
+<details markdown="1"><summary>Answer</summary>0. With `appearance: none` on the input too: 281 in my measurement.</details>
 
 **E9.** `accent-color: rgb(200,0,0)` on a div. What does a checkbox inside compute? One outside?
-<details><summary>Answer</summary>`rgb(200, 0, 0)`; `auto`.</details>
+<details markdown="1"><summary>Answer</summary>`rgb(200, 0, 0)`; `auto`.</details>
 
 **E10.** A switch changes only `background-color` from `#ccc` to `#0a0` when checked. In forced colours, are the states different?
-<details><summary>Answer</summary>No: both computed white and the colour counts were identical. With `Canvas`/`Highlight` and a moving thumb they differed.</details>
+<details markdown="1"><summary>Answer</summary>No: both computed white and the colour counts were identical. With `Canvas`/`Highlight` and a moving thumb they differed.</details>
 
 **E11.** `role="switch"` on a checkbox: accessibility role? And `<input type="checkbox" switch>` in Chrome 153?
-<details><summary>Answer</summary>`switch`; not a switch (role `checkbox`, 13px wide).</details>
+<details markdown="1"><summary>Answer</summary>`switch`; not a switch (role `checkbox`, 13px wide).</details>
 
 **E12.** A `field-sizing: content` input with `max-width: 100px` gets a long value. Width? Without `field-sizing`?
-<details><summary>Answer</summary>`100`; unchanged.</details>
+<details markdown="1"><summary>Answer</summary>`100`; unchanged.</details>
 
 ---
 

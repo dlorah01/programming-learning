@@ -96,7 +96,7 @@ mod m { pub struct Percent(u8); impl Percent { pub fn new(v: u8) -> Option<Perce
 fn main() { let p = m::Percent(250); let q = m::Percent::new(50).unwrap(); println!("{}", q.0); }
 ```
 
-✓ Two errors: `error[E0603]: tuple struct constructor `Percent` is private` (a tuple struct with a private field has a private constructor outside its module) and `error[E0616]: field `0` of struct `Percent` is private`. Only `Percent::new` can make one.
+✓ Two errors: `` error[E0603]: tuple struct constructor `Percent` is private `` (a tuple struct with a private field has a private constructor outside its module) and `` error[E0616]: field `0` of struct `Percent` is private ``. Only `Percent::new` can make one.
 
 Provide the usual conversions deliberately: `TryFrom<u8>` to construct, `From<Percent> for u8` to get out, `Display`, and `AsRef` for cheap borrowing. ✓ A `Percent` with `TryFrom<u8>` printed `Ok(Percent(100)) Err(OutOfRange(101))` and `42% 42` (exercise 2).
 
@@ -159,7 +159,7 @@ fn main() {
 }
 ```
 
-✓ Output `[1, 2, 3] 3 true` and `[1, 2, 3, 0]`: the `Leaky` wrapper's "ascending" invariant was broken with no complaint. And ✓ with only the slice `Deref`, `s.push(0)` fails: `error[E0599]: no method named `push` found for struct `Sorted``. The Rust API guidelines say `Deref` is for smart pointers; for domain newtypes prefer explicit methods (`as_slice`, `iter`) over `Deref`, and never `DerefMut` when there is an invariant.
+✓ Output `[1, 2, 3] 3 true` and `[1, 2, 3, 0]`: the `Leaky` wrapper's "ascending" invariant was broken with no complaint. And ✓ with only the slice `Deref`, `s.push(0)` fails: `` error[E0599]: no method named `push` found for struct `Sorted` ``. The Rust API guidelines say `Deref` is for smart pointers; for domain newtypes prefer explicit methods (`as_slice`, `iter`) over `Deref`, and never `DerefMut` when there is an invariant.
 
 ### 2.5 Typed IDs with `PhantomData`, and a derive trap
 
@@ -195,7 +195,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0382]: use of moved value: `u``, plus the compiler's hint: "consider manually implementing `Clone` to avoid undesired bounds". `#[derive(Clone, Copy)]` on a generic struct adds the bound `T: Clone` / `T: Copy`, even though `T` is only a marker. `User` is neither, so `Id<User>` is not `Copy` and the second `take(u)` is a use after move. Fix: implement the traits by hand without the bound (this is the **debugging challenge**):
+✓ `` error[E0382]: use of moved value: `u` ``, plus the compiler's hint: "consider manually implementing `Clone` to avoid undesired bounds". `#[derive(Clone, Copy)]` on a generic struct adds the bound `T: Clone` / `T: Copy`, even though `T` is only a marker. `User` is neither, so `Id<User>` is not `Copy` and the second `take(u)` is a use after move. Fix: implement the traits by hand without the bound (this is the **debugging challenge**):
 
 ```rust
 use std::marker::PhantomData;
@@ -285,7 +285,7 @@ fn main() {
 }
 ```
 
-✓ Output `Req { url: "http://x", retries: 2 }`. Forgetting the URL is ✓ `error[E0599]: no method named `build` found for struct `ReqBuilder<NoUrl>``. Note the `expect` after `HasUrl`: the state proves the `Option` is `Some`, but the compiler doesn't know that, so there is one `expect` whose message states the reason. A tighter design stores the URL in the state type itself (`HasUrl(String)`), removing the `Option` and the `expect`.
+✓ Output `Req { url: "http://x", retries: 2 }`. Forgetting the URL is ✓ `` error[E0599]: no method named `build` found for struct `ReqBuilder<NoUrl>` ``. Note the `expect` after `HasUrl`: the state proves the `Option` is `Some`, but the compiler doesn't know that, so there is one `expect` whose message states the reason. A tighter design stores the URL in the state type itself (`HasUrl(String)`), removing the `Option` and the `expect`.
 
 ### 3.3 Sealing the set of states
 
@@ -302,7 +302,7 @@ fn name<S: State>() -> &'static str { S::NAME }
 fn main() { println!("{} {}", name::<A>(), name::<B>()); }
 ```
 
-✓ Output `a b`. From another crate, `impl statelab::State for Rogue` fails ✓ with `error[E0277]: the trait bound `Rogue: statelab::sealed::Sealed` is not satisfied` (the practical challenge's doctest covers it). Sealing also lets you add methods to the trait later without breaking anyone.
+✓ Output `a b`. From another crate, `impl statelab::State for Rogue` fails ✓ with `` error[E0277]: the trait bound `Rogue: statelab::sealed::Sealed` is not satisfied `` (the practical challenge's doctest covers it). Sealing also lets you add methods to the trait later without breaking anyone.
 
 ### 3.4 When typestate is the wrong tool
 
@@ -445,7 +445,7 @@ Try each before opening the answer. They are not marked complete unless you tell
    `try_from(100)` is `Ok(Percent(100))`, `try_from(101)` is `Err(OutOfRange(101))`, and `42` prints as `42%` and converts back to `42` ✓.
 3. ✓ `error[E0117]: only traits defined in the current crate can be implemented for types defined outside of the crate`. Fix 1: a local newtype (`struct Scores(Vec<i32>)`) with the `Display` impl ✓. Fix 2: define your own trait (`trait Summary { fn summary(&self) -> String; }`) and implement it for `Vec<i32>` (allowed because the trait is local; not run in this lesson).
 4. They can read: `len`, `iter`, indexing, `binary_search`, anything on `[i32]` that takes `&self` (✓ `s.len()` worked). They cannot mutate: ✓ `s.push(0)` is `E0599`. That preserves the "sorted" invariant. With `DerefMut` to `Vec` (the `Leaky` example) the invariant was broken ✓ (`[1, 2, 3, 0]`).
-5. ✓ Add `struct Locked;`, `impl Door<Closed> { fn lock(self) -> Door<Locked> }` and `impl Door<Locked> { fn unlock(self) -> Door<Closed> }`. The chain `d.lock().unlock().open()` compiled; calling `open` on a `Door<Locked>` gave `error[E0599]: no method named `open` found for struct `Door<Locked>``.
+5. ✓ Add `struct Locked;`, `impl Door<Closed> { fn lock(self) -> Door<Locked> }` and `impl Door<Locked> { fn unlock(self) -> Door<Closed> }`. The chain `d.lock().unlock().open()` compiled; calling `open` on a `Door<Locked>` gave `` error[E0599]: no method named `open` found for struct `Door<Locked>` ``.
 6. `#[derive(Clone, Copy)]` on `struct Id<T>` generates `impl<T: Clone> Clone` and `impl<T: Copy> Copy`; `User` is neither, so `Id<User>` isn't `Copy` and reusing it is `E0382` ✓. Implement `Clone`/`Copy`/`PartialEq` by hand without bounds on `T` (✓ the `8 8` / `true` example).
 7. For example `enum Light { Red, Green, Yellow, Flashing }`, `enum Ev { Timer, Fault }` and `fn next(l: Light, e: Ev) -> Light` (Fault from anywhere goes to `Flashing`; Timer cycles `Red -> Green -> Yellow -> Red`; Timer on `Flashing` stays). To test every pair, loop over arrays of all states and all events (`for s in ALL_STATES { for e in ALL_EVENTS { ... } }`) and assert the expected result from a small table; because the function is pure and `match` is exhaustive, nothing else is needed. (Design answer; not compiled.)
 8. Keep typed states for the code that knows the state statically, and put them in an enum for storage: `enum AnyTransfer { Draft(Transfer<Draft>), ... }`. On load, build the matching variant from the stored status (a `TryFrom<Row>` that returns an error for unknown statuses); when you need to operate, `match` on the enum and call the typed method in the branch where the state is known. Provide a run-time `submit(self, id) -> Result<AnyTransfer, (AnyTransfer, WrongState)>` wrapper for callers who can't match (✓ `AnyTransfer::submit` in the practical challenge).
@@ -471,7 +471,7 @@ fn main() {
 }
 ```
 
-✓ It fails with `error[E0382]: use of moved value: `u``. "But I derived `Copy`!" Why does the compiler disagree, and what is the fix?
+✓ It fails with `` error[E0382]: use of moved value: `u` ``. "But I derived `Copy`!" Why does the compiler disagree, and what is the fix?
 
 <details markdown="1">
 <summary>Solution</summary>

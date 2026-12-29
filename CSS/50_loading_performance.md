@@ -590,28 +590,28 @@ Server (`srv.py`) used by all of them: it sleeps for the `d` query parameter bef
 Predict first, then check. E1–E8 were measured in Chrome 153.
 
 **E1.** A 800 ms stylesheet in the head against one at the end of the body: which holds first paint, and what does the other hold?
-<details><summary>Answer</summary>The head one holds first paint (852 ms); the body one held DOMContentLoaded and load (824 ms) but not first paint (40 ms).</details>
+<details markdown="1"><summary>Answer</summary>The head one holds first paint (852 ms); the body one held DOMContentLoaded and load (824 ms) but not first paint (40 ms).</details>
 
 **E2.** Two 400 ms stylesheets as parallel links against chained by `@import`: first paint?
-<details><summary>Answer</summary>About 440 ms against about 848 ms.</details>
+<details markdown="1"><summary>Answer</summary>About 440 ms against about 848 ms.</details>
 
 **E3.** What happens to the load event in the `media=print` swap, and in the `preload` swap?
-<details><summary>Answer</summary>The `media=print` swap still waited (about 823 ms); the preload swap did not (23 ms).</details>
+<details markdown="1"><summary>Answer</summary>The `media=print` swap still waited (about 823 ms); the preload swap did not (23 ms).</details>
 
 **E4.** With `font-display: fallback` and a font that arrives after the swap period, what do you see?
-<details><summary>Answer</summary>The fallback forever on that page view, although the font loaded (width stayed 80).</details>
+<details markdown="1"><summary>Answer</summary>The fallback forever on that page view, although the font loaded (width stayed 80).</details>
 
 **E5.** A preloaded font without `crossorigin`: how many requests?
-<details><summary>Answer</summary>Two (the server counted two; the second started at 419 ms).</details>
+<details markdown="1"><summary>Answer</summary>Two (the server counted two; the second started at 419 ms).</details>
 
 **E6.** Does `size-adjust` alone make a fallback match a web font in height?
-<details><summary>Answer</summary>No; width matched, height did not (check 7). Add the ascent and descent overrides (check 8).</details>
+<details markdown="1"><summary>Answer</summary>No; width matched, height did not (check 7). Add the ascent and descent overrides (check 8).</details>
 
 **E7.** What does the rule-usage tracking return for unused rules?
-<details><summary>Answer</summary>Nothing: only used rules were listed; unused is total minus used.</details>
+<details markdown="1"><summary>Answer</summary>Nothing: only used rules were listed; unused is total minus used.</details>
 
 **E8.** Where can an `@import` appear, and what happens elsewhere?
-<details><summary>Answer</summary>Before other rules; later it is dropped by the parser (check 18), and `insertRule` throws `HierarchyRequestError` (check 17).</details>
+<details markdown="1"><summary>Answer</summary>Before other rules; later it is dropped by the parser (check 18), and `insertRule` throws `HierarchyRequestError` (check 17).</details>
 
 **E9 (project; you run it).** Take one of your Next.js or Angular pages. Record first paint, DOMContentLoaded and load; list every blocking stylesheet; find one chain; check whether the font preload has `crossorigin`. Report which change you would make first and why. *Not marked complete until you confirm.*
 

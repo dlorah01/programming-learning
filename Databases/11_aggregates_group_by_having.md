@@ -428,7 +428,7 @@ On Meridian v2 (session time zone UTC):
 
 **B.** "How many Colombian customers placed **no** paid order on 2024-09-15 (UTC)?" Write it with `LEFT JOIN` + `GROUP BY` + `HAVING`, then with `NOT EXISTS`, show they agree, and then show two plausible-looking *wrong* versions and what they return.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **A.**

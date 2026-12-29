@@ -292,7 +292,7 @@ Attempt first; nothing is marked complete until you submit them.
 - V1. When would you choose GiST over GIN?
 - V2. Why is a trigram index larger than a B-tree, and when is that worth it?
 
-<details>
+<details markdown="1">
 <summary>Solutions (try first)</summary>
 
 **B1.** An operator class maps a data type's operators to an access method; a B-tree class for arrays supports ordering/equality, not containment.
@@ -338,7 +338,7 @@ Build a `docs(id, title, body, tags text[], meta jsonb, created_at timestamptz)`
 
 Deliverables: DDL, a table of query, method, plan, buffers and size, plus one index you **decided against** and why.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **Not run as a combined schema:** each building block was run on separate synthetic tables in this lesson (array GIN, jsonb GIN with both classes, trigram, stored `tsvector` + GIN, BRIN). A solid answer: (1) GIN on `tags`; (2) GIN `jsonb_ops` (needs `?`; use `jsonb_path_ops` only if `?` is not needed); (3) stored `tsvector` generated column (weighted via `setweight`, documented) + GIN, ranked with `ts_rank`; (4) `pg_trgm` GIN on `title` (only if patterns have ≥3 characters); (5) BRIN on `created_at` (check correlation; B-tree if you need precise windows). Decline: a GIN on the whole `body` for trigram if the table is huge and `ILIKE` is rare, because the index would be several times the table.

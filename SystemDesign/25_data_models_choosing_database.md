@@ -15,9 +15,11 @@ title: "Lesson 25 — Data models, normalization and choosing a database"
 1. What makes a quality requirement testable?
 <details markdown="1"><summary>Answer</summary>A measurable response under a stated stimulus and environment (Lesson 2).</details>
 
+{:start="2"}
 2. 200,000 events a day is roughly how many per second on average?
 <details markdown="1"><summary>Answer</summary>200,000 / 86,400 ≈ 2.3. Peaks matter more than the average (Lesson 3).</details>
 
+{:start="3"}
 3. Why is a shared table strong coupling?
 <details markdown="1"><summary>Answer</summary>Every user of it depends on its structure and rules (Lesson 16).</details>
 

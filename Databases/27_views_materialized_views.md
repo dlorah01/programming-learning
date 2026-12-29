@@ -418,7 +418,7 @@ Build a **customer dashboard** for Meridian:
 4. A refresh procedure (a SQL script or function) that refreshes concurrently and updates the log only on success.
 5. Evidence: buffer counts for reading customer 7 through the view and through the materialized view; staleness after inserting an order; behaviour of readers during a plain refresh vs `CONCURRENTLY` (two sessions, `lock_timeout`).
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **Ran in this lesson:** the view and matview pair (without `last_order_at`) for customer 7: **1,539** buffers touched through the view vs **3** through the matview with a unique index; the staleness sequence (20/21/20 with rollback); plain refresh blocks a reader (`lock timeout`) while `CONCURRENTLY` does not (10,000 rows read); the "unique index required" and "not populated" errors. **Not run:** the `last_order_at` column, the refresh log table and the combined procedure; they are yours to build and test.

@@ -486,28 +486,28 @@ Output: `before [True, False]` (on-screen and far child), `rectOfSkippedChild 19
 Predict first, then check. E1–E8 were measured in Chrome 153.
 
 **E1.** What did `content-visibility: auto` do to the insert-and-layout cost of 4,000 cards?
-<details><summary>Answer</summary>About 492 ms to about 61 ms (section 4.3).</details>
+<details markdown="1"><summary>Answer</summary>About 492 ms to about 61 ms (section 4.3).</details>
 
 **E2.** Did plain `contain: content` speed up the initial render?
-<details><summary>Answer</summary>No difference I could separate from noise (490 against 492 ms).</details>
+<details markdown="1"><summary>Answer</summary>No difference I could separate from noise (490 against 492 ms).</details>
 
 **E3.** A click that changes `font-size` on all cards: where did the half second go?
-<details><summary>Answer</summary>Into presentation (style, layout, paint) after a roughly 1 ms handler.</details>
+<details markdown="1"><summary>Answer</summary>Into presentation (style, layout, paint) after a roughly 1 ms handler.</details>
 
 **E4.** What height does a never-rendered skipped box have with no placeholder?
-<details><summary>Answer</summary>Only its border and padding (2 px in check 10).</details>
+<details markdown="1"><summary>Answer</summary>Only its border and padding (2 px in check 10).</details>
 
 **E5.** `checkVisibility({contentVisibilityAuto: true})` on the container of a skipped section: true or false?
-<details><summary>Answer</summary>True; ask the child (false when skipped).</details>
+<details markdown="1"><summary>Answer</summary>True; ask the child (false when skipped).</details>
 
 **E6.** `contain: size` on an empty-looking div with child text and no intrinsic size: its height?
-<details><summary>Answer</summary>0 (check 3).</details>
+<details markdown="1"><summary>Answer</summary>0 (check 3).</details>
 
 **E7.** What events fire when you scroll to a skipped box and away?
-<details><summary>Answer</summary>`contentvisibilityautostatechange` with `skipped=false`, then `true` (check 9).</details>
+<details markdown="1"><summary>Answer</summary>`contentvisibilityautostatechange` with `skipped=false`, then `true` (check 9).</details>
 
 **E8.** Why does the document height change while you scroll a `content-visibility: auto` list?
-<details><summary>Answer</summary>Placeholders are replaced by real heights as boxes render (568,547 to 571,720 px).</details>
+<details markdown="1"><summary>Answer</summary>Placeholders are replaced by real heights as boxes render (568,547 to 571,720 px).</details>
 
 **E9 (project; you run it).** On a real list in your app, record the duration of one interaction and the first render with and without `content-visibility: auto` (at least five runs each, throttled), report the median and the spread, and say what it does not show. *Not marked complete until you confirm.*
 

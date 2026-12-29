@@ -450,7 +450,7 @@ a:not(::before) { color: red }
 
 **E10: Design.** For a `Layout` component with optional `<aside>` and optional `<header>` slots, write the CSS grid so that the template columns/areas change based on which slots exist, using only `:has()`, no JS and no modifier classes. State your baseline.
 
-<details>
+<details markdown="1">
 <summary><strong>Self-check answers (attempt first)</strong></summary>
 
 - **E1:** `:is(h1,#title) span` → `(1,0,1)` · `:where(#a) .b` → `(0,1,0)` · `:not(.a, #b)` → `(1,0,0)` · `:not(.a):not(#b)` → `(1,1,0)` · `a:has(> img)` → `(0,0,2)` · `.card:has(.badge.new)` → `(0,3,0)` · `h2:has(+ p, #x)` → `(1,0,1)` (max of `(0,0,1)` and `(1,0,0)`, plus `h2`) · `li:is(:first-child, :last-child)` → `(0,1,1)` · `:root:has(dialog[open])` → `(0,2,1)` (`:root` + `dialog[open]` = `(0,1,1)`) · `button:is(:hover, :focus-visible):not(:disabled)` → `(0,2,1)`.

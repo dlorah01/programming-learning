@@ -506,7 +506,7 @@ ORDER BY c.id LIMIT 10 FOR UPDATE SKIP LOCKED;
 **D2.** The jobs of one customer have not moved for an hour while every other customer flows. Find the possible causes.
 **D3.** `claim` was fast at launch and is slow a month later, although the queue is short. Why?
 
-<details><summary>Solutions</summary>
+<details markdown="1"><summary>Solutions</summary>
 
 **B1.** *Ran (C05).* One row per `(consumer, outbox event)`; attempts, lease and errors are **columns** of that row.
 **B2.** *Ran (P01, P07).* So that an order exists **iff** its event exists: four orders made four events, and calls refused by validation left **nothing** behind. If the event were written in a second transaction, a crash between the two would lose it.
@@ -554,7 +554,7 @@ ORDER BY c.id LIMIT 10 FOR UPDATE SKIP LOCKED;
 
 **Challenge.** A colleague claims: "the lease token makes a duplicate effect impossible." **Write one deterministic test and one statistical test that probe the claim**, and say what each can and cannot prove. Then write the **nightly audit** that returns rows only when something is wrong, and mutation-test it.
 
-<details><summary>Solution (separated)</summary>
+<details markdown="1"><summary>Solution (separated)</summary>
 
 **The claim is only partly true.** The token **fences out a worker whose claim was replaced**; it does not stop the **same** delivery from applying an effect twice if the effect is not idempotent. What stops duplicates is the **marker in the same transaction** (m02 removed it: Q10, Q11 and I03 failed, with the token intact).
 

@@ -415,7 +415,7 @@ Normalize this relation, then prove your work in PostgreSQL:
 
 Deliver: (1) all candidate keys (use `closure()`); (2) the normal form of the original and the violating FDs; (3) a 3NF decomposition with keys and foreign keys as PostgreSQL DDL; (4) a lossless-join check method; (5) one anomaly each that the original allowed and your design prevents, with an observed error or query.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **(1) Keys.** With the five FDs loaded in `fd`, brute force over all 511 non-empty attribute subsets (run on 16.15) returned **one** candidate key: **`{inv, line}`**. Observed closures: `closure({inv}) = {city, cname, cust, inv, zip}`, `closure({cust}) = {city, cname, cust, zip}`, `closure({zip}) = {city, zip}`. `inv` alone misses `line, prod, pname, qty`.

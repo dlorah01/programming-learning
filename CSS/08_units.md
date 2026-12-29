@@ -437,7 +437,7 @@ Units and what they follow when the user changes things:
 
 **E10: Lab.** Build `hero.html` with: a hero `min-height` that never hides its CTA behind mobile toolbars; a headline that scales fluidly but still follows browser zoom and default font size; a 65-character paragraph measure. Provide fallbacks for browsers without `dvh`/`svh`. Explain what happens in an older browser.
 
-<details>
+<details markdown="1">
 <summary><strong>Self-check answers (attempt first)</strong></summary>
 
 - **E1:** `.c` `font-size: .8em` × 30px = **24px**; `padding: 1.5em` = **36px** (own font-size); `margin: 2rem` = **40px** (root 20px); `line-height: 1.5` → **36px** used. `<small>`: `.5em` × 24 = **12px**.

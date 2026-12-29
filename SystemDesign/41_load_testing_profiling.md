@@ -15,9 +15,11 @@ title: "Lesson 41 — Load, stress, spike and soak testing; profiling and bottle
 1. What does Little's Law require?
 <details markdown="1"><summary>Answer</summary>A stable system with consistent boundaries and units (Lesson 40).</details>
 
+{:start="2"}
 2. Why not average p99 across instances?
 <details markdown="1"><summary>Answer</summary>Percentiles do not combine that way; merge the distributions (Lesson 40).</details>
 
+{:start="3"}
 3. What makes a requirement testable?
 <details markdown="1"><summary>Answer</summary>Stimulus, environment and a response measure (Lesson 2).</details>
 

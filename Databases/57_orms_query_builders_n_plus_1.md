@@ -355,7 +355,7 @@ Attempt first; nothing is marked complete until you submit them.
 - **D2.** Account balances drift after failed transfers, but every transfer runs inside `db.transaction`. What do you look for?
 - **D3.** A nightly import that worked for 20,000 rows fails at 25,000 with "bind message has 9464 parameter formats". Explain the number.
 
-<details>
+<details markdown="1">
 <summary>Solutions (try first)</summary>
 
 **B1.** One query for the parent list (the 1), then one per parent row for its children (the N) (2).
@@ -415,7 +415,7 @@ In a scratch directory (outside the course folder) build a **small Meridian read
 9. An `OFFSET` and a keyset page function with `BUFFERS` output.
 10. A README: which layer for which job, how N+1 is detected, and how the code schema is kept in step with the database.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **Ran in this lesson:** the statement-counting wrapper; the 50-customer load as a raw loop, a raw batch, a raw join, a Drizzle loop, a Drizzle relational query, Kysely `jsonArrayFrom` and a Knex join; the emitted SQL of the three libraries; `EXPLAIN (ANALYZE, BUFFERS)` of the one-customer, batch, join and lateral/correlated shapes on Meridian and, on a scratch copy, with and without an index on `customer_id`; the `orders` ⋈ `order_items` fan-out (4,001 rows, 858,273.58 vs 429,130.00); Drizzle bigint (number and bigint modes), numeric and timestamptz mapping; parameterized versus `raw` templates in Kysely and Drizzle with a hostile string; `sql.table` and `sql.ref`; Drizzle and Kysely transactions with a failing `CHECK`; the outer-handle ("money created") test; bulk inserts of 20,000 and 25,000 rows (Drizzle and Kysely), chunking and `unnest` of 100,000 rows; `OFFSET` versus keyset buffers on a scratch copy.

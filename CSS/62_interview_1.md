@@ -553,25 +553,25 @@ Engineering judgment about which fits the format of the interview.
 Predict first, then check. E1–E7 were measured in the playground (the variants are inside the checks).
 
 **E1.** `box-sizing: border-box; width: calc(100% + 10px)` in a 400px parent, with padding and border. Width?
-<details><summary>Answer</summary>410 (check P1).</details>
+<details markdown="1"><summary>Answer</summary>410 (check P1).</details>
 
 **E2.** Siblings with margins 30 below and −10 above. Gap? And with −30 and −10?
-<details><summary>Answer</summary>20, and −30 (check P2).</details>
+<details markdown="1"><summary>Answer</summary>20, and −30 (check P2).</details>
 
 **E3.** The `:is(#x, .q) p` rule comes first in the sheet and class rules `p.b`, `.a p` follow. Colour?
-<details><summary>Answer</summary>Orange: specificity (1,0,1) beats (0,1,1) whatever the order (check P4).</details>
+<details markdown="1"><summary>Answer</summary>Orange: specificity (1,0,1) beats (0,1,1) whatever the order (check P4).</details>
 
 **E4.** Header `z-index: 1`; `main` with `position: relative; z-index: 2` holds a dropdown with `z-index: 999`. Which is on top where they overlap?
-<details><summary>Answer</summary>The dropdown, because `main`'s context at level 2 is above the header (check P6).</details>
+<details markdown="1"><summary>Answer</summary>The dropdown, because `main`'s context at level 2 is above the header (check P6).</details>
 
 **E5.** Two 200px flex items in 300px, the second with `flex-shrink: 2`. Widths?
-<details><summary>Answer</summary>166.7 and 133.3 (check P8).</details>
+<details markdown="1"><summary>Answer</summary>166.7 and 133.3 (check P8).</details>
 
 **E6.** A flex item with a long word and only `overflow: hidden` (no `min-width`). Width?
-<details><summary>Answer</summary>It shrinks to its share (150), like `min-width: 0` (check P8).</details>
+<details markdown="1"><summary>Answer</summary>It shrinks to its share (150), like `min-width: 0` (check P8).</details>
 
 **E7.** `repeat(auto-fit, minmax(150px, 1fr))` in 600px with 3 items. Tracks and item width?
-<details><summary>Answer</summary>`200px 200px 200px 0px`; items 200 (check P9).</details>
+<details markdown="1"><summary>Answer</summary>`200px 200px 200px 0px`; items 200 (check P9).</details>
 
 **E8 (project; you run it).** Pick any three problems from section 4, record yourself answering each in two minutes with the routine of 4.1 and without notes, and compare with the model answers: did you give a prediction, a mechanism, a check, a trade-off and an untested caveat? *Not marked complete until you confirm.*
 

@@ -15,9 +15,11 @@ title: "Lesson 56 — Partitions, consumer groups, ordering, retries, DLQs and p
 1. Where is ordering guaranteed in a partitioned log?
 <details markdown="1"><summary>Answer</summary>Within one partition (Lesson 55).</details>
 
+{:start="2"}
 2. Why does retrying a message threaten order?
 <details markdown="1"><summary>Answer</summary>Later messages may be processed before the retry.</details>
 
+{:start="3"}
 3. Why add jitter to backoff?
 <details markdown="1"><summary>Answer</summary>To stop clients retrying in synchronized waves (Lesson 14).</details>
 

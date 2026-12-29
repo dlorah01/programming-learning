@@ -429,28 +429,28 @@ Engineering judgment for which row fits your support policy.
 Predict first, then check. E1–E8 were measured in the playground or outside the page.
 
 **E1.** Three `<details name="x">` with the first open. You open the third. State of the first?
-<details><summary>Answer</summary>Closed (check 2).</details>
+<details markdown="1"><summary>Answer</summary>Closed (check 2).</details>
 
 **E2.** `details::details-content { height: 0; transition: height .3s } details[open]::details-content { height: auto }` and no `interpolate-size`. Does it animate?
-<details><summary>Answer</summary>No (check 4).</details>
+<details markdown="1"><summary>Answer</summary>No (check 4).</details>
 
 **E3.** After `showModal()`, a script calls `focus()` on a button outside the dialog. Where is focus?
-<details><summary>Answer</summary>It stays inside the dialog (check 5).</details>
+<details markdown="1"><summary>Answer</summary>It stays inside the dialog (check 5).</details>
 
 **E4.** The page behind a modal still scrolls with the wheel. Fix?
-<details><summary>Answer</summary>`body:has(dialog:modal) { overflow: hidden }` (check 6).</details>
+<details markdown="1"><summary>Answer</summary>`body:has(dialog:modal) { overflow: hidden }` (check 6).</details>
 
 **E5.** Two `popover` (auto) elements: you open B while A is open. A?
-<details><summary>Answer</summary>Closed; with `manual` it would stay open (check 8).</details>
+<details markdown="1"><summary>Answer</summary>Closed; with `manual` it would stay open (check 8).</details>
 
 **E6.** `position-try-fallbacks: flip-block` on a popover menu does nothing. First change to try?
-<details><summary>Answer</summary>`inset: auto` (checks 10 and 11).</details>
+<details markdown="1"><summary>Answer</summary>`inset: auto` (checks 10 and 11).</details>
 
 **E7.** Radio tabs: you focus the first radio and press ArrowRight. What happens?
-<details><summary>Answer</summary>The second radio is selected and focused (outside the page).</details>
+<details markdown="1"><summary>Answer</summary>The second radio is selected and focused (outside the page).</details>
 
 **E8.** Modal `<dialog>` with default settings: click on the backdrop. Does it close?
-<details><summary>Answer</summary>No; `closedby="any"` makes it close (section 4.3).</details>
+<details markdown="1"><summary>Answer</summary>No; `closedby="any"` makes it close (section 4.3).</details>
 
 **E9 (project; you run it).** In one of your components that uses a custom modal, menu, accordion or tooltip, replace it with the native element in a branch, run the keyboard checks above with Playwright, and list what the native version lacks (scroll lock, arrow navigation, animation). *Not marked complete until you confirm.*
 

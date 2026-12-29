@@ -277,7 +277,7 @@ Attempt first; nothing is marked complete until you submit them.
 - V1. Walk through what happens between `SELECT ...` arriving and the first row leaving.
 - V2. Why does `ORDER BY ... LIMIT` often need an index to be fast?
 
-<details>
+<details markdown="1">
 <summary>Solutions (try first)</summary>
 
 **B1.** Parser (grammar), analyzer (catalogs), rewriter (rules/views/RLS), planner (statistics, costs), executor (data pages).
@@ -321,7 +321,7 @@ Write a **"stage diagnosis" document** with experiments for Meridian:
 4. A `LIMIT` query with and without a supporting index, comparing buffers.
 5. One prepared statement with two parameter values that you expect to give different plan shapes (use the `orders` primary key range), with the `EXPLAIN` of each literal form.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **Ran in this lesson:** the error statements, the view parse/rewritten comparison (on a view over `customers` only, not a two-table view), the folding/contradiction/`IN`/`OFFSET 0` plans, the `LIMIT` with and without `ORDER BY` buffers (with no index on `total`), `\bind` and `PREPARE`. **Not run:** the two-table view, the indexed `ORDER BY ... LIMIT` comparison on Meridian (Lesson 30 showed 4 buffers with an index on a lab table), and the prepared statement with two plan shapes (the literal forms `id = 5` vs `id > 5` showed different plans, but I did not run a prepared version of them, which would also depend on Lesson 37's plan-cache policy). A good answer documents each statement, stage, evidence (error text or plan), and what you would change.

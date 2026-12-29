@@ -94,7 +94,7 @@ The harness cannot change `prefers-color-scheme` or the print media type, so I m
 
 The script (it takes the HTML file path as an argument):
 
-<details><summary>x6.py (Playwright)</summary>
+<details markdown="1"><summary>x6.py (Playwright)</summary>
 
 ```python
 import sys
@@ -395,34 +395,34 @@ After the harness reports 12 / 12, do these by hand:
 
 ## 8. Hints (open one at a time)
 
-<details><summary>Hint 1 — three modes with one set of tokens</summary>
+<details markdown="1"><summary>Hint 1 — three modes with one set of tokens</summary>
 
 Declare `color-scheme: light dark` on `:root` and write each semantic token as `light-dark(var(--primitive-a), var(--primitive-b))`. `[data-theme="light"]` and `[data-theme="dark"]` only set `color-scheme`; the tokens then resolve for each element. (Alternative: override the tokens under `:root:not([data-theme])` inside a `prefers-color-scheme: dark` media rule.)
 </details>
 
-<details><summary>Hint 2 — islands paint themselves</summary>
+<details markdown="1"><summary>Hint 2 — islands paint themselves</summary>
 
 A subtree with `data-theme` needs `background: var(--surface); color: var(--ink)`; otherwise it keeps the page's paint and only the tokens change.
 </details>
 
-<details><summary>Hint 3 — containers</summary>
+<details markdown="1"><summary>Hint 3 — containers</summary>
 
 Put `container-type: inline-size` on the slot (the parent of the card), not on the card: a container's own size cannot be queried by itself.
 </details>
 
-<details><summary>Hint 4 — logical properties</summary>
+<details markdown="1"><summary>Hint 4 — logical properties</summary>
 
 `border-inline-start`, `padding-inline`, `margin-inline-start: auto`, `inset-inline-start`, `inline-size`. The flex row mirrors by itself in `dir="rtl"`, so the icon needs no rule.
 </details>
 
-<details><summary>Hint 5 — print</summary>
+<details markdown="1"><summary>Hint 5 — print</summary>
 
 Put the print rules in the last layer. Setting `color-scheme: light` on `:root, [data-theme]` there makes every token resolve light; hide the toolbar with `display: none`.
 </details>
 
 ## 9. Reference solution (open after you have tried)
 
-<details><summary>CSS that passes 12 / 12 (replace the contents of `<style id="ds-css">` in the starter)</summary>
+<details markdown="1"><summary markdown="span">CSS that passes 12 / 12 (replace the contents of `<style id="ds-css">` in the starter)</summary>
 
 ```css
 @layer reset, tokens, base, layout, components, utilities, print;

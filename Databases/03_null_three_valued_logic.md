@@ -432,7 +432,7 @@ GROUP BY department_id;
 
 HR wants **everyone not in Engineering, including people with no department**, showing the department name or `'Unassigned'`, ordered by id. Write it so it is correct if more departments or NULL departments are added later, and say which NULL pitfalls you avoided.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 ```sql

@@ -528,7 +528,7 @@ Requirements:
 4. Insert skills for at least two employees.
 5. Demonstrate three rejected statements: duplicate pairing, proficiency 6, and a nonexistent employee.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 ```sql

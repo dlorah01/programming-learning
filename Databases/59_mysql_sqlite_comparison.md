@@ -410,7 +410,7 @@ Attempt first; nothing is marked complete until you submit them.
 - **D2.** After a deploy, MySQL silently stores truncated names. What changed and how do you find it?
 - **D3.** A SQLite app shows orphan order rows in some installs only. What do you look for?
 
-<details>
+<details markdown="1">
 <summary>Solutions (try first)</summary>
 
 **B1.** `2`, `2.5000`, `2` (1).
@@ -467,7 +467,7 @@ Build a **cross-engine compatibility harness** (in a scratch directory, with a s
 6. A **porting guide**: ten PostgreSQL constructs you used (`RETURNING`, `FILTER`, `DISTINCT ON`, partial index, `ILIKE`, arrays, data-modifying CTE, `generate_series`, upsert, `||`) with the equivalent or workaround in the other two.
 7. A README: which settings you verified (`sql_mode`, isolation, collation, pragmas, versions) and what you did **not** test.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **Ran in this lesson:** value semantics (division, exactness, comparison, concatenation, NULL order, coercion, boolean arithmetic); type strictness for seven bad inserts in PostgreSQL, MySQL strict, MySQL non-strict, SQLite ordinary and SQLite `STRICT`; collation uniqueness; `utf8mb3`/`utf8mb4`; `TIMESTAMP` and `DATETIME` at 2038; double-quote and identifier-case behavior; `LENGTH` semantics; transactional DDL and implicit commit; `GROUP BY` bare columns; foreign keys (inline and table-level) and `CHECK`; SQLite `foreign_keys`; identity after conflict; non-repeatable read; gap-lock insert; SQLite single-writer in two journal modes and the deferred upgrade; a 21-feature probe matrix with corrections; the 200,000-row load into MySQL and SQLite with sums, sizes and plans.

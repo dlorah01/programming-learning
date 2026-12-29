@@ -15,9 +15,11 @@ title: "Lesson 22 — GraphQL, gRPC, event interfaces, gateways and BFF"
 1. A gRPC call ends with `DEADLINE_EXCEEDED`. Did the server do the work?
 <details markdown="1"><summary>Answer</summary>Unknown. It may have committed (Lesson 13).</details>
 
+{:start="2"}
 2. Why do consumers of events need to be idempotent?
 <details markdown="1"><summary>Answer</summary>Messages can be delivered more than once (Lesson 19).</details>
 
+{:start="3"}
 3. Name a change that passes schema validation and still breaks clients.
 <details markdown="1"><summary>Answer</summary>A change of meaning, such as local time becoming UTC (Lesson 21).</details>
 

@@ -514,7 +514,7 @@ div.card > div.card__body > div.card__title > span.text { color: #333; }
 
 **E10 — Design task.** For a design-system `<Button>` with variants (`primary | secondary | danger`), sizes (`sm | md | lg`), and states (loading, disabled), choose between classes and `data-*`/ARIA attributes for each. Write the selectors you'd use and justify the choices in terms of specificity, a11y and DX.
 
-<details>
+<details markdown="1">
 <summary><strong>Self-check answers (attempt first)</strong></summary>
 
 - **E1:** a) `[aria-current="page"]` (or `.nav__link[aria-current="page"]`) · b) `a[target="_blank"]` · c) `a[href$=".pdf"]` · d) `a[href^="https://"]` · e) `a[href^="mailto:"]` · f) `input[aria-invalid="true"] + .error` · g) `.error ~ .hint` · h) `.stack > p` and `.stack p` · i) `.stack > * + *` · j) `input[required]`, `input[type="checkbox"]`.

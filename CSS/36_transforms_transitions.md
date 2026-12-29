@@ -586,34 +586,34 @@ How to use it: swap the order of two functions and watch check 3 fail; set the c
 Predict first, then check. E1–E10 were measured in Chrome 153.
 
 **E1.** A `100×50` box with `transform: translate(30px, 20px) scale(2)`. Its `offsetWidth`, the painted width, and where the next sibling is?
-<details><summary>Answer</summary>`offsetWidth` 100; painted width 200 (box `[-20, -5, 200, 100]`); the sibling does not move.</details>
+<details markdown="1"><summary>Answer</summary>`offsetWidth` 100; painted width 200 (box `[-20, -5, 200, 100]`); the sibling does not move.</details>
 
 **E2.** A 20px box at (100, 100): where is its centre after `translate(100px) rotate(90deg)`? After `rotate(90deg) translate(100px)`?
-<details><summary>Answer</summary>(210, 110); (110, 210).</details>
+<details markdown="1"><summary>Answer</summary>(210, 110); (110, 210).</details>
 
 **E3.** `rotate(90deg)` on a `100×50` box: painted box with the default origin? With `transform-origin: top left`?
-<details><summary>Answer</summary>`[25, -25, 50, 100]`; `[-50, 0, 50, 100]`.</details>
+<details markdown="1"><summary>Answer</summary>`[25, -25, 50, 100]`; `[-50, 0, 50, 100]`.</details>
 
 **E4.** `scale: 2; transform: scale(3)` on a 100px box. Painted width? What is the computed `transform`?
-<details><summary>Answer</summary>600px; `matrix(3, 0, 0, 3, 0, 0)`.</details>
+<details markdown="1"><summary>Answer</summary>600px; `matrix(3, 0, 0, 3, 0, 0)`.</details>
 
 **E5.** A fixed child (`left: 10px; top: 10px`) in a parent with `transform: translate(0)`. Relative to what?
-<details><summary>Answer</summary>The parent (10px from it), not the viewport.</details>
+<details markdown="1"><summary>Answer</summary>The parent (10px from it), not the viewport.</details>
 
 **E6.** `perspective: 200px` on a grandparent versus on the parent of a `rotateY(45deg)` 100×100 box. Painted width in each case?
-<details><summary>Answer</summary>Grandparent: 70.71 (no effect). Parent: 72.99.</details>
+<details markdown="1"><summary>Answer</summary>Grandparent: 70.71 (no effect). Parent: 72.99.</details>
 
 **E7.** A `preserve-3d` parent with children `k1` (`translateZ(50px)`, first) and `k2`. Which is on top? And with `overflow: hidden` on the parent?
-<details><summary>Answer</summary>`k1`; `k2` (flattened).</details>
+<details markdown="1"><summary>Answer</summary>`k1`; `k2` (flattened).</details>
 
 **E8.** `left: 0 → 100px` in 1 s with `ease`. Value at 250 ms? With `linear(0, 1.2, 1)` at 500 ms?
-<details><summary>Answer</summary>40.85; 120.</details>
+<details markdown="1"><summary>Answer</summary>40.85; 120.</details>
 
 **E9.** `left: 50px` then `left: 100px` in the same task, from `0`, with `transition: left 1s`. What transitions run, and from where?
-<details><summary>Answer</summary>One, from 0px to 100px; 50px is never shown.</details>
+<details markdown="1"><summary>Answer</summary>One, from 0px to 100px; 50px is never shown.</details>
 
 **E10.** `transform: translateX(0) rotate(0)` transitions to `rotate(360deg)`; and `rotate(0)` to `rotate(360deg)`. What is the matrix at the midpoint of each?
-<details><summary>Answer</summary>First: identity `matrix(1, 0, 0, 1, 0, 0)` (mismatched, no spin). Second: `matrix(-1, 0, 0, -1, 0, 0)` (180°).</details>
+<details markdown="1"><summary>Answer</summary>First: identity `matrix(1, 0, 0, 1, 0, 0)` (mismatched, no spin). Second: `matrix(-1, 0, 0, -1, 0, 0)` (180°).</details>
 
 ---
 

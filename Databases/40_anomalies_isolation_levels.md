@@ -246,7 +246,7 @@ Attempt first; nothing is marked complete until you submit them.
 - **V1.** What is the difference between read committed and repeatable read in PostgreSQL?
 - **V2.** What is write skew and which levels prevent it?
 
-<details>
+<details markdown="1">
 <summary>Solutions (try the exercises first)</summary>
 
 **B1.** Dirty read: uncommitted data seen. Non-repeatable: same row read twice, different value. Phantom: same filter, different rows. Lost update: later write overwrites earlier based on a stale read. Write skew: two transactions write different rows after reading overlapping data and together break an invariant.
@@ -290,7 +290,7 @@ On a scratch schema build a **seat reservation** model and test it at each level
 4. A two-session test that tries to book the last seat concurrently; record which versions overbook.
 5. A short note on which you would ship and why, including the effect on a long report that runs concurrently.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **Ran in this lesson:** the building blocks on small tables: no dirty reads, non-repeatable read and phantom at read committed, stable snapshot at repeatable read, lost update and its two fixes, write skew with updates and inserts at three levels, `FOR UPDATE` re-check, `SET TRANSACTION` ordering. **Not run:** the `rooms`/`bookings` schema, the three implementations as a whole, and the retry wrapper. Expected from the experiments: (a) overbooks at read committed and repeatable read (analogue of 4.6); (b) does not overbook because the counter update waits and re-checks; (c) one of two concurrent bookings fails with 40001 and succeeds on retry only if the room still has space. Your answer should show the actual error text from your run, not mine, and state that the report effect (long snapshot) was not measured here.

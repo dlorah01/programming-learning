@@ -513,7 +513,7 @@ rustup manages toolchains (versions, components, targets). rustc compiles crates
 </details>
 
 <details markdown="1">
-<summary>2. Why does `cargo check` exist if `cargo build` already tells me about errors?</summary>
+<summary markdown="span">2. Why does `cargo check` exist if `cargo build` already tells me about errors?</summary>
 
 `check` stops after type checking and borrow checking, skipping code generation, so feedback is faster. Caveat: a few errors surface only during monomorphization or codegen, so a clean `check` does not strictly guarantee a clean `build`.
 
@@ -527,28 +527,28 @@ By default `dev` has `opt-level = 0`, debug info, `debug-assertions` and `overfl
 </details>
 
 <details markdown="1">
-<summary>4. How do `rust-toolchain.toml` and `rust-version` differ?</summary>
+<summary markdown="span">4. How do `rust-toolchain.toml` and `rust-version` differ?</summary>
 
 `rust-toolchain.toml` selects the compiler rustup uses for that repository (a project/CI decision). `rust-version` (MSRV) in `Cargo.toml` declares the oldest compiler your crate promises to support, and Cargo errors on older ones. A library typically pins a recent toolchain for development while declaring a lower MSRV and testing against it.
 
 </details>
 
 <details markdown="1">
-<summary>5. Why run Clippy with `-D warnings` in CI but avoid `#![deny(warnings)]` in the source?</summary>
+<summary markdown="span">5. Why run Clippy with `-D warnings` in CI but avoid `#![deny(warnings)]` in the source?</summary>
 
 CI is a controlled environment where you choose the toolchain, so failing on any lint is safe and keeps the main branch clean. A hard-coded `deny(warnings)` also affects anyone compiling the crate with a different (usually newer) compiler, where new lints would turn into build failures for downstream users.
 
 </details>
 
 <details markdown="1">
-<summary>6. What can run on your machine when you merely run `cargo build` on a project?</summary>
+<summary markdown="span">6. What can run on your machine when you merely run `cargo build` on a project?</summary>
 
 Build scripts (`build.rs`) and procedural macros from the project and all its dependencies, with your privileges. Building an untrusted crate is code execution. Mitigations: review dependencies, build in a sandbox or container, avoid secrets on the build machine, and audit the dependency tree (Lesson 43).
 
 </details>
 
 <details markdown="1">
-<summary>7. What does `Cargo.lock` do and what does `--locked` add?</summary>
+<summary markdown="span">7. What does `Cargo.lock` do and what does `--locked` add?</summary>
 
 `Cargo.lock` records the exact resolved version of every dependency so builds are reproducible. `--locked` makes Cargo fail if the lockfile would need updating, instead of silently changing it; CI typically uses it to catch a forgotten lockfile update.
 

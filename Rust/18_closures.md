@@ -86,7 +86,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0502]: cannot borrow `count` as immutable because it is also borrowed as mutable`: `inc` holds `&mut count` until its last use, which comes after the `println!`.
+✓ `` error[E0502]: cannot borrow `count` as immutable because it is also borrowed as mutable`: `inc `` holds `&mut count` until its last use, which comes after the `println!`.
 
 ### 2.1 `move`: force by-value capture
 
@@ -101,7 +101,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0382]: borrow of moved value: `s`` — the `String` now lives inside `f`. With `Copy` values `move` copies, so the original is unaffected, and the closure keeps its own state ✓:
+✓ `` error[E0382]: borrow of moved value: `s` `` — the `String` now lives inside `f`. With `Copy` values `move` copies, so the original is unaffected, and the closure keeps its own state ✓:
 
 ```rust
 fn main() {
@@ -129,7 +129,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0373]: closure may outlive the current function, but it borrows `v`, which is owned by the current function`, with the help "to force the closure to take ownership of `v`, use the `move` keyword". The new thread may run longer than `main`'s stack frame, so a borrow would dangle. With `move` ✓:
+✓ `` error[E0373]: closure may outlive the current function, but it borrows `v`, which is owned by the current function ``, with the help "to force the closure to take ownership of `v`, use the `move` keyword". The new thread may run longer than `main`'s stack frame, so a borrow would dangle. With `move` ✓:
 
 ```rust
 use std::thread;
@@ -231,7 +231,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0382]: use of moved value: `f``, with the note that `f` "cannot be invoked more than once because it moves the variable `s` out of its environment".
+✓ `` error[E0382]: use of moved value: `f` ``, with the note that `f` "cannot be invoked more than once because it moves the variable `s` out of its environment".
 
 **Passing a `FnOnce` closure where `Fn` is required.** Which error you get depends on whether the closure is written at the call site or bound first ✓:
 
@@ -243,7 +243,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0507]: cannot move out of `s`, a captured variable in an `Fn` closure` (the compiler already knew the closure had to be `Fn` and complains about the body). Bind the closure to a variable first and the error moves to the call ✓:
+✓ `` error[E0507]: cannot move out of `s`, a captured variable in an `Fn` closure `` (the compiler already knew the closure had to be `Fn` and complains about the body). Bind the closure to a variable first and the error moves to the call ✓:
 
 ```rust
 fn call_twice<F: Fn()>(f: F) { f(); f(); }
@@ -254,7 +254,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0525]: expected a closure that implements the `Fn` trait, but this closure only implements `FnOnce``. Fix: ask for `FnOnce` if you call it once, or change the body so it does not consume the capture (clone it, or borrow it).
+✓ `` error[E0525]: expected a closure that implements the `Fn` trait, but this closure only implements `FnOnce` ``. Fix: ask for `FnOnce` if you call it once, or change the body so it does not consume the capture (clone it, or borrow it).
 
 **Mutating inside an `Fn` closure** ✓:
 
@@ -266,7 +266,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0594]: cannot assign to `n`, as it is a captured variable in a `Fn` closure`. Ask for `FnMut` (and take the parameter as `mut f: F`) if the callee may mutate, or use interior mutability (`Cell`, Lesson 24) to mutate through `&self`.
+✓ `` error[E0594]: cannot assign to `n`, as it is a captured variable in a `Fn` closure ``. Ask for `FnMut` (and take the parameter as `mut f: F`) if the callee may mutate, or use interior mutability (`Cell`, Lesson 24) to mutate through `&self`.
 
 **Calling an `FnMut` closure through a non-`mut` binding.** Calling it needs `&mut self`:
 
@@ -278,7 +278,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0596]: cannot borrow `inc` as mutable, as it is not declared as mutable`. Write `let mut inc`. The same applies to a `Box<dyn FnMut()>` (✓ `E0596` for `let f: Box<dyn FnMut() -> i32> = ...; f()`) and to a parameter: `fn run<F: FnMut()>(mut f: F)`.
+✓ `` error[E0596]: cannot borrow `inc` as mutable, as it is not declared as mutable ``. Write `let mut inc`. The same applies to a `Box<dyn FnMut()>` (✓ `E0596` for `let f: Box<dyn FnMut() -> i32> = ...; f()`) and to a parameter: `fn run<F: FnMut()>(mut f: F)`.
 
 ### 3.2 `&mut F` is also `FnMut`
 
@@ -444,7 +444,7 @@ fn adder(n: i32) -> impl Fn(i32) -> i32 { |x| x + n }
 fn main() { println!("{}", adder(1)(2)); }
 ```
 
-✓ `error[E0373]: closure may outlive the current function, but it borrows `n``.
+✓ `` error[E0373]: closure may outlive the current function, but it borrows `n` ``.
 
 ### 6.1 Two closures, two types
 
@@ -457,7 +457,7 @@ fn pick(flag: bool, k: i32) -> impl Fn(i32) -> i32 {
 fn main() { println!("{}", pick(true, 1)(1)); }
 ```
 
-✓ `error[E0308]: `if` and `else` have incompatible types` ("no two closures, even if identical, have the same type"). Fix with `Box<dyn Fn(i32) -> i32>` and `Box::new(..)` in each branch, or by choosing the *data* in the branch and building one closure.
+✓ `` error[E0308]: `if` and `else` have incompatible types `` ("no two closures, even if identical, have the same type"). Fix with `Box<dyn Fn(i32) -> i32>` and `Box::new(..)` in each branch, or by choosing the *data* in the branch and building one closure.
 
 A surprise worth knowing: the **same** code with *non-capturing* closures compiles, because each coerces to a function pointer and both branches unify to `fn(i32) -> i32` ✓:
 
@@ -514,7 +514,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0425]: cannot find function `fact` in this scope`. Use a nested `fn` item (which can recurse and cannot capture), or pass the function to itself through `&dyn Fn` ✓:
+✓ `` error[E0425]: cannot find function `fact` in this scope ``. Use a nested `fn` item (which can recurse and cannot capture), or pass the function to itself through `&dyn Fn` ✓:
 
 ```rust
 fn fact(n: u32) -> u32 { if n == 0 { 1 } else { n * fact(n - 1) } }

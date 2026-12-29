@@ -357,17 +357,20 @@ My recommendation for a small team: a context diagram, a container diagram, a fe
 
 **Level 2**
 
+{:start="3"}
 3. Review this diagram description: boxes "Frontend", "Backend", "Data", two unlabeled double-headed arrows. List what is missing and redraw it for any app you know.
 4. Draw the sequence for two patients booking the same slot.
 5. Write ADR-003 for adding the outbox lease fields, with two alternatives.
 
 **Level 3**
 
+{:start="6"}
 6. A module imports another module's repository "just for one report". Argue for and against allowing it, then propose a rule.
 7. Given the debt table, what would you say to a product manager who wants features only this quarter?
 
 **Level 4**
 
+{:start="8"}
 8. Create two modules, add the dependency rule, break it on purpose and watch CI fail.
 9. **Project P0:** brief, context diagram and two ADRs for a SaaS you know. Send them for review.
 

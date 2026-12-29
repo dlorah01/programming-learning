@@ -409,28 +409,28 @@ Engineering judgment for the choice in your product; the numbers above are what 
 Predict first, then check. E1–E8 were measured in the playground.
 
 **E1.** Auto table, 400px wide, one cell holds a 60-character token. What widths do the two columns get?
-<details><summary>Answer</summary>Most of the width goes to the column with the token (about 364 against 36) (check 1).</details>
+<details markdown="1"><summary>Answer</summary>Most of the width goes to the column with the token (about 364 against 36) (check 1).</details>
 
 **E2.** The corner cell of a sticky header and column is hidden by a body cell. Fix?
-<details><summary>Answer</summary>Give the corner a higher `z-index` than header and column cells (check 4).</details>
+<details markdown="1"><summary>Answer</summary>Give the corner a higher `z-index` than header and column cells (check 4).</details>
 
 **E3.** A sticky header loses its bottom border when scrolled. Likely cause?
-<details><summary>Answer</summary>`border-collapse: collapse` (section 4.2).</details>
+<details markdown="1"><summary>Answer</summary>`border-collapse: collapse` (section 4.2).</details>
 
 **E4.** A 900px table makes the whole page scroll sideways. Fix?
-<details><summary>Answer</summary>Put it in an `overflow-x: auto` wrapper (check 5).</details>
+<details markdown="1"><summary>Answer</summary>Put it in an `overflow-x: auto` wrapper (check 5).</details>
 
 **E5.** An input in a `1fr` column stretches it. Fix?
-<details><summary>Answer</summary>`min-width: 0; width: 100%` (check 8).</details>
+<details markdown="1"><summary>Answer</summary>`min-width: 0; width: 100%` (check 8).</details>
 
 **E6.** Labels of different widths in separate row grids do not align. Fix?
-<details><summary>Answer</summary>One parent grid and `subgrid` rows (check 11).</details>
+<details markdown="1"><summary>Answer</summary>One parent grid and `subgrid` rows (check 11).</details>
 
 **E7.** An error paragraph shows when the page loads. Selector fix?
-<details><summary>Answer</summary>`.field:has(:user-invalid) .err` (check 12).</details>
+<details markdown="1"><summary>Answer</summary>`.field:has(:user-invalid) .err` (check 12).</details>
 
 **E8.** After submit, the invalid field is hidden under the sticky header. Fix?
-<details><summary>Answer</summary>`scroll-padding-top` equal to the header height (check 16).</details>
+<details markdown="1"><summary>Answer</summary>`scroll-padding-top` equal to the header height (check 16).</details>
 
 **E9 (project; you run it).** Take a real table and a real form from your application; for each, run the debugging list in section 11, fix one problem found, and verify with a rectangle or `elementFromPoint` measurement. *Not marked complete until you confirm.*
 

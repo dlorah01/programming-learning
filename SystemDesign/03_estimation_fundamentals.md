@@ -358,6 +358,7 @@ Show assumptions, units and the design meaning. Send your work for review; no an
 
 300,000 DAU. Each views 60 photos and uploads 0.5 per day. A stored original is 3 MB; thumbnails add 300 KB. A delivered image averages 200 KB. Peak factor 4. Retention 5 years.
 
+{:start="3"}
 3. Average and peak view and upload rates.
 4. Storage per day and after 5 years, with 3 copies. (Then ask whether object storage changes how you count copies.)
 5. Peak outgoing bandwidth and monthly transfer.
@@ -367,12 +368,14 @@ Show assumptions, units and the design meaning. Send your work for review; no an
 
 2 million DAU, 15% connected at peak, 40 messages sent per user per day, 500 bytes stored per message, average fan-out 4 recipients, peak factor 3.
 
+{:start="7"}
 7. Concurrent connections, message writes per second and deliveries per second at peak.
 8. Yearly storage. At 40 KB per connection, gateway memory.
 9. One gateway dies and its 50,000 clients reconnect within 5 seconds. What load appears, and how would you soften it?
 
 **Level 4**
 
+{:start="10"}
 10. Extend the estimator with copies, retention and cache hit ratio. Load-test one endpoint, measure CPU per request and rerun. Explain the difference from your guess.
 
 ## 12. System design questions

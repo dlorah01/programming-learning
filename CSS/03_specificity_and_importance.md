@@ -512,7 +512,7 @@ Find at least four problems.
 
 **E10: Interleaving (Lessons 01–02).** (a) Does wrapping a rule in `@media (min-width: 40rem)` change its specificity? (b) A property has two declarations in one rule, `width: 100%; width: stretch;`. If the engine doesn't know `stretch`, which survives and at which stage is the other dropped? (c) What's the difference between `revert` and `unset` for `display` on a `div`?
 
-<details>
+<details markdown="1">
 <summary><strong>Self-check answers (attempt first)</strong></summary>
 
 - **E1:** a `(0,0,3)` · b `(1,2,0)` · c `(0,1,2)` · d `(1,0,1)` · e `(0,0,1)` · f `(1,0,0)` · g `(0,1,1)` · h `(0,2,1)` · i `(0,3,0)` · j `[id="x"]` `(0,1,0)` vs `#x` `(1,0,0)` · k `(0,1,5)` · l `(0,0,2)` · m `(0,0,0)`.

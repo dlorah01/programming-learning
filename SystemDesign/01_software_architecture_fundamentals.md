@@ -426,17 +426,20 @@ Answer in writing before looking back.
 
 **Level 2 — Apply**
 
+{:start="3"}
 3. Rewrite as measurable scenarios: "uploads should be quick", "the dashboard must never go down".
 4. **Estimate.** A SaaS has 50,000 daily active users. Each makes 40 requests per day, 10% of them writes. Each write stores 1.5 KB. Peak factor is 8. Calculate average RPS, peak RPS, peak write RPS and yearly storage. State two assumptions that could change your design.
 5. A request requires four independent services at 99.9% each. What is the combined availability and the downtime per 30 days?
 
 **Level 3 — Judge**
 
+{:start="6"}
 6. Review this design: "A 3-person startup with 200 users runs 9 microservices on Kubernetes with Kafka, all sharing one database." List the problems, what you would ask first, and a simpler alternative.
 7. **Debug.** After adding a second app instance, some users are randomly logged out. Give a likely cause and two fixes with their trade-offs.
 
 **Level 4 — Build**
 
+{:start="8"}
 8. Create the two tables from section 7 in a Dockerized PostgreSQL. Fire 100 concurrent bookings for the same slot from Node.js. Verify that exactly one succeeds. Then remove the constraint, add the check-then-insert code and compare.
 
 ## 15. System design questions

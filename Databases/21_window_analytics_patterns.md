@@ -506,7 +506,7 @@ On `act` (Section 1), `readings` (Section 4), `daily` and Meridian v2.1 (session
 
 **C.** On `daily` (Lesson 20): the number of **record days** in September, and the week-over-week percent change for the four full weeks starting 2024-09-02. On `readings`: the forward-filled values with and without a leading NULL.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **A.** Islands: (2024-09-01, 2024-09-03, 3), (2024-09-06, 2024-09-08, 3), (2024-09-10, 2024-09-11, 2), (2024-09-14, 2024-09-14, 1). Gaps: (09-04..09-05, 2 days), (09-09..09-09, 1 day), (09-12..09-13, 2 days). The longest gap is **2 days** (two gaps tie). Coverage check: the span 09-01..09-14 is 14 days = 9 active days + 5 missing days (2 + 1 + 2): 9 + 5 = 14.

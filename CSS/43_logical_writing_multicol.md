@@ -567,40 +567,40 @@ How to use it: in the console, run `i18nReport('.x{margin-left:1rem;text-align:l
 Predict first, then check. E1–E12 were measured in Chrome 153 (each is a case in the playground, except E12's number 44.5, which is from a probe outside the page).
 
 **E1.** In `writing-mode: vertical-rl; direction: ltr`, which physical margin does `margin-inline-start` set?
-<details><summary>Answer</summary>`margin-top`.</details>
+<details markdown="1"><summary>Answer</summary>`margin-top`.</details>
 
 **E2.** `inline-size: 100px; block-size: 50px` in a vertical mode: width and height?
-<details><summary>Answer</summary>50 wide, 100 tall.</details>
+<details markdown="1"><summary>Answer</summary>50 wide, 100 tall.</details>
 
 **E3.** A child with `padding-top: 10%` in a 400 × 200 box: padding in `horizontal-tb`, and in `vertical-rl`?
-<details><summary>Answer</summary>40px; 20px (10% of the 200px inline size).</details>
+<details markdown="1"><summary>Answer</summary>40px; 20px (10% of the 200px inline size).</details>
 
 **E4.** `margin-left: 5px; margin-inline-start: 9px` in `ltr`: used left margin? Reversed order?
-<details><summary>Answer</summary>9px; 5px.</details>
+<details markdown="1"><summary>Answer</summary>9px; 5px.</details>
 
 **E5.** In `dir="rtl"`, where do `text-align: start`, `text-align: left` and `float: inline-start` put things in a 400px box?
-<details><summary>Answer</summary>Right edge; left edge; right edge.</details>
+<details markdown="1"><summary>Answer</summary>Right edge; left edge; right edge.</details>
 
 **E6.** A flex row of two 40px items in a 300 × 200 `vertical-rl` (ltr) container: where is the first item?
-<details><summary>Answer</summary>At (260, 0): the top of the right edge; the second is at (260, 40).</details>
+<details markdown="1"><summary>Answer</summary>At (260, 0): the top of the right edge; the second is at (260, 40).</details>
 
 **E7.** `grid-template-columns: 40px 40px` with `direction: rtl` in a 300px grid: left edge of each column?
-<details><summary>Answer</summary>260 and 220.</details>
+<details markdown="1"><summary>Answer</summary>260 and 220.</details>
 
 **E8.** A Hebrew name followed by ` - 5` in an LTR sentence: where does ` - 5` go with a plain `span`, and with `bdi`?
-<details><summary>Answer</summary>Left of the name; right of the name.</details>
+<details markdown="1"><summary>Answer</summary>Left of the name; right of the name.</details>
 
 **E9.** 600px box, `column-width: 150px; column-gap: 20px`: number and width of columns? The same in a 300px box with `column-count: 3` too?
-<details><summary>Answer</summary>3 columns of 186.67; 1 column of 300.</details>
+<details markdown="1"><summary>Answer</summary>3 columns of 186.67; 1 column of 300.</details>
 
 **E10.** 400px-tall, 3-column box with 90 words: heights with `column-fill: balance` and `auto`?
-<details><summary>Answer</summary>`balance`: three near-equal columns under 400; `auto`: the first column is 400 tall.</details>
+<details markdown="1"><summary>Answer</summary>`balance`: three near-equal columns under 400; `auto`: the first column is 400 tall.</details>
 
 **E11.** 120 words in a 600px, 3-column, 300px-tall box with `column-fill: auto` and a 20px gap: where does the fourth column start?
-<details><summary>Answer</summary>x = 620, outside the box.</details>
+<details markdown="1"><summary>Answer</summary>x = 620, outside the box.</details>
 
 **E12.** `text-combine-upright: all` on `2026` in `vertical-rl` at 20px: height, against without it?
-<details><summary>Answer</summary>20px; about 44.5px.</details>
+<details markdown="1"><summary>Answer</summary>20px; about 44.5px.</details>
 
 ---
 

@@ -83,7 +83,7 @@ impl Iterator for S { type Item = u16; fn next(&mut self) -> Option<u16> { None 
 fn main() {}
 ```
 
-✓ `error[E0119]: conflicting implementations of trait `Iterator` for type `S``. The associated type does not give you a second slot; it is *part of the answer* to "what is this type's `Iterator` impl".
+✓ `` error[E0119]: conflicting implementations of trait `Iterator` for type `S` ``. The associated type does not give you a second slot; it is *part of the answer* to "what is this type's `Iterator` impl".
 
 | | Associated type (`trait T { type X; }`) | Generic parameter (`trait T<X>`) |
 |---|---|---|
@@ -158,7 +158,7 @@ impl T for S { fn f(&self) -> u8 { 1 } }
 fn main() {}
 ```
 
-✓ `error[E0046]: not all trait items implemented, missing: `X``. Add `type X = u8;`. The fixed version printed `1` when run ✓.
+✓ `` error[E0046]: not all trait items implemented, missing: `X` ``. Add `type X = u8;`. The fixed version printed `1` when run ✓.
 
 **Bounds on the associated type** are part of the trait's contract. Implementors must satisfy them, and generic code may rely on them ✓:
 
@@ -192,7 +192,7 @@ impl Graph for G { type Node = NoDbg; }
 fn main() {}
 ```
 
-✓ `error[E0277]: `NoDbg` doesn't implement `Debug``. (The `Ring` arithmetic above uses `u8` and would overflow for huge rings; it is a demonstration, not a graph library.)
+✓ `` error[E0277]: `NoDbg` doesn't implement `Debug` ``. (The `Ring` arithmetic above uses `u8` and would overflow for huge rings; it is a demonstration, not a graph library.)
 
 **Defaults** like `type X = u8;` inside a trait are *not* stable ✓: `error[E0658]: associated type defaults are unstable` (it is behind the `associated_type_defaults` feature, so you cannot use it on stable). Offer a default through a generic parameter (`Add<Rhs = Self>`) or a helper trait instead.
 
@@ -229,9 +229,9 @@ fn main() {
 }
 ```
 
-✓ `error[E0271]: expected `IntoIter<u8>` to be an iterator that yields `u32`, but it yields `u8``. Compare with Lesson 19: **E0277** was "the type does not implement the trait"; **E0271** is "it does, but its associated type isn't the one you required".
+✓ `` error[E0271]: expected `IntoIter<u8>` to be an iterator that yields `u32`, but it yields `u8` ``. Compare with Lesson 19: **E0277** was "the type does not implement the trait"; **E0271** is "it does, but its associated type isn't the one you required".
 
-**Naming mistakes** ✓. A misspelled associated type is `error[E0220]: associated type `Itm` not found for `I`` (`fn f<I: Iterator>(x: I::Itm) {}`). When two bounds both provide an `X`, `T::X` is ambiguous ✓:
+**Naming mistakes** ✓. A misspelled associated type is `` error[E0220]: associated type `Itm` not found for `I` `` (`fn f<I: Iterator>(x: I::Itm) {}`). When two bounds both provide an `X`, `T::X` is ambiguous ✓:
 
 ```rust
 trait A { type X; }
@@ -240,7 +240,7 @@ fn f<T: A + B>(x: T::X) {}
 fn main() {}
 ```
 
-✓ `error[E0221]: ambiguous associated type `X` in bounds of `T``. Write the fully qualified form `<T as A>::X` (✓ a version doing that compiled and printed `7`).
+✓ `` error[E0221]: ambiguous associated type `X` in bounds of `T` ``. Write the fully qualified form `<T as A>::X` (✓ a version doing that compiled and printed `7`).
 
 **Trait objects must pin every associated type.** `dyn Iterator` alone does not name a complete type ✓:
 
@@ -249,7 +249,7 @@ fn f(it: Box<dyn Iterator>) {}
 fn main() {}
 ```
 
-✓ `error[E0191]: the value of the associated type `Item` in `Iterator` must be specified`. Write `Box<dyn Iterator<Item = u32>>` ✓:
+✓ `` error[E0191]: the value of the associated type `Item` in `Iterator` must be specified ``. Write `Box<dyn Iterator<Item = u32>>` ✓:
 
 ```rust
 fn evens(limit: u32) -> Box<dyn Iterator<Item = u32>> {
@@ -323,7 +323,7 @@ impl<T: Display> Tr for T {}
 fn main() {}
 ```
 
-✓ `error[E0119]: conflicting implementations of trait `Tr``. No standard type is both an `Iterator` and `Display`, but some type *could* implement both (yours, or one in another crate), so the pair is refused. The same happens when the bounds differ only in an associated type ✓:
+✓ `` error[E0119]: conflicting implementations of trait `Tr` ``. No standard type is both an `Iterator` and `Display`, but some type *could* implement both (yours, or one in another crate), so the pair is refused. The same happens when the bounds differ only in an associated type ✓:
 
 ```rust
 trait Tr {}
@@ -332,7 +332,7 @@ impl<T: Iterator<Item = u16>> Tr for T {}
 fn main() {}
 ```
 
-✓ `error[E0119]: conflicting implementations of trait `Tr``. A type can implement `Iterator` only once, so a human sees these are disjoint, but coherence does not use associated types to prove disjointness (this is a long-standing limitation; I confirmed the error, not the history). The fix in all these cases is to give the cases different traits or a wrapper, not to fight the checker.
+✓ `` error[E0119]: conflicting implementations of trait `Tr` ``. A type can implement `Iterator` only once, so a human sees these are disjoint, but coherence does not use associated types to prove disjointness (this is a long-standing limitation; I confirmed the error, not the history). The fix in all these cases is to give the cases different traits or a wrapper, not to fight the checker.
 
 ### 4.2 "Upstream may add an impl"
 
@@ -345,7 +345,7 @@ impl Tr for String {}
 fn main() {}
 ```
 
-✓ `error[E0119]: conflicting implementations of trait `Tr` for type `String``, with the note **"upstream crates may add a new impl of trait `std::marker::Copy` for type `std::string::String` in future versions"**. Today `String` is not `Copy`, but the standard library is allowed to change that without breaking you, so the compiler refuses to let your code depend on it. Contrast a type **you** own ✓:
+✓ `` error[E0119]: conflicting implementations of trait `Tr` for type `String` ``, with the note **"upstream crates may add a new impl of trait `std::marker::Copy` for type `std::string::String` in future versions"**. Today `String` is not `Copy`, but the standard library is allowed to change that without breaking you, so the compiler refuses to let your code depend on it. Contrast a type **you** own ✓:
 
 ```rust
 trait Tr { fn n(&self) -> &'static str; }
@@ -359,7 +359,7 @@ fn main() { println!("{} {}", 1u8.n(), Local.n()); }
 
 ### 4.3 Specialization is not stable
 
-The feature that would let a specific impl override a blanket one is called specialization. On stable it is unavailable ✓: `#![feature(specialization)]` gives `error[E0554]: `#![feature]` may not be used on the stable release channel`. Design as if it doesn't exist: separate traits, wrapper types, or enums.
+The feature that would let a specific impl override a blanket one is called specialization. On stable it is unavailable ✓: `#![feature(specialization)]` gives `` error[E0554]: `#![feature]` may not be used on the stable release channel ``. Design as if it doesn't exist: separate traits, wrapper types, or enums.
 
 ---
 
@@ -408,7 +408,7 @@ impl<T> fmt::Display for T {
 fn main() {}
 ```
 
-✓ `error[E0210]: type parameter `T` must be used as the type parameter for some local type (e.g., `MyStruct<T>`)`. And a variant where the parameter comes *before* the local type ✓: `struct Local; impl<T> From<Local> for T { ... }` gives `error[E0210]: type parameter `T` must be covered by another type when it appears before the first local type (`Local`)`. The reverse order, `impl<T> From<T> for Local`, passes the orphan rule but runs into overlap with the standard library's own `impl<T> From<T> for T` ✓:
+✓ `` error[E0210]: type parameter `T` must be used as the type parameter for some local type (e.g., `MyStruct<T>`) ``. And a variant where the parameter comes *before* the local type ✓: `struct Local; impl<T> From<Local> for T { ... }` gives `` error[E0210]: type parameter `T` must be covered by another type when it appears before the first local type (`Local`) ``. The reverse order, `impl<T> From<T> for Local`, passes the orphan rule but runs into overlap with the standard library's own `impl<T> From<T> for T` ✓:
 
 ```rust
 struct Local;
@@ -416,7 +416,7 @@ impl<T> From<T> for Local { fn from(_: T) -> Local { Local } }
 fn main() {}
 ```
 
-✓ `error[E0119]: conflicting implementations of trait `From<Local>` for type `Local``, "conflicting implementation in crate `core`". (Orphan rule and overlap are separate checks; you can fail either.)
+✓ `` error[E0119]: conflicting implementations of trait `From<Local>` for type `Local` ``, "conflicting implementation in crate `core`". (Orphan rule and overlap are separate checks; you can fail either.)
 
 **Wrapping a local type** ✓. Plain `&`, `&mut`, `Box` (and `Pin`) are `#[fundamental]`: the compiler treats `&Local` or `Box<Local>` as local. Other containers are not:
 
@@ -573,7 +573,7 @@ Try each before opening the answer. They are not marked complete unless you tell
    fn main() { println!("{:?}", Countdown(3).collect::<Vec<_>>()); }
    ```
    `type Item = u32;` is the associated type. Everything else (`map`, `sum`, `collect`) comes free from `Iterator`'s default methods.
-2. ✓ `error[E0046]: not all trait items implemented, missing: `X``. Add `type X = u8;` in the `impl`. With it the program compiled and printed `1`.
+2. ✓ `` error[E0046]: not all trait items implemented, missing: `X` ``. Add `type X = u8;` in the `impl`. With it the program compiled and printed `1`.
    ```rust
    trait X { type X; fn f(&self) -> Self::X; }
    struct S;
@@ -649,7 +649,7 @@ and that does not compile either. Explain both errors and fix them.
 <details markdown="1">
 <summary>Solution</summary>
 
-**Stage 1.** ✓ `error[E0277]: cannot add-assign `<S as Source>::Item` to `{integer}``. Inside `total`, `S` is any `Source`, so `S::Item` is *some* type the compiler knows nothing about; it cannot be added to a `u32` accumulator. The function must say what it needs: pin the associated type with an equality constraint.
+**Stage 1.** ✓ `` error[E0277]: cannot add-assign `<S as Source>::Item` to `{integer}` ``. Inside `total`, `S` is any `Source`, so `S::Item` is *some* type the compiler knows nothing about; it cannot be added to a `u32` accumulator. The function must say what it needs: pin the associated type with an equality constraint.
 
 ```rust
 fn total<S: Source<Item = u32>>(mut s: S) -> u32 {
@@ -661,7 +661,7 @@ fn total<S: Source<Item = u32>>(mut s: S) -> u32 {
 
 With this, `total(Nums(4))` compiles and prints `6` (it yields 3, 2, 1, 0). Alternatives: make `total` generic over the item (`S::Item: Into<u64>` and sum as `u64`), or add a bound like `S::Item: Add<Output = S::Item> + Default`; the equality constraint is simplest when the function really means `u32`. Note the error is **E0277**, not E0308: the failure is a missing operator impl on the projected type, not a plain type mismatch.
 
-**Stage 2.** ✓ `error[E0119]: conflicting implementations of trait `Source` for type `Vec<u32>``, with the note **"upstream crates may add a new impl of trait `std::iter::Iterator` for type `std::vec::Vec<u32>` in future versions"**. The blanket `impl<I: Iterator> Source for I` already covers *every* type that is an `Iterator`. `Vec<u32>` is not one today, but it is a foreign type and the standard library may add that impl later, so the compiler refuses to let the two impls coexist (Section 4.2). Note that `impl Source for Nums` was **not** reported: `Nums` is a local type that does not implement `Iterator`, and no other crate can change that.
+**Stage 2.** ✓ `` error[E0119]: conflicting implementations of trait `Source` for type `Vec<u32>` ``, with the note **"upstream crates may add a new impl of trait `std::iter::Iterator` for type `std::vec::Vec<u32>` in future versions"**. The blanket `impl<I: Iterator> Source for I` already covers *every* type that is an `Iterator`. `Vec<u32>` is not one today, but it is a foreign type and the standard library may add that impl later, so the compiler refuses to let the two impls coexist (Section 4.2). Note that `impl Source for Nums` was **not** reported: `Nums` is a local type that does not implement `Iterator`, and no other crate can change that.
 
 Two fixes (both ✓ compiled and printed `6 3`):
 

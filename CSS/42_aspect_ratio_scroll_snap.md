@@ -560,40 +560,40 @@ How to use it: in the console, run `mediaScrollReport('.x{scroll-snap-type:x man
 Predict first, then check. E1–E12 were measured in Chrome 153 (each is a case in the playground; E12 assumes the 15px classic scrollbar measured there).
 
 **E1.** `width: 320px; aspect-ratio: 16 / 9`, `height: auto`. Height?
-<details><summary>Answer</summary>180.</details>
+<details markdown="1"><summary>Answer</summary>180.</details>
 
 **E2.** `height: 100px; aspect-ratio: 2`, `width: auto`. Width?
-<details><summary>Answer</summary>200.</details>
+<details markdown="1"><summary>Answer</summary>200.</details>
 
 **E3.** `width: 100px; aspect-ratio: 1` with a 150px tall child. Height? With `overflow: hidden`?
-<details><summary>Answer</summary>150; 100.</details>
+<details markdown="1"><summary>Answer</summary>150; 100.</details>
 
 **E4.** `<img width="300" height="100">` with CSS `width: 150px`. Height? With `height: auto` added?
-<details><summary>Answer</summary>100; 50.</details>
+<details markdown="1"><summary>Answer</summary>100; 50.</details>
 
 **E5.** A 2:1 image at `width: 160px`: height with `aspect-ratio: 16 / 9`, and with `auto 16 / 9`?
-<details><summary>Answer</summary>90; 80.</details>
+<details markdown="1"><summary>Answer</summary>90; 80.</details>
 
 **E6.** A `width: max-content` parent contains a child with `height: 100px; aspect-ratio: 2`. Parent width?
-<details><summary>Answer</summary>200.</details>
+<details markdown="1"><summary>Answer</summary>200.</details>
 
 **E7.** A 400 × 300 flex row with one item `aspect-ratio: 1` and no other size. Item size?
-<details><summary>Answer</summary>300 × 300.</details>
+<details markdown="1"><summary>Answer</summary>300 × 300.</details>
 
 **E8.** A scroller with `scroll-padding-top: 40px` and a target with `scroll-margin-top: 10px`. Where does `scrollIntoView({ block: 'start' })` leave the target?
-<details><summary>Answer</summary>50px from the scroller's top.</details>
+<details markdown="1"><summary>Answer</summary>50px from the scroller's top.</details>
 
 **E9.** `scroll-padding-top: 10%` on a 300px tall scroller. Offset?
-<details><summary>Answer</summary>30px.</details>
+<details markdown="1"><summary>Answer</summary>30px.</details>
 
 **E10.** Five 300px items in a 300px `x mandatory` scroller (`align: start`). Where does a jump to 430 rest? With `proximity`?
-<details><summary>Answer</summary>300; 430 (checks 12 and 13).</details>
+<details markdown="1"><summary>Answer</summary>300; 430 (checks 12 and 13).</details>
 
 **E11.** 120px items, 300px scroller, `scroll-snap-align: center`, jump to 250. Rest offset?
-<details><summary>Answer</summary>270 (centres sit at 150 + 120k).</details>
+<details markdown="1"><summary>Answer</summary>270 (centres sit at 150 + 120k).</details>
 
 **E12.** A 200px wide `overflow-y: auto` box with a 15px classic scrollbar: `clientWidth` with `scrollbar-gutter: stable both-edges` and content that fits?
-<details><summary>Answer</summary>170.</details>
+<details markdown="1"><summary>Answer</summary>170.</details>
 
 ---
 

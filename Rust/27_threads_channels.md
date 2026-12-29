@@ -66,7 +66,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0373]: closure may outlive the current function, but it borrows `v`, which is owned by the current function`, help: use the `move` keyword. (Even though `join()` follows immediately, the compiler doesn't reason about that; scoped threads in Section 3 do.)
+✓ `` error[E0373]: closure may outlive the current function, but it borrows `v`, which is owned by the current function ``, help: use the `move` keyword. (Even though `join()` follows immediately, the compiler doesn't reason about that; scoped threads in Section 3 do.)
 
 **`Send`: everything the closure captures must be safe to move to another thread:**
 
@@ -79,7 +79,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0277]: `Rc<i32>` cannot be sent between threads safely` (Lesson 22).
+✓ `` error[E0277]: `Rc<i32>` cannot be sent between threads safely `` (Lesson 22).
 
 **`move` transfers ownership, so the parent can no longer use the value:**
 
@@ -93,7 +93,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0382]: borrow of moved value: `v``. To share, clone an `Arc` per thread (Lesson 23) or use a scoped thread.
+✓ `` error[E0382]: borrow of moved value: `v` ``. To share, clone an `Arc` per thread (Lesson 23) or use a scoped thread.
 
 ### 2.2 Other facts about threads ✓
 
@@ -177,7 +177,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0499]: cannot borrow `data` as mutable more than once at a time`. This is the data-race prevention in action: the same rule from Lesson 10, now covering threads. (To mutate shared data from several threads you need a `Mutex`, Lesson 24, or to give each thread its own disjoint piece, such as `chunks_mut`.)
+✓ `` error[E0499]: cannot borrow `data` as mutable more than once at a time ``. This is the data-race prevention in action: the same rule from Lesson 10, now covering threads. (To mutate shared data from several threads you need a `Mutex`, Lesson 24, or to give each thread its own disjoint piece, such as `chunks_mut`.)
 
 **A panic inside a scoped thread** ✓:
 
@@ -254,7 +254,7 @@ The rules, all visible above:
 - `rx.iter()` / `for x in rx` ends when the channel is empty **and** disconnected; until then it blocks.
 - `try_recv` never blocks (`Empty` or `Disconnected`), `recv_timeout` blocks up to a deadline (`Timeout`), `recv` blocks forever and returns `Err(RecvError)` only on disconnect.
 - `send` fails when the receiver is gone, and the `SendError` **hands your value back** (`e.0` is `"lost"`), so nothing is silently lost. A failed `send` usually means "the consumer has shut down", so a producer typically stops.
-- Sending **moves** the value ✓: `tx.send(s)` then using `s` gives `error[E0382]: borrow of moved value: `s``. That is the point: no aliasing.
+- Sending **moves** the value ✓: `tx.send(s)` then using `s` gives `` error[E0382]: borrow of moved value: `s` ``. That is the point: no aliasing.
 
 `try_iter()` drains what is already queued without blocking ✓: after sending `0..5`, `rx.try_iter().take(2)` gave `[0, 1]` and a second `try_iter().collect()` gave `[2, 3, 4]` (note `take(2)` on `try_iter()` consumes only two items; the rest stayed in the channel).
 
@@ -1010,7 +1010,7 @@ mod tests {
 }
 ```
 
-✓ With this exact file: `cargo fmt --check` clean, `cargo clippy --all-targets --locked -- -D warnings` clean, and `cargo test --locked` → 10 unit tests, 1 passing doctest and 1 `compile_fail` doctest passed, in three consecutive runs (thread tests deserve repeated runs). In a separate crate that depends on `threadlab` I confirmed ✓ that the `compile_fail` program gives `error[E0373]: closure may outlive the current function, but it borrows `local``. My first version of `full_queue_pushes_back_and_recovers` expected 4 completed jobs and failed; the right number is 3 (the rejected submission never ran): a reminder to count what the test actually submits.
+✓ With this exact file: `cargo fmt --check` clean, `cargo clippy --all-targets --locked -- -D warnings` clean, and `cargo test --locked` → 10 unit tests, 1 passing doctest and 1 `compile_fail` doctest passed, in three consecutive runs (thread tests deserve repeated runs). In a separate crate that depends on `threadlab` I confirmed ✓ that the `compile_fail` program gives `` error[E0373]: closure may outlive the current function, but it borrows `local` ``. My first version of `full_queue_pushes_back_and_recovers` expected 4 completed jobs and failed; the right number is 3 (the rejected submission never ran): a reminder to count what the test actually submits.
 
 Mutation checks (each applied to a copy, then `cargo test --lib`):
 

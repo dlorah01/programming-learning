@@ -42,7 +42,7 @@ fn main() {
 }
 ```
 
-✓ rustc 1.97.0 reports `error[E0384]: cannot assign twice to immutable variable `x``. (It also warns that the first value is never read.) Fix: `let mut x = 5;`, or better, ask whether you need to mutate at all.
+✓ rustc 1.97.0 reports `` error[E0384]: cannot assign twice to immutable variable `x` ``. (It also warns that the first value is never read.) Fix: `let mut x = 5;`, or better, ask whether you need to mutate at all.
 
 ### 1.2 Definite initialization (E0381)
 
@@ -57,7 +57,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0381]: used binding `n` is possibly-uninitialized`. The diagnostic points at the `if` and notes "an `else` arm might be missing here". Fix: initialize on both branches, or write `let n = if flag { 1 } else { 0 };`.
+✓ `` error[E0381]: used binding `n` is possibly-uninitialized ``. The diagnostic points at the `if` and notes "an `else` arm might be missing here". Fix: initialize on both branches, or write `let n = if flag { 1 } else { 0 };`.
 
 Why this matters: in C, reading an uninitialized local is undefined behavior or an indeterminate value. In safe Rust it is a compile error, so no safe program can observe uninitialized stack memory. (Deliberately uninitialized memory exists, but only through `unsafe` and `MaybeUninit`, Lesson 37.)
 
@@ -103,7 +103,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0308]: mismatched types ... expected `&str`, found `usize``.
+✓ `` error[E0308]: mismatched types ... expected `&str`, found `usize` ``.
 
 **Idiom.** Shadow when you refine a value through stages and the old version is no longer needed. Use `mut` when the same logical value evolves. Avoid shadowing in long functions where a reader could confuse two different variables: choose new names.
 
@@ -149,7 +149,7 @@ const X: u8 = 255 + 1;
 fn main() { println!("{X}"); }
 ```
 
-✓ `error[E0080]: attempt to compute `u8::MAX + 1_u8`, which would overflow`. Unlike runtime arithmetic, constant evaluation is the same in debug and release: overflow is always an error.
+✓ `` error[E0080]: attempt to compute `u8::MAX + 1_u8`, which would overflow ``. Unlike runtime arithmetic, constant evaluation is the same in debug and release: overflow is always an error.
 
 Overflow that the compiler can see in ordinary code is also rejected, by a lint that is deny-by-default:
 
@@ -325,7 +325,7 @@ Lessons:
 fn main() { let mut v = vec![2.0, 1.0]; v.sort(); println!("{v:?}"); }
 ```
 
-✓ `error[E0277]: the trait bound `{float}: Ord` is not satisfied`. Use `sort_by(|a, b| a.total_cmp(b))` (a total order that places NaN last, as shown above) or `partial_cmp` with explicit NaN handling.
+✓ `` error[E0277]: the trait bound `{float}: Ord` is not satisfied ``. Use `sort_by(|a, b| a.total_cmp(b))` (a total order that places NaN last, as shown above) or `partial_cmp` with explicit NaN handling.
 - `16_777_217` (2²⁴+1) cannot be represented in `f32`, so the cast rounds to `16777216`: `f32` has a 24-bit significand.
 
 **Money, identifiers and amounts.** Never use floats for currency or token amounts. Use integers in the smallest unit (cents, lamports, wei) with checked arithmetic, which is the pattern blockchain code requires (Lessons 48–55).

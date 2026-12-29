@@ -248,34 +248,34 @@ After the harness reports 12 / 12, do these by hand (the harness cannot):
 
 ## 8. Hints (open one at a time)
 
-<details><summary>Hint 1 — the shell</summary>
+<details markdown="1"><summary>Hint 1 — the shell</summary>
 
 Put the shell on a grid with `grid-template-areas` and a variable for the sidebar width; change the variable (not the whole grid) at 1023px; replace the areas at 599px. Use `minmax(0, 1fr)` for the content track and `height: 100dvh` on the shell, and let `main` be the scroller.
 </details>
 
-<details><summary>Hint 2 — the rail</summary>
+<details markdown="1"><summary>Hint 2 — the rail</summary>
 
 Hide labels with the visually-hidden pattern (a 1px box, `overflow: hidden`, `clip-path`), never with `display: none`: the link must keep its accessible name (Lesson 46).
 </details>
 
-<details><summary>Hint 3 — KPI cards</summary>
+<details markdown="1"><summary>Hint 3 — KPI cards</summary>
 
 `container-type: inline-size` on the card itself; `@container (min-width: …)` styles the card's **descendants**, so the sparkline is the thing that changes. The width a container query reads is the card's content box.
 </details>
 
-<details><summary>Hint 4 — the table</summary>
+<details markdown="1"><summary>Hint 4 — the table</summary>
 
 The wrapper gets `overflow: auto` and a `max-height`; `th { position: sticky; top: 0 }` needs an opaque background or the rows show through. If the page scrolls sideways, find the grid item whose automatic minimum size is the table's width (Lesson 62, P9).
 </details>
 
-<details><summary>Hint 5 — layers and motion</summary>
+<details markdown="1"><summary>Hint 5 — layers and motion</summary>
 
 Declare `@layer reset, tokens, base, layout, components, utilities;` first. Reduced motion without `!important` works if it lives in the last layer: a later layer beats an earlier one whatever the specificity (Lesson 64, S1).
 </details>
 
 ## 9. Reference solution (open after you have tried)
 
-<details><summary>CSS that passes 12 / 12 (replace the contents of the `<style>` in the starter)</summary>
+<details markdown="1"><summary markdown="span">CSS that passes 12 / 12 (replace the contents of the `<style>` in the starter)</summary>
 
 ```css
 @layer reset, tokens, base, layout, components, utilities;

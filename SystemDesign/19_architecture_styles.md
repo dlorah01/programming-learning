@@ -15,9 +15,11 @@ title: "Lesson 19 — Monolith, modular monolith, SOA, microservices, events, se
 1. Is a bounded context the same as a microservice?
 <details markdown="1"><summary>Answer</summary>No. It is a model boundary; deployment is a separate decision (Lesson 18).</details>
 
+{:start="2"}
 2. What is a distributed monolith?
 <details markdown="1"><summary>Answer</summary>Services that must change or deploy together: network costs without independence (Lesson 16).</details>
 
+{:start="3"}
 3. What did the Lesson 15 incident show about adding instances?
 <details markdown="1"><summary>Answer</summary>Scaling one layer can push a shared dependency past its limit.</details>
 

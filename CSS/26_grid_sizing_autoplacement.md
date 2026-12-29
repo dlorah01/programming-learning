@@ -422,34 +422,34 @@ Rule of thumb: **grid when columns must align across rows; `minmax(0, 1fr)` when
 Predict first, then check. All answers were measured in Chrome 153.
 
 **E1.** `grid-template-columns: .25fr .25fr` in a 400px container. Track widths?
-<details><summary>Answer</summary>100 / 100. The fr sum is 0.5, so only half of the leftover space is used.</details>
+<details markdown="1"><summary>Answer</summary>100 / 100. The fr sum is 0.5, so only half of the leftover space is used.</details>
 
 **E2.** 300px container, `1fr 1fr`, the first item holds a 400px-wide box. Track widths and `scrollWidth`? Then with `minmax(0, 1fr) minmax(0, 1fr)`?
-<details><summary>Answer</summary>400 / 0 and `scrollWidth` 400. With `minmax(0, 1fr)`: 150 / 150 (the box still overflows its track).</details>
+<details markdown="1"><summary>Answer</summary>400 / 0 and `scrollWidth` 400. With `minmax(0, 1fr)`: 150 / 150 (the box still overflows its track).</details>
 
 **E3.** 300px container, `1fr 1fr`, children 50px and 250px wide. Track widths?
-<details><summary>Answer</summary>50 / 250.</details>
+<details markdown="1"><summary>Answer</summary>50 / 250.</details>
 
 **E4.** Three items each holding three 30px floats, width 400, columns `min-content max-content auto`. Widths?
-<details><summary>Answer</summary>30 / 90 / 280.</details>
+<details markdown="1"><summary>Answer</summary>30 / 90 / 280.</details>
 
 **E5.** 400px container, two items. Computed template for `repeat(auto-fill, minmax(100px, 1fr))` and for `auto-fit`?
-<details><summary>Answer</summary>`100px 100px 100px 100px` vs `200px 200px 0px 0px`.</details>
+<details markdown="1"><summary>Answer</summary>`100px 100px 100px 100px` vs `200px 200px 0px 0px`.</details>
 
 **E6.** `repeat(auto-fill, minmax(100px, 1fr))`, six items, container width 399 then 400. Columns and widths?
-<details><summary>Answer</summary>399: three columns of 133. 400: four columns of 100.</details>
+<details markdown="1"><summary>Answer</summary>399: three columns of 133. 400: four columns of 100.</details>
 
 **E7.** A 150px container with `repeat(auto-fill, minmax(200px, 1fr))` then with `minmax(min(100%, 200px), 1fr)`. Track width and `scrollWidth`?
-<details><summary>Answer</summary>200 and 200 (overflow). Then 150 and 150 (fits).</details>
+<details markdown="1"><summary>Answer</summary>200 and 200 (overflow). Then 150 and 150 (fits).</details>
 
 **E8.** Two 100px columns in 400px with `justify-content: space-evenly`; and columns `100px auto` with `justify-content: center`. Positions and the auto track's width?
-<details><summary>Answer</summary>x ≈ 66.7 and 233.3. In the second case the auto track is 0 and the first track is at x = 150.</details>
+<details markdown="1"><summary>Answer</summary>x ≈ 66.7 and 233.3. In the second case the auto track is 0 and the first track is at x = 150.</details>
 
 **E9.** 3 × 100px columns, 20px rows, items `span 2`, `span 2`, plain. Position of the third item sparse vs `dense`?
-<details><summary>Answer</summary>Sparse (200, 20); dense (200, 0).</details>
+<details markdown="1"><summary>Answer</summary>Sparse (200, 20); dense (200, 0).</details>
 
 **E10.** `grid-template-rows: repeat(2, 20px); grid-auto-flow: column; grid-auto-columns: 50px`, five items. x positions? Then a 200px-tall container with two empty `auto` rows: heights by default and with `align-content: start`?
-<details><summary>Answer</summary>x = 0, 0, 50, 50, 100. Rows: 100 / 100 by default (stretch). With `start`, the rows shrink to their content (10 / 10 for items with a 10px minimum height).</details>
+<details markdown="1"><summary>Answer</summary>x = 0, 0, 50, 50, 100. Rows: 100 / 100 by default (stretch). With `start`, the rows shrink to their content (10 / 10 for items with a 10px minimum height).</details>
 
 ---
 

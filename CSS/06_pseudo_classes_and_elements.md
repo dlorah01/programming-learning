@@ -504,7 +504,7 @@ li:first-child, li::-moz-foo { margin: 0 }
 
 **E10 — Design.** Specify the complete state matrix (default, hover, active, focus-visible, disabled, loading, invalid) for a `<TextInput>` primitive in a design system, as CSS selectors only (no classes for native states), and explain which states also need `aria-*` attributes.
 
-<details>
+<details markdown="1">
 <summary><strong>Self-check answers (attempt first)</strong></summary>
 
 - **E1:** `3n+2` → 2,5,8 · `-n+3` → 1,2,3 · `n+8` → 8,9,10 · `:nth-last-child(2)` → 9 · `even` → 2,4,6,8,10 · `n+3` ∩ `-n+6` → 3,4,5,6 · `2n-1` → 1,3,5,7,9 · `:nth-last-child(-n+2)` → 9,10.

@@ -15,9 +15,11 @@ title: "Lesson 34 — Invalidation, stampede, penetration, poisoning and hot key
 1. How can a slow reader leave stale data after an invalidation?
 <details markdown="1"><summary>Answer</summary>It read before the write and stored after the delete (Lesson 33).</details>
 
+{:start="2"}
 2. What does single flight protect, and what does it not?
 <details markdown="1"><summary>Answer</summary>Concurrent misses in one process; other instances still load (Lesson 33).</details>
 
+{:start="3"}
 3. What is cache poisoning at an HTTP cache?
 <details markdown="1"><summary>Answer</summary>An input outside the cache key changes the response, which is then served to others (Lesson 32).</details>
 

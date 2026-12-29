@@ -28,27 +28,35 @@ Work closed-book first. Write answers before opening them. Mark each as **solid*
 1. A Node service's event loop stalls while hashing passwords synchronously. Which other requests are affected?
 <details markdown="1"><summary>Answer</summary>All requests in that process, including health checks. Use the asynchronous API or worker threads (Lesson 7).</details>
 
+{:start="2"}
 2. What does a successful file write guarantee about durability without `fsync`?
 <details markdown="1"><summary>Answer</summary>Little: data may still be only in the operating system's page cache and can be lost on power failure (Lesson 8).</details>
 
+{:start="3"}
 3. Two transactions lock rows A then B, and B then A. What happens in PostgreSQL, and what is the usual prevention?
 <details markdown="1"><summary>Answer</summary>A deadlock; PostgreSQL detects it and aborts one (error 40P01). Lock in a consistent order and be ready to retry (Lesson 9).</details>
 
+{:start="4"}
 4. Arrival 90/s, capacity 100/s. What is the utilization, and why is that uncomfortable?
 <details markdown="1"><summary>Answer</summary>90%. In a simple M/M/1 model the mean time in system is 1/(100 − 90) = 100 ms, ten times the 10 ms service time (Lesson 10).</details>
 
+{:start="5"}
 5. What is the difference between `ECONNREFUSED` and a connect timeout?
 <details markdown="1"><summary>Answer</summary>Refused: something answered and rejected. Timeout: silence, often filtering, routing or a dead host (Lesson 11).</details>
 
+{:start="6"}
 6. Which head-of-line blocking remains in HTTP/2?
 <details markdown="1"><summary>Answer</summary>TCP's: one lost segment stalls all streams (Lesson 12).</details>
 
+{:start="7"}
 7. An SSE client reconnects with `Last-Event-ID: 41`. Who sends events 42 onward?
 <details markdown="1"><summary>Answer</summary>Your server, from a durable log. The header is only a cursor (Lesson 13).</details>
 
+{:start="8"}
 8. Why should the app's keep-alive timeout exceed the balancer's idle timeout?
 <details markdown="1"><summary>Answer</summary>So the requester closes idle connections first and does not send on a connection the responder is closing (Lesson 14).</details>
 
+{:start="9"}
 9. From Phase 0: what are the six parts of a quality scenario?
 <details markdown="1"><summary>Answer</summary>Source, stimulus, environment, artifact, response and response measure (Lesson 2).</details>
 

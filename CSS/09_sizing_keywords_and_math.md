@@ -590,7 +590,7 @@ At 200px: preferred = `13.333 + 1.667 = 15px` → `max(16, 15)` = **16px**. At 2
 
 **Self-check answers**
 
-<details>
+<details markdown="1">
 <summary>Show answers (try first!)</summary>
 
 **E1.** Long child (M=90, X=800, A=300): `auto` 300 · `fit-content` `min(800, max(90, 300))` = 300 · `max-content` 800 (overflows) · `min-content` 90 · `max-content` + `max-width:100%` → 300 (max-width caps it). Short child (X=120): `auto` 300 · `fit-content` 120 · `max-content` 120 · `min-content` 90 · with `max-width:100%` still 120.

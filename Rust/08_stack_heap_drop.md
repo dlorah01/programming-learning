@@ -88,7 +88,7 @@ When do you need `Box`?
    enum List { Cons(i32, List), Nil }
    ```
 
-   ✓ `error[E0072]: recursive type `List` has infinite size`. Break the recursion with a pointer (the size of a `Box` is fixed):
+   ✓ `` error[E0072]: recursive type `List` has infinite size ``. Break the recursion with a pointer (the size of a `Box` is fixed):
 
    ```rust
    #[derive(Debug)]
@@ -189,7 +189,7 @@ impl Drop for N { fn drop(&mut self) {} }
 fn main() { let n = N(String::new()); drop(n); println!("{}", n.0); }
 ```
 
-✓ `error[E0382]: borrow of moved value: `n``. After an early `drop(n)` the value is gone like any other move.
+✓ `` error[E0382]: borrow of moved value: `n` ``. After an early `drop(n)` the value is gone like any other move.
 
 ```rust
 struct N { s: String }
@@ -197,7 +197,7 @@ impl Drop for N { fn drop(&mut self) {} }
 fn main() { let n = N { s: String::new() }; let s = n.s; println!("{s}"); }
 ```
 
-✓ `error[E0509]: cannot move out of type `N`, which implements the `Drop` trait`. A type with a destructor can't be taken apart by moving a field out (the destructor would then see a half-moved value). Use `mem::take`/`replace` (Lesson 07) or restructure. And (Lesson 07) a `Drop` type can't be `Copy` (E0184).
+✓ `` error[E0509]: cannot move out of type `N`, which implements the `Drop` trait ``. A type with a destructor can't be taken apart by moving a field out (the destructor would then see a half-moved value). Use `mem::take`/`replace` (Lesson 07) or restructure. And (Lesson 07) a `Drop` type can't be `Copy` (E0184).
 
 ### 3.3 Edition 2024 changed some temporary lifetimes
 

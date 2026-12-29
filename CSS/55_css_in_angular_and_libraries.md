@@ -438,28 +438,28 @@ Files (abridged): `src/main.ts` defines a custom element `<fancy-button>` with a
 Predict first, then check. E1–E8 were measured in the playground or the Angular project.
 
 **E1.** A component writes `p { color: red }` and a global sheet has `.leaf { color: gray }`; the element is `<p class="leaf">` in that component. Colour?
-<details><summary>Answer</summary>Red: the scoped rule is `(0,1,1)` and the global one `(0,1,0)` (check 3).</details>
+<details markdown="1"><summary>Answer</summary>Red: the scoped rule is `(0,1,1)` and the global one `(0,1,0)` (check 3).</details>
 
 **E2.** Can the child component's CSS style a `<span>` the parent projected into it?
-<details><summary>Answer</summary>No: the span carries the parent's attribute (check 5).</details>
+<details markdown="1"><summary>Answer</summary>No: the span carries the parent's attribute (check 5).</details>
 
 **E3.** `.wrap .leaf { color: red }` in the parent, and `.leaf` lives inside a child component. Does it apply? And `.wrap ::ng-deep .leaf`?
-<details><summary>Answer</summary>No; yes (checks 6 and 7).</details>
+<details markdown="1"><summary>Answer</summary>No; yes (checks 6 and 7).</details>
 
 **E4.** A `ViewEncapsulation.None` component declares `p { text-decoration: underline }`. Which paragraphs are underlined?
-<details><summary>Answer</summary>All of them, anywhere on the page (check 8).</details>
+<details markdown="1"><summary>Answer</summary>All of them, anywhere on the page (check 8).</details>
 
 **E5.** A global `.leaf` rule and a `ShadowDom` component with `<p class="leaf">`. Does the global rule apply?
-<details><summary>Answer</summary>No; the inner style applies, and `var(--brand)` still resolves (check 9).</details>
+<details markdown="1"><summary>Answer</summary>No; the inner style applies, and `var(--brand)` still resolves (check 9).</details>
 
 **E6.** `::part(btn)` outside versus a normal rule inside: who wins? And with `!important` inside?
-<details><summary>Answer</summary>Outside; the inside (checks 10 and 11).</details>
+<details markdown="1"><summary>Answer</summary>Outside; the inside (checks 10 and 11).</details>
 
 **E7.** Library rule `@layer lib { button.ds.ds.ds { color: red } }`, app rule `button { color: blue }`. Colour?
-<details><summary>Answer</summary>Blue (check 13).</details>
+<details markdown="1"><summary>Answer</summary>Blue (check 13).</details>
 
 **E8.** Does a template portal's content, rendered under `<body>`, still get its component's scoped rule?
-<details><summary>Answer</summary>Yes, the attribute travels with the node; host-based selectors do not match (section 4.7).</details>
+<details markdown="1"><summary>Answer</summary>Yes, the attribute travels with the node; host-based selectors do not match (section 4.7).</details>
 
 **E9 (project; you run it).** In an Angular project of yours, list every `::ng-deep`, every `ViewEncapsulation.None` and every override of a third-party component. For each, find a custom property, a part, a class on the host or a layer that replaces it, and test one replacement in the browser. *Not marked complete until you confirm.*
 

@@ -364,7 +364,7 @@ Attempt first; nothing is marked complete until you submit them.
 - **D2.** Orders occasionally appear with someone else's tenant context. What do you check?
 - **D3.** A nightly job doubles its work after a deployment; the logs show serialization failures. What happened and what do you change?
 
-<details>
+<details markdown="1">
 <summary>Solutions (try first)</summary>
 
 **B1.** `count(*)` is a `bigint`; JavaScript numbers are exact only to 2^53, so `pg` returns a string (1).
@@ -418,7 +418,7 @@ In a scratch directory (outside the course folder) build a **small TypeScript da
 7. A write-skew test at `SERIALIZABLE` with the retry wrapper, counting attempts.
 8. A short README: pool size per process, timeouts, which errors are retried, which are mapped to which application errors.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **Ran in this lesson:** type delivery for the common PostgreSQL types; `date` and `timestamp` under three time zones; `bigint`/`date` type parsers and the `BigInt` JSON error; the `query<T>` type lie with `tsc`; concatenation versus parameter injection; parameter-as-identifier failures including the silent `ORDER BY $1`; `undefined`/`null`, arrays (`IN` versus `ANY`, 100,000 ids), `jsonb` objects versus arrays, wrong parameter counts, the 65,535 limit, multi-statement behavior; named prepared statements per connection; pool concurrency with `max: 3`, leak and timeout, session state across checkouts, `release(true)`, idle timeout, killed idle clients with and without a listener; `statement_timeout` versus `query_timeout`; `withTx` commit and rollback; `BEGIN` through `pool.query` alone and under concurrency; error fields, savepoint recovery and `25P02`; a `SERIALIZABLE` write-skew test with retry; an un-awaited failing query with and without an `unhandledRejection` handler.

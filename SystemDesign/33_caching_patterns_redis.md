@@ -15,9 +15,11 @@ title: "Lesson 33 — Cache-aside, write strategies, TTL, eviction, Redis and Me
 1. What is the difference between freshness and validation?
 <details markdown="1"><summary>Answer</summary>Freshness reuses a copy without contacting the origin; validation asks whether it changed (Lesson 32).</details>
 
+{:start="2"}
 2. Why can a replica return old data right after a write?
 <details markdown="1"><summary>Answer</summary>It has not replayed the commit yet (Lesson 28). Filling a cache from it can preserve that old value.</details>
 
+{:start="3"}
 3. Where does an in-process `Map` cache fall short with three instances?
 <details markdown="1"><summary>Answer</summary>Each holds its own copy, so they disagree and invalidation reaches only one.</details>
 

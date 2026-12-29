@@ -15,9 +15,11 @@ title: "Lesson 46 — Linearizable, sequential, causal and eventual consistency"
 1. When are two events concurrent?
 <details markdown="1"><summary>Answer</summary>When neither happens-before the other (Lesson 45).</details>
 
+{:start="2"}
 2. Why can a user miss their own update on a replica?
 <details markdown="1"><summary>Answer</summary>Replication lag (Lesson 28).</details>
 
+{:start="3"}
 3. What does serializable isolation promise?
 <details markdown="1"><summary>Answer</summary>The result equals some serial order of the transactions (Lesson 27).</details>
 

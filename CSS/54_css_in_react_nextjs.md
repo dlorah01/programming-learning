@@ -402,28 +402,28 @@ Results are in sections 4.1 to 4.6. One run each, on one machine.
 Predict first, then check. E1–E8 were measured in the playground or the Next.js project.
 
 **E1.** Two modules both define `.card`. Do they collide?
-<details><summary>Answer</summary>No: the output had `.YjtzeW_card` and `.bdB6Xq_card` (check 3 and section 4.2).</details>
+<details markdown="1"><summary>Answer</summary>No: the output had `.YjtzeW_card` and `.bdB6Xq_card` (check 3 and section 4.2).</details>
 
 **E2.** `.card .title{color:red}` and `.title{color:blue}` in one module: which colour for a title inside a card?
-<details><summary>Answer</summary>Red (check 4): scoping keeps specificity.</details>
+<details markdown="1"><summary>Answer</summary>Red (check 4): scoping keeps specificity.</details>
 
 **E3.** An element has a layered global `.box{color:green}` and an unlayered module `.card{color:blue}`. Colour?
-<details><summary>Answer</summary>Blue (section 4.3; check 6).</details>
+<details markdown="1"><summary>Answer</summary>Blue (section 4.3; check 6).</details>
 
 **E4.** What does `:global(.box)` become in the build output?
-<details><summary>Answer</summary>`.box`.</details>
+<details markdown="1"><summary>Answer</summary>`.box`.</details>
 
 **E5.** Load `/a`, navigate to `/b`, navigate back. Colour of `.shared` on `/a`?
-<details><summary>Answer</summary>Blue; a direct load gives red (section 4.4).</details>
+<details markdown="1"><summary>Answer</summary>Blue; a direct load gives red (section 4.4).</details>
 
 **E6.** What does React emit for `{ width: 100, '--w': 10, lineHeight: 1.5 }`?
-<details><summary>Answer</summary>`width:100px;--w:10;line-height:1.5` (check 9).</details>
+<details markdown="1"><summary>Answer</summary>`width:100px;--w:10;line-height:1.5` (check 9).</details>
 
 **E7.** Server renders class `box` and `color:red`; the client wants `nobox` and blue but the text is the same. What is in the DOM after hydration, in production?
-<details><summary>Answer</summary>The server's: `box`, red, no error (section 4.6).</details>
+<details markdown="1"><summary>Answer</summary>The server's: `box`, red, no error (section 4.6).</details>
 
 **E8.** Why does `querySelector('#:r1:')` throw?
-<details><summary>Answer</summary>Colons are not valid in an unescaped id selector; `CSS.escape` fixes it (check 12).</details>
+<details markdown="1"><summary>Answer</summary>Colons are not valid in an unescaped id selector; `CSS.escape` fixes it (check 12).</details>
 
 **E9 (project; you run it).** In a Next.js or React project of yours, write down the navigation paths between two routes that import stylesheets with overlapping selectors. Run each path in a browser, compare computed styles with a direct load, and fix any difference with a module, a layer, or specificity. *Not marked complete until you confirm.*
 

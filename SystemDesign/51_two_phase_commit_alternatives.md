@@ -15,9 +15,11 @@ title: "Lesson 51 — Two-phase commit and its alternatives"
 1. What does a database transaction make atomic, and where does that stop?
 <details markdown="1"><summary>Answer</summary>Its own reads and writes; not other systems or external calls (Lesson 27).</details>
 
+{:start="2"}
 2. What can a consensus group do after losing a minority?
 <details markdown="1"><summary>Answer</summary>Keep committing (Lesson 49).</details>
 
+{:start="3"}
 3. What does a timeout tell you?
 <details markdown="1"><summary>Answer</summary>The outcome is unknown (Lesson 44).</details>
 

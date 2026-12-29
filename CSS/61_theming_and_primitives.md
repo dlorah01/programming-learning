@@ -653,28 +653,28 @@ Engineering judgment for which row fits your support policy.
 Predict first, then check. E1–E8 were measured in the playground or outside the page.
 
 **E1.** `.btn { background: var(--btn-bg, var(--color-accent)) }`, `--color-accent` changed on an ancestor and `--btn-bg` set on a nearer ancestor. Which colour?
-<details><summary>Answer</summary>The hook's (check 2).</details>
+<details markdown="1"><summary>Answer</summary>The hook's (check 2).</details>
 
 **E2.** `.c { padding: var(--card-pad, 16px) } .c[data-size=lg] { --card-pad: 24px }`. A plain `.c` inside a large one: padding?
-<details><summary>Answer</summary>24px, it inherits the variant's value (check 3).</details>
+<details markdown="1"><summary>Answer</summary>24px, it inherits the variant's value (check 3).</details>
 
 **E3.** Fix E2 without `@property`.
-<details><summary>Answer</summary>`.c { --_pad: var(--card-pad, 16px); padding: var(--_pad) } .c[data-size=lg] { --_pad: 24px }` gives the nested card 16px (check 3).</details>
+<details markdown="1"><summary>Answer</summary>`.c { --_pad: var(--card-pad, 16px); padding: var(--_pad) } .c[data-size=lg] { --_pad: 24px }` gives the nested card 16px (check 3).</details>
 
 **E4.** Tokens in `:root` outside layers; a contrast override in `@layer theme`. Which wins?
-<details><summary>Answer</summary>The unlayered tokens. Move the tokens into an earlier layer (check 5, section 6).</details>
+<details markdown="1"><summary>Answer</summary>The unlayered tokens. Move the tokens into an earlier layer (check 5, section 6).</details>
 
 **E5.** `@layer b { .a { color: red } } @layer a { .a { color: blue } }` with no statement. Colour?
-<details><summary>Answer</summary>Blue: `b` was mentioned first, so `a` is later and wins; `@layer a, b;` first would give red (check 5).</details>
+<details markdown="1"><summary>Answer</summary>Blue: `b` was mentioned first, so `a` is later and wins; `@layer a, b;` first would give red (check 5).</details>
 
 **E6.** `--accent: var(--blue)` only on `.root`; a dark scope sets `--blue: red`. Colour of text using `--accent` in the dark scope?
-<details><summary>Answer</summary>Blue (check 10); declare it on `.root, [data-theme]`.</details>
+<details markdown="1"><summary>Answer</summary>Blue (check 10); declare it on `.root, [data-theme]`.</details>
 
 **E7.** A style query `@container style(--tone: danger)` and `.t { --tone: danger }`. Which elements are styled?
-<details><summary>Answer</summary>Descendants of `.t`, not `.t` itself (check 13).</details>
+<details markdown="1"><summary>Answer</summary>Descendants of `.t`, not `.t` itself (check 13).</details>
 
 **E8.** Why does an unregistered `--surface` not animate with `transition: --surface .4s`?
-<details><summary>Answer</summary>An unregistered property is text and has no interpolation; registering it as `<color>` makes it animate (check 12).</details>
+<details markdown="1"><summary>Answer</summary>An unregistered property is text and has no interpolation; registering it as `<color>` makes it animate (check 12).</details>
 
 **E9 (project; you run it).** Take one component of your design system or app, express its props as hooks with semantic defaults and private variables, put its tokens and theme overrides into layers, add a forced-colours rule, and write a contract test for its token pairs in each theme. List what changed in the number of rules and in the overrides consumers needed. *Not marked complete until you confirm.*
 

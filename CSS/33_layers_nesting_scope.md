@@ -578,34 +578,34 @@ How to use it: swap two layer names in the first check's statement and watch it 
 Predict first, then check. E1–E10 were measured in Chrome 153.
 
 **E1.** `@layer a, b, c;` then `c { red }`, `b { blue }`, `a { green }` written in that order. Winner? What if there is no statement and the layers are first written c, then a?
-<details><summary>Answer</summary>c (red); a (green).</details>
+<details markdown="1"><summary>Answer</summary>c (red); a (green).</details>
 
 **E2.** `@layer a { green } @layer b { red } @layer a { blue }` on one element. Winner?
-<details><summary>Answer</summary>b (red): reopening `a` does not move it.</details>
+<details markdown="1"><summary>Answer</summary>b (red): reopening `a` does not move it.</details>
 
 **E3.** Layer `a` has `#t.x.y { red }`; later layer `b` has `p { blue }`. Winner?
-<details><summary>Answer</summary>Blue: a later layer beats a heavier selector.</details>
+<details markdown="1"><summary>Answer</summary>Blue: a later layer beats a heavier selector.</details>
 
 **E4.** `@layer x { @layer b { red } p { blue } }`: which wins? And two anonymous layers, red then blue?
-<details><summary>Answer</summary>Blue (rules directly in the parent beat sublayers); blue.</details>
+<details markdown="1"><summary>Answer</summary>Blue (rules directly in the parent beat sublayers); blue.</details>
 
 **E5.** Layers `a`, `b`, `c` each set `color` with `!important` (red, blue, green). Winner? Layered `!important` vs unlayered `!important`?
-<details><summary>Answer</summary>`a` (red); the layered one.</details>
+<details markdown="1"><summary>Answer</summary>`a` (red); the layered one.</details>
 
 **E6.** Legacy `#nav .btn.primary { red }` and app `.btn { blue }` in a later layer: winner when legacy is imported with `layer(legacy)`, and when imported with no layer?
-<details><summary>Answer</summary>Blue; red.</details>
+<details markdown="1"><summary>Answer</summary>Blue; red.</details>
 
 **E7.** `.card { &__title { color: red } }` and `<h1 class="card__title">`: red?
-<details><summary>Answer</summary>No: native nesting does not concatenate; the heading stays black.</details>
+<details markdown="1"><summary>Answer</summary>No: native nesting does not concatenate; the heading stays black.</details>
 
 **E8.** `.a, #nope { & .c { red } }` against a later `.a.a.a .c { blue }`, for `<div class="a"><p class="c">`: winner? And with `.a { & .c { red } }` against `.a.a .c { blue }`?
-<details><summary>Answer</summary>Red ((1,1,0) because `&` takes the maximum); blue ((0,2,0) vs (0,3,0)).</details>
+<details markdown="1"><summary>Answer</summary>Red ((1,1,0) because `&` takes the maximum); blue ((0,2,0) vs (0,3,0)).</details>
 
 **E9.** `@scope (.card) { .x { red } }` written first, `.x { blue }` later, same specificity, element inside `.card`: winner? What if the later rule is `.x.x`?
-<details><summary>Answer</summary>Red (proximity beats order); blue (specificity comes first).</details>
+<details markdown="1"><summary>Answer</summary>Red (proximity beats order); blue (specificity comes first).</details>
 
 **E10.** `<div class="light"><div class="dark"><p>`: `@scope (.light) { p { red } }` then `@scope (.dark) { p { blue } }`. Colour? Swap which div is outer and the order of the rules?
-<details><summary>Answer</summary>Blue (nearest root is `.dark`). With `.dark` outer and `.light` inner, the nearest root is `.light`, so red, whatever the rule order.</details>
+<details markdown="1"><summary>Answer</summary>Blue (nearest root is `.dark`). With `.dark` outer and `.light` inner, the nearest root is `.light`, so red, whatever the rule order.</details>
 
 ---
 

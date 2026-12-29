@@ -387,7 +387,7 @@ CREATE TABLE accounts (
 
 Design `invoices` for Meridian (SaaS billing): invoice number (`INV-2025-000123`), customer email (case-insensitively unique per customer is out of scope; just store it canonically), amount with two decimals up to 99,999,999.99, tax rate as a percentage with two decimals (0–100), currency (ISO code, three uppercase letters), status in `draft/sent/paid/void`, a paid flag, and a free-text note up to 1,000 characters. Write the DDL with correct types and constraints, then write three INSERTs that must be rejected (bad currency, tax rate 100.5, amount overflow) and one that must be accepted.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 ```sql

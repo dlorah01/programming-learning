@@ -500,7 +500,7 @@ On Meridian v1 and v2.1 (session time zone UTC):
 
 **C.** For each country, the top-2 customers by **paid** revenue in September 2024 (UTC), showing both `rank` and `row_number` (with `customer_id` as tiebreaker); then count how many customers have `rank <= 3` across all countries.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **A.**

@@ -19,16 +19,16 @@ assets/css/style.scss   # hub styling, incl. .lang-badge.<code> colors per track
 
 | Track | File naming | Notes |
 |---|---|---|
-| JavaScript | `NN-kebab-name.md` | 12 chapters + answer key + `14-mechanism-drill.html` |
+| JavaScript | `NN_snake_name.md` | 12 chapters + answer key + `14_mechanism_drill.html` |
 | Python | `NN_snake_name.md` | 20 modules + answer key (`21_answer_key_00_18.md`) |
-| TypeScript | `NN-kebab-name.md` | 16 chapters + exercises reference |
+| TypeScript | `NN_snake_name.md` | 16 chapters + exercises reference |
 | Rust | `NN_snake_name.md` | 60 lessons, edition 2024, Solana/Substrate/EVM at the end |
 | Databases | `NN_snake_name.md` | 70 lessons (PostgreSQL-centered), `continuous_learning.md`, 6 capstones at the end |
 | SystemDesign | `NN_snake_name.md` (3 digits from 100) | 123 lessons in 13 phases (reviews and case studies numbered inline), `learning_journal.md` |
 | CSS | `NN_snake_name.md` | 64 lessons + `R01..R08` reviews + `P1..P6` capstones; lessons using `{{ }}`/`{% %}` (JSX, f-strings) are wrapped in one `{% raw %}` block |
 
 - Every `.md` needs YAML front matter (`title:`, plus `layout: default` on index pages) or Jekyll will not render it to HTML.
-- Keep the existing naming style within a track; do not mix `-` and `_`.
+- All tracks name lesson files `NN_snake_name.md`; do not use `-`.
 - Lessons are cumulative: roadmap's "Current position" / lesson counts must be updated whenever lessons are added.
 - Rust lessons state their module, edition, and the exact `rustc` version used to verify code. Code samples must be compiled/run before being claimed as verified.
 

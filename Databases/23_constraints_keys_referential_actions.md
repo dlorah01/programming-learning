@@ -434,7 +434,7 @@ Add integrity to **Meridian Fulfilment** (Lesson 22) and test it:
 4. Create the missing FK indexes you justify, and list those you chose not to create.
 5. Write four violating statements and report the observed errors.
 
-<details>
+<details markdown="1">
 <summary>Solution outline (try it first)</summary>
 
 Design points (apply on a copy of the Lesson 22 DDL; write and run it yourself, then compare):

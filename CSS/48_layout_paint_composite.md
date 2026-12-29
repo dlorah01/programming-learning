@@ -645,34 +645,34 @@ with sync_playwright() as p:
 Predict first, then check. E1–E8 were measured in Chrome 153 (E3, E4, E5 and E7 from the outside probes).
 
 **E1.** `transform: translateY(30px)` on the first box: what do its `offsetTop`, its `getBoundingClientRect().top` and the second box's position do?
-<details><summary>Answer</summary>`offsetTop` stays 0, the rect top is 30, the second box stays at 50 (check 1).</details>
+<details markdown="1"><summary>Answer</summary>`offsetTop` stays 0, the rect top is 30, the second box stays at 50 (check 1).</details>
 
 **E2.** `margin-top: 30px` instead?
-<details><summary>Answer</summary>The second box moves to 80 (check 2).</details>
+<details markdown="1"><summary>Answer</summary>The second box moves to 80 (check 2).</details>
 
 **E3.** Which of `transform`, `opacity`, `background-color`, `filter`, `left` keep animating for a second while the main thread is blocked?
-<details><summary>Answer</summary>`transform`, `opacity`, `background-color` (4.4).</details>
+<details markdown="1"><summary>Answer</summary>`transform`, `opacity`, `background-color` (4.4).</details>
 
 **E4.** Per frame, which stages does a `left` animation make the main thread run that a `transform` animation does not?
-<details><summary>Answer</summary>Style recalculation, layout, pre-paint, paint and commit (4.3).</details>
+<details markdown="1"><summary>Answer</summary>Style recalculation, layout, pre-paint, paint and commit (4.3).</details>
 
 **E5.** A static `transform: translateX(10px)`, `opacity: .5` and `will-change: transform`: which has its own layer?
-<details><summary>Answer</summary>Only `will-change: transform` (4.5).</details>
+<details markdown="1"><summary>Answer</summary>Only `will-change: transform` (4.5).</details>
 
 **E6.** Which of these makes a `position: fixed` child position against the parent: `will-change: opacity`, `will-change: transform`, `filter: blur(0)`, `opacity: .99`, `contain: paint`?
-<details><summary>Answer</summary>`will-change: transform`, `filter`, `contain: paint` (check 7).</details>
+<details markdown="1"><summary>Answer</summary>`will-change: transform`, `filter`, `contain: paint` (check 7).</details>
 
 **E7.** 3,000 elements: write and read each in turn, or write all then read once?
-<details><summary>Answer</summary>About 4,989 ms against 18.8 ms (4.8).</details>
+<details markdown="1"><summary>Answer</summary>About 4,989 ms against 18.8 ms (4.8).</details>
 
 **E8.** `contain: size` on an empty-sized wrapper with a 100px child: how tall is it, and with `contain-intrinsic-size: auto 70px`?
-<details><summary>Answer</summary>0 and 70 (check 11).</details>
+<details markdown="1"><summary>Answer</summary>0 and 70 (check 11).</details>
 
 **E9 (audit).** What does `containingBlockTraps` report for a fixed child inside `<div style="filter:blur(0)">`?
-<details><summary>Answer</summary>One entry naming the child, the `div` as the trap and `filter` as the reason (check 21).</details>
+<details markdown="1"><summary>Answer</summary>One entry naming the child, the `div` as the trap and `filter` as the reason (check 21).</details>
 
 **E10 (design).** A slide-in drawer is `position: fixed` and its header is inside a wrapper you animate with `transform`. The header should stay fixed. What do you change, and what do you measure first?
-<details><summary>Suggested answer (judgment)</summary>Move the `transform` to an element that does not contain the fixed header, or animate the drawer itself. Then run `containingBlockTraps` and block the main thread for a second to see whether the motion survives. Do not claim a frame rate from this lesson.</details>
+<details markdown="1"><summary>Suggested answer (judgment)</summary>Move the `transform` to an element that does not contain the fixed header, or animate the drawer itself. Then run `containingBlockTraps` and block the main thread for a second to see whether the motion survives. Do not claim a frame rate from this lesson.</details>
 
 *Not confirmed:* none of these are marked completed in the roadmap until you say so.
 

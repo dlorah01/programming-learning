@@ -345,7 +345,7 @@ Attempt first; nothing is marked complete until you submit them.
 - **D2.** Finance says invoices total 0.69 less than the sum of the line taxes. Why, and what do you check?
 - **D3.** A reconciliation shows equal counts and sums, but the customer says two invoices are wrong. How is that possible, and how do you find them?
 
-<details>
+<details markdown="1">
 <summary>Solutions (try first)</summary>
 
 **B1.** Both sessions read the same value and each writes a value that is valid alone; the `CHECK` only sees each written row. Use an atomic conditional update (1.3).
@@ -401,7 +401,7 @@ Build a small **stock and finance module** on synthetic data:
 5. A **reconciliation** between two copies with planted differences: a full-join classification, a duplicate check, `EXCEPT ALL`, tolerance, an offsetting pair and bucket checksums; report what each method catches and misses.
 6. `EXPLAIN (ANALYZE, BUFFERS)` totals for the FIFO query and the reconciliation, and a list of what you did **not** test.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **Ran in this lesson (PostgreSQL 16.15):** the 3,000-movement ledger (on hand, running balance), drift detection (3 and -12), a rejected negative balance via `CHECK`, the two-session oversell test (read-then-write accepted 8 units from 5; the atomic update gave rows 1 and 0), FIFO COGS 764,514.56 with the identity (difference 0.000000) and 2,201 identical results against a PL/pgSQL queue, the negative-stock case (85 with balance -5), rounding behavior of `numeric` and `float8`, 19% tax per line / per order / overall (90,304.92 / 90,304.93 / 90,305.61), the float sum drift, allocation of 10,000 cases (naive off in 3,650, largest remainder 0), the loan schedule (888.49, residual -0.02, final 888.47), the bitemporal scenario and the 682-point grid, the exclusion constraint, diff reconstruction (1,931 checkpoints, 0 vs 1,282 mismatches), the reconciliation of 200,000 against 199,990 rows with all planted differences classified, `EXCEPT` vs `EXCEPT ALL`, offsetting errors and the 117-bucket checksum comparison, with plans.

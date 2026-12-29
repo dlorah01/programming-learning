@@ -372,7 +372,7 @@ Attempt first; nothing is marked complete until you submit them.
 - **D2.** A customer's historical sales moved from one country to another overnight. What happened in the dimension load?
 - **D3.** A support engineer reports seeing another tenant's orders after a deployment. What do you check?
 
-<details>
+<details markdown="1">
 <summary>Solutions (try first)</summary>
 
 **B1.** OLTP: many short key-based reads and writes on normalized, current data. OLAP: fewer long scans and aggregations on denormalized history (section 1: 7 buffers versus 1,539).
@@ -428,7 +428,7 @@ On a scratch schema build a **small sales warehouse and a tenant-safe order stor
 9. Create 20 tenant schemas; count catalog rows per tenant; write the migration loop; show an unset `search_path` pitfall.
 10. A one-page decision memo: which tenancy model and why, how reports are served, and what you reconcile after each load.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **Ran in this lesson:** the OLTP and OLAP access pattern buffers; the three-totals check; the star (dimensions, fact, reconciliation to 475,292.66) and snowflake with an `EXCEPT` equality check; the fan-out and two fixes; a type 2 change with "as was" and "as is" and the partial unique index; the unknown member and a blocked orphan fact; the summary table with a one-month recompute; BRIN versus B-tree size and a BRIN-only plan versus a sequential scan; simple versus composite tenant keys; RLS with a non-owner role (set, unset, reset, missing-ok, superuser); plans for a skewed tenant table with and without a tenant-first index and with a forced generic plan; 200 tenant schemas with catalog counts and the `search_path` pitfall.

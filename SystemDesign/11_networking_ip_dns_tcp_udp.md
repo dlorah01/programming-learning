@@ -17,9 +17,11 @@ Answer from memory before opening.
 1. A service handles 200 requests/s with a mean latency of 250 ms. How many requests are in flight?
 <details markdown="1"><summary>Answer</summary>Little's Law: 200 × 0.25 = 50.</details>
 
+{:start="2"}
 2. Why does a small wait queue beat an unbounded one under overload?
 <details markdown="1"><summary>Answer</summary>An unbounded queue lets waiting time grow past the caller's deadline, so work is spent on answers nobody will read (Lesson 10).</details>
 
+{:start="3"}
 3. Which Node.js work runs on the libuv thread pool?
 <details markdown="1"><summary>Answer</summary>Most file system calls, `dns.lookup`, and some crypto and compression functions (Lesson 7). Network socket I/O does not.</details>
 

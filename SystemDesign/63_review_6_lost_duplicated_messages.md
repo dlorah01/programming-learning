@@ -19,24 +19,31 @@ No new theory. You will take an asynchronous flow, find every place it can lose 
 1. Why is "commit, then publish" unsafe?
 <details markdown="1"><summary>Answer</summary>A crash between them loses the message (Lesson 57).</details>
 
+{:start="2"}
 2. Queue against log: what happens after consumption?
 <details markdown="1"><summary>Answer</summary>A queue removes the message; a log retains it and each group keeps a position (Lessons 54 and 55).</details>
 
+{:start="3"}
 3. Name three failure classes and their responses.
 <details markdown="1"><summary>Answer</summary>Transient: retry with backoff. Permanent: dead-letter. Dependency down: pause (Lesson 56).</details>
 
+{:start="4"}
 4. What is the pivot of a saga?
 <details markdown="1"><summary>Answer</summary>The step after which it must finish rather than compensate (Lesson 58).</details>
 
+{:start="5"}
 5. What protects rules in an event-sourced system?
 <details markdown="1"><summary>Answer</summary>Expected-version appends within one stream (Lesson 59).</details>
 
+{:start="6"}
 6. Why did login codes expire behind a campaign?
 <details markdown="1"><summary>Answer</summary>They shared a FIFO queue and provider capacity (Lesson 60).</details>
 
+{:start="7"}
 7. Does a job fence undo an effect?
 <details markdown="1"><summary>Answer</summary>No; it only rejects the late state change (Lesson 61).</details>
 
+{:start="8"}
 8. What must a webhook receiver verify?
 <details markdown="1"><summary>Answer</summary>Signature over raw bytes, timestamp, and whether the ID was already handled (Lesson 62).</details>
 

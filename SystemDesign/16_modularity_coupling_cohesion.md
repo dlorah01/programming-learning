@@ -15,9 +15,11 @@ title: "Lesson 16 — Modularity, coupling, cohesion and separation of concerns"
 1. What makes an architectural decision different from an implementation detail?
 <details markdown="1"><summary>Answer</summary>Mainly its effect on quality attributes and the cost of changing it later (Lesson 1).</details>
 
+{:start="2"}
 2. What is an architectural fitness function?
 <details markdown="1"><summary>Answer</summary>An automated or repeatable check that a chosen quality still holds, such as a rule forbidding imports of another module's internals (Lesson 4).</details>
 
+{:start="3"}
 3. From the last lab: why was releasing a connection early so effective?
 <details markdown="1"><summary>Answer</summary>The connection was held, but idle, during a remote call, so the call's latency capped throughput (Lesson 15).</details>
 

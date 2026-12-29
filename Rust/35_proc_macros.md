@@ -270,7 +270,7 @@ fn shadow(__proclab_guard: u32) -> u32 {
 }
 ```
 
-With `Span::mixed_site()` (our code) this compiles and `shadow(41) == 42` ✓. With the mutation that switches to `call_site` the same test fails to compile with `error[E0369]: cannot add `{integer}` to `Guard`` ✓: the user's `__proclab_guard + 1` resolved to the macro's `Guard`. Real users rarely pick such a name, but the same mechanism hits generated names like `result`, `value` or `tmp`, which users do use. Either use `mixed_site` identifiers or generate very unlikely names.
+With `Span::mixed_site()` (our code) this compiles and `shadow(41) == 42` ✓. With the mutation that switches to `call_site` the same test fails to compile with `` error[E0369]: cannot add `{integer}` to `Guard` `` ✓: the user's `__proclab_guard + 1` resolved to the macro's `Guard`. Real users rarely pick such a name, but the same mechanism hits generated names like `result`, `value` or `tmp`, which users do use. Either use `mixed_site` identifiers or generate very unlikely names.
 
 Spans also decide where errors point. In `enum_str` the "duplicate string" error is created from the *literal's* span, and `LitStr::new(&name, variant.ident.span())` gives synthesized literals the span of the variant, so a diagnostic about a generated name points at something the user wrote.
 

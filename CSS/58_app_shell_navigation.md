@@ -411,28 +411,28 @@ Engineering judgment for which row suits your product; the numbers above are wha
 Predict first, then check. E1–E8 were measured in the playground.
 
 **E1.** `grid-template-rows: 48px 1fr` with `height: 100dvh` and 1600 px of content in `main`. Page scroll height?
-<details><summary>Answer</summary>1648: the page scrolls (check 1).</details>
+<details markdown="1"><summary>Answer</summary>1648: the page scrolls (check 1).</details>
 
 **E2.** You add `minmax(0, 1fr)`. Does `main` scroll?
-<details><summary>Answer</summary>No: the row is 552 but the content spills over and the page still scrolls; add `overflow: auto` (checks 3 and 4).</details>
+<details markdown="1"><summary>Answer</summary>No: the row is 552 but the content spills over and the page still scrolls; add `overflow: auto` (checks 3 and 4).</details>
 
 **E3.** A sticky sidebar in a two-column grid does not stick. First thing to try?
-<details><summary>Answer</summary>`align-self: start` (checks 5 and 6).</details>
+<details markdown="1"><summary>Answer</summary>`align-self: start` (checks 5 and 6).</details>
 
 **E4.** The header sticks on one page and not on another; the other has a wrapper with `overflow-x: hidden`. Fix with the least change?
-<details><summary>Answer</summary>Change it to `overflow-x: clip` (check 8).</details>
+<details markdown="1"><summary>Answer</summary>Change it to `overflow-x: clip` (check 8).</details>
 
 **E5.** Header `position: fixed; height: 48px`. Where does `main` start? And if sticky?
-<details><summary>Answer</summary>y = 0 (hidden under it); y = 48 (check 9).</details>
+<details markdown="1"><summary>Answer</summary>y = 0 (hidden under it); y = 48 (check 9).</details>
 
 **E6.** Clicking `#section` leaves the heading hidden under a 56px sticky header. Fix?
-<details><summary>Answer</summary>`html { scroll-padding-top: 56px }` (check 10).</details>
+<details markdown="1"><summary>Answer</summary>`html { scroll-padding-top: 56px }` (check 10).</details>
 
 **E7.** A nav in a 300px sidebar of an 800px viewport should collapse. Media query or container query?
-<details><summary>Answer</summary>Container query (check 12).</details>
+<details markdown="1"><summary>Answer</summary>Container query (check 12).</details>
 
 **E8.** Six cards, `repeat(auto-fit, minmax(min(100%, 220px), 1fr))`. How many columns at 700 px, with 16px padding and gap?
-<details><summary>Answer</summary>Two (check 14).</details>
+<details markdown="1"><summary>Answer</summary>Two (check 14).</details>
 
 **E9 (project; you run it).** In a real layout component of yours, list every ancestor of your sticky header with a non-`visible` `overflow`, every fixed header and every anchor link target; fix one of each, and verify in the browser with the rectangle measurements above. *Not marked complete until you confirm.*
 

@@ -521,7 +521,7 @@ Change transform      → Style ────────────────
 
 **E10 — Reflection (write 3–4 sentences).** Explain to a teammate why shipping `oklch()` colors via a duplicate declaration is safe, but doing the same with `var()` is not.
 
-<details>
+<details markdown="1">
 <summary><strong>Self-check answers (open only after you have attempted and explained)</strong></summary>
 
 - **E1:** `color` and `background` are dropped (merged by the missing `;`). Text is inherited/default (black), background transparent, `padding: 8px` applies.

@@ -413,34 +413,34 @@ It reads computed `grid-template-areas` (which stays as the strings you wrote) a
 Predict first, then check in the playground. All answers were measured in Chrome 153.
 
 **E1.** Areas `"h h" "s m" "f f"`, columns `100px 1fr`, rows `20px 40px 20px`, width 400. Rectangle of `m`?
-<details><summary>Answer</summary>x = 100, y = 20, 300 × 40. (`h` is 400 × 20 at (0, 0); `f` is 400 × 20 at (0, 60).)</details>
+<details markdown="1"><summary>Answer</summary>x = 100, y = 20, 300 × 40. (`h` is 400 × 20 at (0, 0); `f` is 400 × 20 at (0, 60).)</details>
 
 **E2.** Areas `"a b" "a a"`. What is the computed `grid-template-areas`, and why?
-<details><summary>Answer</summary>`none`: `a` is not a rectangle, so the declaration is invalid.</details>
+<details markdown="1"><summary>Answer</summary>`none`: `a` is not a rectangle, so the declaration is invalid.</details>
 
 **E3.** A template defines `h`, `s`, `m`, `f`. An item has `grid-area: zzz`. What happens to the track counts?
-<details><summary>Answer</summary>Implicit lines named `zzz` are created: rows went from 3 to 5 tracks, and the item sat in a zero-size cell at (400, 80).</details>
+<details markdown="1"><summary>Answer</summary>Implicit lines named `zzz` are created: rows went from 3 to 5 tracks, and the item sat in a zero-size cell at (400, 80).</details>
 
 **E4.** 200 × 40 cell, 50 × 10 item: positions for `place-items: center`, `place-self: end center`, `margin: auto`, `margin-left: auto`.
-<details><summary>Answer</summary>(75, 15), (75, 30), (75, 15), (150, 0).</details>
+<details markdown="1"><summary>Answer</summary>(75, 15), (75, 30), (75, 15), (150, 0).</details>
 
 **E5.** 400 × 200 container, tracks `100px 100px` × `20px 20px`, `place-content: center`. Track positions?
-<details><summary>Answer</summary>Columns at x = 100 and 200; rows at y = 80 and 100.</details>
+<details markdown="1"><summary>Answer</summary>Columns at x = 100 and 200; rows at y = 80 and 100.</details>
 
 **E6.** Two items with 12px and 40px text in one row. With `align-items: baseline` vs `start`, what happens to the baselines?
-<details><summary>Answer</summary>Baseline: both baselines share one y (the smaller item moves down). Start: baselines differ.</details>
+<details markdown="1"><summary>Answer</summary>Baseline: both baselines share one y (the smaller item moves down). Start: baselines differ.</details>
 
 **E7.** DOM order a, b, c in a 3 × 50px grid, `order: -1` on c. x positions of a, b, c?
-<details><summary>Answer</summary>a = 50, b = 100, c = 0.</details>
+<details markdown="1"><summary>Answer</summary>a = 50, b = 100, c = 0.</details>
 
 **E8.** Parent `100px 200px 100px`, `column-gap: 10px`. Child spanning all three: x of its three items with `repeat(3, 1fr)` and with `subgrid`?
-<details><summary>Answer</summary>Nested: 0, 143.33, 286.66. Subgrid: 0, 110, 320 (widths 100, 200, 100).</details>
+<details markdown="1"><summary>Answer</summary>Nested: 0, 143.33, 286.66. Subgrid: 0, 110, 320 (widths 100, 200, 100).</details>
 
 **E9.** Same subgrid with `column-gap: 30px` on the child. Item widths?
-<details><summary>Answer</summary>90, 180, 90 (x = 0, 120, 330).</details>
+<details markdown="1"><summary>Answer</summary>90, 180, 90 (x = 0, 120, 330).</details>
 
 **E10.** Two cards spanning three rows with header/body/footer of 10/50/10 and 30/20/10. With and without `grid-template-rows: subgrid`: body tops and card heights?
-<details><summary>Answer</summary>With subgrid: body tops 30 and 30, card height 90 (parent rows 30 / 50 / 10). Without: body tops 10 and 30, card height 70.</details>
+<details markdown="1"><summary>Answer</summary>With subgrid: body tops 30 and 30, card height 90 (parent rows 30 / 50 / 10). Without: body tops 10 and 30, card height 70.</details>
 
 ---
 

@@ -450,34 +450,34 @@ How to use it: remove a `var()` use and check 13 reports an unused variable; cha
 Predict first, then check. Answers were measured in Chrome 153.
 
 **E1.** `.p { --c: red }`, `.q { --c: blue }`, and `<div class=p><div class=q><p>` using `color: var(--c)`. Colour? A sibling of `.p` using `var(--c, green)`?
-<details><summary>Answer</summary>Blue; green.</details>
+<details markdown="1"><summary>Answer</summary>Blue; green.</details>
 
 **E2.** `p { --c: blue }`, `#t { --c: red }`, `p { color: var(--c) }`, with `<p id=t>`. Colour? With layers where the layer *later* in order sets `--c: blue` and the earlier sets red?
-<details><summary>Answer</summary>Red; blue.</details>
+<details markdown="1"><summary>Answer</summary>Red; blue.</details>
 
 **E3.** `--pad: banana; padding: 10px;` then `padding: var(--pad)`. Padding? Replace the second with `var(--pad, 4px)`?
-<details><summary>Answer</summary>0px; 0px.</details>
+<details markdown="1"><summary>Answer</summary>0px; 0px.</details>
 
 **E4.** Parent `color: green`; `p { --c: banana; color: blue }` then `p { color: var(--c) }`. Colour?
-<details><summary>Answer</summary>Green (IACVT on an inherited property inherits).</details>
+<details markdown="1"><summary>Answer</summary>Green (IACVT on an inherited property inherits).</details>
 
 **E5.** `--c: initial` on an element whose parent has `--c: blue`, and `color: var(--c, red)`. Colour? And with `--c: ;`?
-<details><summary>Answer</summary>Red; black (an empty value is valid, so no fallback, then IACVT).</details>
+<details markdown="1"><summary>Answer</summary>Red; black (an empty value is valid, so no fallback, then IACVT).</details>
 
 **E6.** `--a: var(--b); --b: var(--a); color: var(--a, red)`. Colour?
-<details><summary>Answer</summary>Red.</details>
+<details markdown="1"><summary>Answer</summary>Red.</details>
 
 **E7.** `div { --b: red; --a: var(--b) }`, `p { --b: blue; color: var(--a) }`, with `<div><p>`. Colour?
-<details><summary>Answer</summary>Red: `--a` was resolved on the div.</details>
+<details markdown="1"><summary>Answer</summary>Red: `--a` was resolved on the div.</details>
 
 **E8.** `div { font-size: 10px; --s: 2em }`, `p { font-size: 20px; width: var(--s) }`. Width? And what is `getPropertyValue('--s')` on the `p`?
-<details><summary>Answer</summary>40px; `2em`.</details>
+<details markdown="1"><summary>Answer</summary>40px; `2em`.</details>
 
 **E9.** Which of these work: `@media (min-width: var(--bp))`, `url(var(--u))` with a quoted string, `calc(var(--n) * 10px)` with `--n: 3`, `var(--prop): red`?
-<details><summary>Answer</summary>Only the `calc()` (30px).</details>
+<details markdown="1"><summary>Answer</summary>Only the `calc()` (30px).</details>
 
 **E10.** What do `el.style.setProperty('--x', ' 12px ')`, then `el.style['--x']`, return? And `getPropertyValue('--X')`?
-<details><summary>Answer</summary>The stored value is `12px`; the dot access returns `undefined`; `--X` returns an empty string.</details>
+<details markdown="1"><summary>Answer</summary>The stored value is `12px`; the dot access returns `undefined`; `--X` returns an empty string.</details>
 
 ---
 

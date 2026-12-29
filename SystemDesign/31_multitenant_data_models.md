@@ -15,9 +15,11 @@ title: "Lesson 31 — Multi-tenant data models: a first look"
 1. Who bypasses PostgreSQL row-level security by default?
 <details markdown="1"><summary>Answer</summary>Superusers, roles with BYPASSRLS and the table owner (unless forced) (Lesson 23).</details>
 
+{:start="2"}
 2. Why is `clinic_id` a natural shard key, and when does it fail?
 <details markdown="1"><summary>Answer</summary>Most work stays within one clinic; it fails for cross-clinic queries and one very large clinic (Lesson 29).</details>
 
+{:start="3"}
 3. What does a migration have to satisfy during a rolling deploy?
 <details markdown="1"><summary>Answer</summary>Both the old and the new code (Lesson 30).</details>
 

@@ -17,9 +17,11 @@ Before reading further, spend **20 minutes** designing it yourself: requirements
 1. What makes a redirect response cacheable or not?
 <details markdown="1"><summary>Answer</summary>Its status and cache headers (Lesson 32).</details>
 
+{:start="2"}
 2. How do you choose a shard key?
 <details markdown="1"><summary>Answer</summary>From access patterns, so common operations stay on one shard and load spreads (Lesson 29).</details>
 
+{:start="3"}
 3. What is cache penetration?
 <details markdown="1"><summary>Answer</summary>Lookups for absent data that always reach the database (Lesson 34).</details>
 

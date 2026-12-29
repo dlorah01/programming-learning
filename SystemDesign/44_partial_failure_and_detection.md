@@ -15,9 +15,11 @@ title: "Lesson 44 — Partial failure, partitions, unreliable networks and failu
 1. A request times out. What do you know about its effect?
 <details markdown="1"><summary>Answer</summary>Nothing: it may not have run, may have run, or may still run (Lesson 14).</details>
 
+{:start="2"}
 2. Why can asynchronous replication lose acknowledged writes on failover?
 <details markdown="1"><summary>Answer</summary>The primary confirms before the replica has the data (Lesson 28).</details>
 
+{:start="3"}
 3. What makes a retried write safe?
 <details markdown="1"><summary>Answer</summary>An idempotency key or a naturally idempotent operation (Lesson 14).</details>
 

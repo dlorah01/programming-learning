@@ -451,7 +451,7 @@ Add **soft delete, audit and tenant safety** to a customer/order model:
 5. Test: cross-tenant order → error; same email in two tenants → ok; soft-delete then re-create the same email → ok; duplicate live email in the same tenant (different case) → error; audit rows for each operation.
 6. A migration plan to add `cust.phone text NOT NULL` to a 50-million-row table with old and new application versions live.
 
-<details>
+<details markdown="1">
 <summary>Solution outline (try it first)</summary>
 
 I ran each building block in Sections 1–5; the combined script is yours to write and test.

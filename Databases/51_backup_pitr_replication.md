@@ -359,7 +359,7 @@ Attempt first; nothing is marked complete until you submit them.
 - **D2.** A report on the standby fails with "conflict with recovery" every night. Give three remedies and the cost of each.
 - **D3.** A subscriber stopped receiving changes after a deployment. List the likely causes and how you confirm each.
 
-<details>
+<details markdown="1">
 <summary>Solutions (try first)</summary>
 
 **B1.** Logical: SQL/archive of objects and data, restorable per object and across major versions. Physical: copy of the cluster's files (plus WAL), restorable only as a whole to the same major version.
@@ -412,7 +412,7 @@ On a scratch cluster build a **backup and recovery drill** for a small `ledger` 
 6. Show logical replication of one table, including a DDL change that stalls it and the fix.
 7. A one-page runbook: restore order, who decides the target, checks before switching the application, and how to monitor archiving, slots and replication.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **Ran in this lesson:** each ingredient separately: all dump formats and restores (including selective, `--clean`, `--single-transaction`, planner statistics after restore), archiving with a failing command and recovery of the backlog, `pg_basebackup` with a manifest and `pg_verifybackup` (including a corrupted copy), three PITR restores and a paused timestamp recovery with the lock behavior, a streaming standby with slot, conflict with and without `hot_standby_feedback`, slot retention, synchronous replication with a stopped standby, promotion and divergence, and logical replication (initial copy, DML, missing replica identity, sequence, DDL stall and fix, key conflict, drop). **Not run:** the combined drill and runbook, `pg_rewind`, `pg_receivewal`, `recovery_target_xid`/`_lsn`, a missing archive segment, cascading or delayed standbys, quorum synchronous replication, other `synchronous_commit` levels, backup compression or encryption, `pg_upgrade`, and any timing, throughput or size-planning measurement. A good answer: restores each artifact and checks counts; sets `archive_mode = off` on every restored copy; uses a restore point or an exact time and pauses to inspect; verifies the backup with the manifest **and** by starting it; caps slot retention; and states the numbers **you** observed (expect them to differ).

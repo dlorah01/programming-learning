@@ -112,6 +112,7 @@ def greet():
 
 In JS, `function` declarations hoist; calling `greet()` before its textual definition works fine for `function greet(){}` (though not for `const greet = () => {}`, which behaves more like Python here — TDZ). In Python there is **no hoisting of any kind**. Names are bound at the point their binding statement executes, full stop. This single fact resolves a large fraction of "why doesn't Python see my function/class" confusion for JS transplants — the answer is always "because the def/class statement hasn't run yet at that point in program order."
 
+{:start="5"}
 5. Modules are executed exactly once per process (subsequent `import`s of the same module return the cached module object from `sys.modules` — same amortization idea as Node's module cache).
 
 ---

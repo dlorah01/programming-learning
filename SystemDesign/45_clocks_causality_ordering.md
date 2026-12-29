@@ -15,9 +15,11 @@ title: "Lesson 45 — Physical, logical and vector clocks; causality and orderin
 1. Why can a paused node still write after being replaced?
 <details markdown="1"><summary>Answer</summary>It does not know time passed or that it was suspected (Lesson 44).</details>
 
+{:start="2"}
 2. What can you conclude from silence?
 <details markdown="1"><summary>Answer</summary>Only that no message arrived in time.</details>
 
+{:start="3"}
 3. What did optimistic concurrency use to detect a lost update?
 <details markdown="1"><summary>Answer</summary>A version number checked in the write (Lesson 27).</details>
 

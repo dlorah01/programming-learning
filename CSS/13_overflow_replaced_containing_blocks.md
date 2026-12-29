@@ -527,7 +527,7 @@ For `.box { width: 200px; height: 100px; padding: 10px; border: 2px solid; overf
 
 **Self-check answers**
 
-<details>
+<details markdown="1">
 <summary>Show answers (try first!)</summary>
 
 **E1.** (a) `overflow-x: hidden`, `overflow-y: auto` (visible becomes auto). (b) both stay: `clip` / `visible`. (c) `overflow-x: hidden`, `overflow-y: auto` (clip becomes hidden because the other axis is neither visible nor clip). (d) `overflow-x: scroll`, `overflow-y: hidden`.

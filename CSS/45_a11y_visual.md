@@ -436,34 +436,34 @@ How to use it: change `minmax(min(100%,200px),1fr)` to `minmax(400px,1fr)` and w
 Predict first, then check. E1–E8 were measured in Chrome 153 (cases in the playground, except E5 and E7, which come from probes outside the page).
 
 **E1.** What is the contrast of `#777777` on white and does it pass for 16px body text? For 24px text?
-<details><summary>Answer</summary>4.48; no; yes for the 3:1 large-text tier.</details>
+<details markdown="1"><summary>Answer</summary>4.48; no; yes for the 3:1 large-text tier.</details>
 
 **E2.** A button has `outline: none; box-shadow: 0 0 0 3px #00f`. What does it show in forced colors?
-<details><summary>Answer</summary>Nothing for focus: the shadow is dropped (emulated). Add `outline: 2px solid transparent`.</details>
+<details markdown="1"><summary>Answer</summary>Nothing for focus: the shadow is dropped (emulated). Add `outline: 2px solid transparent`.</details>
 
 **E3.** What does `outline: 2px solid transparent` compute to normally?
-<details><summary>Answer</summary>Style `solid`, width 2px, colour transparent.</details>
+<details markdown="1"><summary>Answer</summary>Style `solid`, width 2px, colour transparent.</details>
 
 **E4.** With the root at 200%, what are `1rem`, `1em` (body inherits), and `16px`? And with `body { font: 16px }` for `1em` and `1rem`?
-<details><summary>Answer</summary>32, 32, 16; then `1em` is 16 and `1rem` is 32.</details>
+<details markdown="1"><summary>Answer</summary>32, 32, 16; then `1em` is 16 and `1rem` is 32.</details>
 
 **E5.** A 3px ring on a button exactly filling an `overflow: hidden` parent: how many ring pixels show, and with `outline-offset: -3px`?
-<details><summary>Answer</summary>0, and 744 (816 unclipped); outside the page.</details>
+<details markdown="1"><summary>Answer</summary>0, and 744 (816 unclipped); outside the page.</details>
 
 **E6.** At 320px wide, which of a flex row of three 200px items and an `auto-fit` grid with `minmax(min(100%, 200px), 1fr)` forces horizontal scrolling?
-<details><summary>Answer</summary>The flex row (document 624px); the grid stays 304px.</details>
+<details markdown="1"><summary>Answer</summary>The flex row (document 624px); the grid stays 304px.</details>
 
 **E7.** Under emulated forced colors, what do `background: #357` and a `linear-gradient` background compute to?
-<details><summary>Answer</summary>`#357` becomes white (Canvas); the gradient becomes `none` (outside the page).</details>
+<details markdown="1"><summary>Answer</summary>`#357` becomes white (Canvas); the gradient becomes `none` (outside the page).</details>
 
 **E8.** Why does a fixed-height box clip under WCAG text spacing and a `min-height` box does not?
-<details><summary>Answer</summary>Taller lines make the content higher than the fixed box; `min-height` lets the box grow (58 → 152 measured).</details>
+<details markdown="1"><summary>Answer</summary>Taller lines make the content higher than the fixed box; `min-height` lets the box grow (58 → 152 measured).</details>
 
 **E9 (design).** Choose a focus style, a type-scale approach and a reflow strategy for a card grid, and say what you would test.
-<details><summary>Suggested answer (judgment)</summary>Transparent outline plus token ring; `rem` type with unitless line-height; `auto-fit` grid with `min(100%, …)`; test forced colors, 200% text, text-spacing overrides and 320px.</details>
+<details markdown="1"><summary>Suggested answer (judgment)</summary>Transparent outline plus token ring; `rem` type with unitless line-height; `auto-fit` grid with `min(100%, …)`; test forced colors, 200% text, text-spacing overrides and 320px.</details>
 
 **E10 (audit).** Run `a11yVisualReport()` on `html{font-size:14px} .b:focus{outline:none}` with a viewport meta that has `user-scalable=no`.
-<details><summary>Answer</summary>`pxRootFont` 1, `removedOutline` 1, `zoomBlocked` 1.</details>
+<details markdown="1"><summary>Answer</summary>`pxRootFont` 1, `removedOutline` 1, `zoomBlocked` 1.</details>
 
 *Not confirmed:* none of these are marked completed in the roadmap until you say so.
 

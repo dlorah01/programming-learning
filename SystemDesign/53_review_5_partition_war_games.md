@@ -19,27 +19,35 @@ No new theory. You will defend guarantees under failure: state them, attack them
 1. Name the three outcomes of a remote call.
 <details markdown="1"><summary>Answer</summary>Success, failure, unknown (Lesson 44).</details>
 
+{:start="2"}
 2. Vector clocks detect something Lamport clocks cannot. What?
 <details markdown="1"><summary>Answer</summary>Concurrency (Lesson 45).</details>
 
+{:start="3"}
 3. Which model forbids reading an old value after someone else read the new one?
 <details markdown="1"><summary>Answer</summary>Linearizability (Lesson 46).</details>
 
+{:start="4"}
 4. What do C and A mean in the CAP proof?
 <details markdown="1"><summary>Answer</summary>Linearizability; every request to a non-failed node gets a non-error response (Lesson 47).</details>
 
+{:start="5"}
 5. Why is `R + W > N` not enough for linearizability?
 <details markdown="1"><summary>Answer</summary>Failed partial writes, concurrency, sloppy quorums (Lesson 48).</details>
 
+{:start="6"}
 6. How many failures do 5 voters tolerate?
 <details markdown="1"><summary>Answer</summary>Two (Lesson 49).</details>
 
+{:start="7"}
 7. Who must check a fencing token?
 <details markdown="1"><summary>Answer</summary>The protected resource (Lesson 50).</details>
 
+{:start="8"}
 8. What can a prepared participant do without the coordinator?
 <details markdown="1"><summary>Answer</summary>Not decide safely on its own; it waits and holds locks (Lesson 51).</details>
 
+{:start="9"}
 9. Where must the dedup record be committed?
 <details markdown="1"><summary>Answer</summary>Atomically with the effect (Lesson 52).</details>
 

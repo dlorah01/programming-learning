@@ -15,9 +15,11 @@ title: "Lesson 58 — Sagas: choreography and orchestration"
 1. Why is 2PC called blocking?
 <details markdown="1"><summary>Answer</summary>A prepared participant cannot decide alone and keeps its locks (Lesson 51).</details>
 
+{:start="2"}
 2. How do you publish an event atomically with a state change?
 <details markdown="1"><summary>Answer</summary>Outbox or log capture (Lesson 57).</details>
 
+{:start="3"}
 3. Is a compensation a rollback?
 <details markdown="1"><summary>Answer</summary>No; it is a new action that semantically counteracts the earlier one.</details>
 

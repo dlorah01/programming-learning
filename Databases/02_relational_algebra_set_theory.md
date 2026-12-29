@@ -495,7 +495,7 @@ It can express every algebra query; it adds aggregation, ordering and recursion 
 
 HR wants: **"Employees (other than Ada) who work on every project Ada works on."** Using only constructs from this lesson, write the query, then (a) state which algebra operator you used, (b) state what happens if Ada has no assignments, and (c) list the result on Meridian v1.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 ```sql

@@ -189,7 +189,7 @@ fn main() {
 }
 ```
 
-rustc first reports `error[E0603]: function `audit` is private` (✓). Only **after** you fix that does it report `error[E0451]: field `balance` of struct `Account` is private` (✓ I removed the first error and recompiled). Errors arrive in **phases**: a later phase may not run until an earlier one succeeds, so a clean list of errors is not the whole list.
+rustc first reports `` error[E0603]: function `audit` is private `` (✓). Only **after** you fix that does it report `` error[E0451]: field `balance` of struct `Account` is private `` (✓ I removed the first error and recompiled). Errors arrive in **phases**: a later phase may not run until an earlier one succeeds, so a clean list of errors is not the whole list.
 
 **Design rationale.** Module-level privacy lets you decide the public surface of a library separately from its implementation, and lets you change internals without breaking users. Treat everything `pub` as a promise (Section 3.5, SemVer).
 
@@ -620,7 +620,7 @@ Do them in scratch directories. Mark them done yourself.
 Predict before running: what does `cargo test -p shapes` run, and what does `cargo test --workspace` run, with respect to the backend test?
 
 <details markdown="1">
-<summary>Solution (verified: every file below was built and `ci.sh` printed `ci passed` on cargo 1.97.0)</summary>
+<summary markdown="span">Solution (verified: every file below was built and `ci.sh` printed `ci passed` on cargo 1.97.0)</summary>
 
 Layout:
 
@@ -938,7 +938,7 @@ By default an item is visible to the module that defines it and its descendants.
 </details>
 
 <details markdown="1">
-<summary>3. What does `serde = "1.2.3"` allow, and what about `"0.2.3"`?</summary>
+<summary markdown="span">3. What does `serde = "1.2.3"` allow, and what about `"0.2.3"`?</summary>
 
 A bare version is a caret requirement: `>=1.2.3, <2.0.0` for the first. For `0.x` versions the minor number is the breaking one, so `"0.2.3"` allows `>=0.2.3, <0.3.0`.
 
@@ -952,14 +952,14 @@ When several packages depend on the same crate, Cargo builds it once with the un
 </details>
 
 <details markdown="1">
-<summary>5. Why use `--locked` in CI, and what does `Cargo.lock` do for libraries?</summary>
+<summary markdown="span">5. Why use `--locked` in CI, and what does `Cargo.lock` do for libraries?</summary>
 
 `--locked` makes the build fail if the lockfile would change, so CI tests exactly what is committed. For a library, the lockfile documents the versions you tested with but is ignored when others depend on the library; only the top-level project's lockfile counts.
 
 </details>
 
 <details markdown="1">
-<summary>6. Why set `resolver = "3"` in a virtual workspace?</summary>
+<summary markdown="span">6. Why set `resolver = "3"` in a virtual workspace?</summary>
 
 The resolver is a workspace-wide setting taken from the top-level manifest, and a virtual manifest has no package edition to infer it from; Cargo warns and defaults to `"1"`. Resolver 3 (edition 2024) also prefers dependency versions compatible with your `rust-version`.
 

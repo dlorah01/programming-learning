@@ -491,34 +491,34 @@ How to use it: open DevTools, resize the window and confirm the two cards keep t
 Predict first, then check. E1–E10 were measured in Chrome 153.
 
 **E1.** A 400px container: which of `(width >= 400px)`, `(width > 400px)`, `(min-width: 400px)` match at 399, 400 and 401?
-<details><summary>Answer</summary>`>= 400`: false, true, true; `min-width: 400`: false, true, true. (`> 400px` is by definition false at 400; I measured only `>=` and `min-width`.)</details>
+<details markdown="1"><summary>Answer</summary>`>= 400`: false, true, true; `min-width: 400`: false, true, true. (`> 400px` is by definition false at 400; I measured only `>=` and `min-width`.)</details>
 
 **E2.** `.c { container-type: inline-size }` and `@container (width >= 400px) { .c { background: blue } .k { background: blue } }` with a 500px `.c`. Which is blue?
-<details><summary>Answer</summary>`.k` only. The container is not styled by its own query.</details>
+<details markdown="1"><summary>Answer</summary>`.k` only. The container is not styled by its own query.</details>
 
 **E3.** `.a` is a 600px container named `outer`, containing `.b`, a 300px container named `inner`, containing three elements: one in `@container (width >= 500px)`, one in `@container outer (width >= 500px)`, one in `@container inner (width >= 500px)`. Which match?
-<details><summary>Answer</summary>Only the `outer` one (the unnamed query uses the nearest container, `.b`, 300px).</details>
+<details markdown="1"><summary>Answer</summary>Only the `outer` one (the unnamed query uses the nearest container, `.b`, 300px).</details>
 
 **E4.** A 600px container, a plain 300px `div` (not a container), then your element with `@container (width >= 500px)`. Match?
-<details><summary>Answer</summary>Yes: the plain `div` is skipped.</details>
+<details markdown="1"><summary>Answer</summary>Yes: the plain `div` is skipped.</details>
 
 **E5.** A 500 × 300 `inline-size` container, then a `size` container of the same size. Widths of `10cqw`, `10cqi`, `10cqmin`, `10cqmax`, and height of `10cqh`, in each (viewport 1000 × 700)?
-<details><summary>Answer</summary>`inline-size`: 50, 50, 50, **70**, 70 (the height-based units fall back to the viewport). `size`: 50, 50, 30, 50, 30.</details>
+<details markdown="1"><summary>Answer</summary>`inline-size`: 50, 50, 50, **70**, 70 (the height-based units fall back to the viewport). `size`: 50, 50, 30, 50, 30.</details>
 
 **E6.** `.a` 600px container, `.b` 300px container inside it, `.u` with `width: 10cqw` inside `.b`; and a container `.c` inside `.a` with `width: 50cqw`. Widths?
-<details><summary>Answer</summary>`.u` 30; `.c` 300 (its own `cqw` refers to `.a`).</details>
+<details markdown="1"><summary>Answer</summary>`.u` 30; `.c` 300 (its own `cqw` refers to `.a`).</details>
 
 **E7.** Container font-size 20px, `@container (min-width: 20em)`: match at 330px and 400px? And in a media query with `html { font-size: 20px }` and `(min-width: 40em)` at a 700px viewport?
-<details><summary>Answer</summary>No, yes (threshold 400px). Media query: true (the breakpoint is 640px; media queries ignore the CSS font size).</details>
+<details markdown="1"><summary>Answer</summary>No, yes (threshold 400px). Media query: true (the breakpoint is 640px; media queries ignore the CSS font size).</details>
 
 **E8.** Width of a flex item with `container-type: inline-size` and one line of text, and of its ordinary sibling with the same text?
-<details><summary>Answer</summary>0 and 108.5 (the sibling's width is specific to my font).</details>
+<details markdown="1"><summary>Answer</summary>0 and 108.5 (the sibling's width is specific to my font).</details>
 
 **E9.** A child with `margin-top: 30px` inside a parent with `margin-top: 20px`: distance from the parent's top edge to the child's top edge, with and without `container-type` on the parent?
-<details><summary>Answer</summary>30 with the container (parent top 20, child top 50: no collapse) and 0 without it (both tops at 30: the margins collapse into one).</details>
+<details markdown="1"><summary>Answer</summary>30 with the container (parent top 20, child top 50: no collapse) and 0 without it (both tops at 30: the margins collapse into one).</details>
 
 **E10.** Style queries: `.p { --v: compact }` with a descendant under `@container style(--v: compact)`; the same but with an inner `--v: wide` wrapper; the element that sets `--v` itself; `style(display: grid)` on a grid parent; `style(--n > 5)` with `--n: 7`?
-<details><summary>Answer</summary>Match; no match; no match; no match (Chrome 153); match (Chrome 153).</details>
+<details markdown="1"><summary>Answer</summary>Match; no match; no match; no match (Chrome 153); match (Chrome 153).</details>
 
 ---
 

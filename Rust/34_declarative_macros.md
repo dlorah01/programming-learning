@@ -299,7 +299,7 @@ fn main() {
 }
 ```
 
-✗ `error[E0425]: cannot find value `a` in this scope`. The `a` inside the macro is not the `a` the caller wrote, so `$e` cannot see it. To let the caller name the variable, pass the identifier in ✓ (prints `4`):
+✗ `` error[E0425]: cannot find value `a` in this scope ``. The `a` inside the macro is not the `a` the caller wrote, so `$e` cannot see it. To let the caller name the variable, pass the identifier in ✓ (prints `4`):
 
 ```rust
 macro_rules! using_a {
@@ -338,7 +338,7 @@ fn main() {
 }
 ```
 
-✗ `error[E0425]: cannot find value `hidden` in this scope` (`this error originates in the macro `decl_hidden``); `decl!(x, 5)` works.
+✗ `` error[E0425]: cannot find value `hidden` in this scope `` (`this error originates in the macro `decl_hidden``); `decl!(x, 5)` works.
 
 ### 5.2 Labels, `return`, `self`
 
@@ -378,7 +378,7 @@ impl S { fn f(&self) -> i32 { get!() } }
 fn main() { println!("{}", S { x: 1 }.f()); }
 ```
 
-✓ `error[E0424]: expected value, found module `self``. Defined *inside* the method, or taking `self` as an `$s:ident`/`expr` argument, it works (✓ the inside-the-method version printed `1`).
+✓ `` error[E0424]: expected value, found module `self` ``. Defined *inside* the method, or taking `self` as an `$s:ident`/`expr` argument, it works (✓ the inside-the-method version printed `1`).
 
 ### 5.3 Items are not hygienic
 

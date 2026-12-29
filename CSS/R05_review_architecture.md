@@ -50,6 +50,7 @@ Answer in your own words, in one to three sentences. Aim for the mechanism, not 
 
 ### A2 — Fluid layouts and images (Lesson 30)
 
+{:start="7"}
 7. Give a one-line fluid wrapper that is centred, never wider than 60rem and keeps 1rem gutters. What are its widths at 320 and 1400px?
 8. Why does `img { max-width: 100% }` alone distort an image that has `width` and `height` attributes, and what fixes it?
 9. How do the `width` and `height` attributes prevent layout shift?
@@ -59,6 +60,7 @@ Answer in your own words, in one to three sentences. Aim for the mechanism, not 
 
 ### A3 — Container queries (Lesson 31)
 
+{:start="13"}
 13. What must an ancestor declare to be a container, and which element does `@container` style?
 14. Which container answers when there are several ancestors, and how do you reach one further out?
 15. What happens to the width of an `inline-size` container that is a flex item with no `flex` or width?
@@ -67,6 +69,7 @@ Answer in your own words, in one to three sentences. Aim for the mechanism, not 
 
 ### A4 — Architecture (Lesson 32)
 
+{:start="18"}
 18. Which three properties of CSS does an architecture manage?
 19. Two rules have equal specificity: the BEM modifier is written before its element rule. Who wins?
 20. Why does a plain unlayered rule beat a layered utility?
@@ -75,6 +78,7 @@ Answer in your own words, in one to three sentences. Aim for the mechanism, not 
 
 ### A5 — Layers, nesting, scope (Lesson 33)
 
+{:start="23"}
 23. How is layer order decided, and does re-opening a layer move it?
 24. Layered `!important` against unlayered `!important`: who wins, and what about `!important` in three layers?
 25. What is the specificity of `.a, #nope { & .c {} }`?
@@ -85,6 +89,7 @@ Answer in your own words, in one to three sentences. Aim for the mechanism, not 
 
 ### A6 — Custom properties (Lesson 34)
 
+{:start="30"}
 30. When does a `var()` fallback apply, and what counts as "missing"?
 31. `--pad: banana; padding: 10px; padding: var(--pad)`. Result, and why?
 32. Where is `--a: var(--b)` resolved?
@@ -94,6 +99,7 @@ Answer in your own words, in one to three sentences. Aim for the mechanism, not 
 
 ### A7 — `@property` and theming (Lesson 35)
 
+{:start="36"}
 36. Which descriptors does `@property` need? Name four reasons a registration is ignored.
 37. What does an invalid value do on a registered property, depending on `inherits`?
 38. Why can a registered property be animated and an unregistered one not?
@@ -104,6 +110,7 @@ Answer in your own words, in one to three sentences. Aim for the mechanism, not 
 
 ### A8 — Spiral back (Lessons 02–28)
 
+{:start="43"}
 43. State the cascade ladder from importance down to source order, without layers or scope.
 44. What does `box-sizing: border-box` change in the width calculation?
 45. Why does a flex child not shrink below its content, and how do you allow it?

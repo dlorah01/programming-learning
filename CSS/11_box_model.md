@@ -544,7 +544,7 @@ Works when the parent is horizontally centered; **`50vw` includes the scrollbar 
 
 **Self-check answers**
 
-<details>
+<details markdown="1">
 <summary>Show answers (try first!)</summary>
 
 **E1.** Equation: `600 = 20 + 5 + 10 + width + 10 + 5 + 20` → content width **530px**. Border-box width = 530 + 20 + 10 = **560px**; margin-box = **600px**. Identical under `border-box` because `width` is `auto`.

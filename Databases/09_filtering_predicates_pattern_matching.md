@@ -469,7 +469,7 @@ Using the lab data, support this request: **"Pending orders from the last 30 day
 2. Choose indexes (justify each) without creating more than three.
 3. State what you would check in the plan to confirm they are used, and what result-count sanity checks you would run.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 ```sql

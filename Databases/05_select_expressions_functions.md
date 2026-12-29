@@ -392,7 +392,7 @@ ORDER BY 5;
 
 Write a "people directory" query for employees **hired before 2022-01-01**, ordered by hire date, with columns: `name`, `handle` (email local part), `hired_year` (integer), `band` (as in 8.3), and `reports_to` (manager id as text or `'top-level'`). Then explain which clause computes each column in the logical order, and say what would break if `reports_to` were `COALESCE(manager_id, 'top-level')`.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 ```sql

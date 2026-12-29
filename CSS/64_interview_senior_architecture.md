@@ -502,25 +502,25 @@ See the table in section 4.11. Two further points of judgment:
 Predict first, then check. E1–E7 are answered by the playground.
 
 **E1.** A legacy sheet with `.btn { color: red }` is loaded unlayered; your component rule `.btn { color: green }` is in `@layer components`. Colour? And if the legacy sheet is imported into a layer declared before `components`?
-<details><summary>Answer</summary>Red, then green (check S1).</details>
+<details markdown="1"><summary>Answer</summary>Red, then green (check S1).</details>
 
 **E2.** `:where(.card) .t { red }` then `.t { green }`. Colour?
-<details><summary>Answer</summary>Green (check S2).</details>
+<details markdown="1"><summary>Answer</summary>Green (check S2).</details>
 
 **E3.** A scoped `p.x` rule in `@scope (.l1)` against a `p` rule in the nearer `@scope (.l2)`. Which wins?
-<details><summary>Answer</summary>The `p.x` rule: specificity is compared before proximity (check S3).</details>
+<details markdown="1"><summary>Answer</summary>The `p.x` rule: specificity is compared before proximity (check S3).</details>
 
 **E4.** The same card in a 200px sidebar with `@media (min-width: 400px)` in an 800px viewport. Which branch applies?
-<details><summary>Answer</summary>The wide one; the media query sees the viewport (check S4).</details>
+<details markdown="1"><summary>Answer</summary>The wide one; the media query sees the viewport (check S4).</details>
 
 **E5.** Chunk B (green) loads after chunk A (red), equal specificity. Winner? And with `@layer base, comp;` in both?
-<details><summary>Answer</summary>Green, and green again in either arrival order (check S5).</details>
+<details markdown="1"><summary>Answer</summary>Green, and green again in either arrival order (check S5).</details>
 
 **E6.** Does a global `p { color: red }` reach a paragraph in a shadow root? Does `font-family` set on the host?
-<details><summary>Answer</summary>No; yes, it is inherited (check S6).</details>
+<details markdown="1"><summary>Answer</summary>No; yes, it is inherited (check S6).</details>
 
 **E7.** A component root with inner `z-index: 9999` and `isolation: isolate`, against a `z-index: 10` header. Which is on top?
-<details><summary>Answer</summary>The header (check S9).</details>
+<details markdown="1"><summary>Answer</summary>The header (check S9).</details>
 
 **E8 (project; you run it).** Take one of your own codebases or the course repository and write a one-page decision record in the format of 4.12 for its CSS cascade contract, then run the audit of check S8 on one real stylesheet and list three findings with the evidence for each. Compare your page with the outline of 4.1. *Not marked complete until you confirm.*
 

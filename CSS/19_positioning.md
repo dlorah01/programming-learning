@@ -511,7 +511,7 @@ function whyPositioned(el) {
 
 **E10 — Choose and map.** For each: back-to-top button, table header, image caption overlay, cookie banner, TOC beside an article, tooltip over a button. (a) Pick a scheme or tool, (b) write the Tailwind classes for two of them, (c) name one situation where your choice breaks.
 
-<details>
+<details markdown="1">
 <summary><strong>Self-check answers</strong></summary>
 
 - **E1:** The padding box is 240×140, so the child is **120×70** (50% of the padding box). Its top-left is the padding-box corner: **5px right and 5px down** from the border-box corner (the border width). Measured 120×70 at that corner.

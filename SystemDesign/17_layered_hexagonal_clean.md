@@ -17,9 +17,11 @@ title: "Lesson 17 — Layered, N-tier, hexagonal, onion and Clean Architecture"
 1. What did Parnas propose hiding inside a module?
 <details markdown="1"><summary>Answer</summary>A design decision likely to change (Lesson 16).</details>
 
+{:start="2"}
 2. Why is a shared writable table expensive coupling?
 <details markdown="1"><summary>Answer</summary>Any owner change can break the other writer or reader, and rules can be bypassed (Lesson 16).</details>
 
+{:start="3"}
 3. Where did the booking system enforce "no double booking"?
 <details markdown="1"><summary>Answer</summary>In PostgreSQL, with a constraint, because an application-level check alone can race (Lessons 1 and 9).</details>
 

@@ -15,9 +15,11 @@ title: "Lesson 18 — Domain-Driven Design and bounded contexts"
 1. What makes cohesion strong?
 <details markdown="1"><summary>Answer</summary>Things grouped by the same business capability and reason to change (Lesson 16).</details>
 
+{:start="2"}
 2. What does dependency inversion require of the abstraction?
 <details markdown="1"><summary>Answer</summary>That the policy side owns it and states it in its own terms (Lesson 17).</details>
 
+{:start="3"}
 3. Two teams both need "customer". Before reading on, would you share one model? Why?
 
 ## Learning objectives

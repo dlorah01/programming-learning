@@ -482,7 +482,7 @@ On `daily` (paid revenue per UTC day of September 2024, built as in Section 5; s
 
 **C.** On `t`, compute `ROWS`, `RANGE` and `GROUPS` frames of `1 PRECEDING AND CURRENT ROW` summed over `x` and fill in the five-row table before running it.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **A.**

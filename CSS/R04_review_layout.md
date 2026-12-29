@@ -51,18 +51,21 @@ Answer each in your own words in one to three sentences (code where asked). Do n
 
 ### A2 — Flex sizing (Lesson 23)
 
+{:start="8"}
 8. Expand `flex: 1`, `flex: auto`, `flex: none`, `flex: initial`.
 9. How is shrinking weighted between items? Give the formula in words.
 10. What is the automatic minimum size of a flex item, and which values of `overflow` turn it into 0?
 
 ### A3 — Flex patterns (Lesson 24)
 
+{:start="11"}
 11. Name the five moves that build most flex layouts.
 12. A scrolling child of a column flex container grows instead of scrolling. What are the two lines that fix it, and where must `min-height: 0` go in a deeper chain?
 13. When does `height: 100%` on a child of a flexed item work?
 
 ### A4 — Grid fundamentals (Lesson 25)
 
+{:start="14"}
 14. A grid has 3 columns. How many column lines are there, and which tracks does `grid-column: 2 / 4` cover?
 15. Define the explicit and implicit grid; which properties size each?
 16. Write the `fr` formula, including gaps. Compute `100px 1fr 2fr` in 400px.
@@ -72,6 +75,7 @@ Answer each in your own words in one to three sentences (code where asked). Do n
 
 ### A5 — Grid sizing (Lesson 26)
 
+{:start="20"}
 20. Write `1fr` in `minmax()` form. What is "blowout" and what is the fix?
 21. `auto-fill` vs `auto-fit`: what happens to empty tracks?
 22. Write the responsive card grid declaration and explain each part.
@@ -80,6 +84,7 @@ Answer each in your own words in one to three sentences (code where asked). Do n
 
 ### A6 — Areas, alignment, subgrid (Lesson 27)
 
+{:start="25"}
 25. What makes a `grid-template-areas` declaration invalid, and what happens when `grid-area` names an area that does not exist?
 26. What is the argument order of `place-items`, `place-self` and `place-content`? Which beats which: auto margins or `justify-self`?
 27. Why does a nested grid not align with its parent, and what fixes it? What happens to gaps?
@@ -87,12 +92,14 @@ Answer each in your own words in one to three sentences (code where asked). Do n
 
 ### A7 — Flex vs grid (Lesson 28)
 
+{:start="29"}
 29. Give the one question that decides between flex and grid.
 30. How do you build an app shell where only `main` scrolls?
 31. Five items wrap in a 700px container with `flex: 1 1 200px`. What are the widths on the second line, and what does grid `auto-fit` do instead?
 
 ### A8 — Spiral back (Lessons 02–21)
 
+{:start="32"}
 32. Name four things that create a stacking context.
 33. What is the containing block of an absolutely positioned element?
 34. Compare the specificity of `#a .b` and `.c.d.e`.

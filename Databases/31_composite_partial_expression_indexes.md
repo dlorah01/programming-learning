@@ -287,7 +287,7 @@ Attempt first; nothing is marked complete until you submit them.
 - V1. How do you decide column order in a composite index?
 - V2. When is an index redundant, and why is "drop all prefixes" naive?
 
-<details>
+<details markdown="1">
 <summary>Solutions (try first)</summary>
 
 **B1.** A B-tree index can be searched narrowly using its leading columns; later columns help only after equality on the earlier ones (plus at most one range).
@@ -333,7 +333,7 @@ Design the indexes for a table `tickets(id, tenant_id, status, assignee_id, crea
 
 Deliverables: the DDL, which query each index serves, an `EXPLAIN` before/after on synthetic data of your choosing, sizes, and a list of indexes you decided **not** to create.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **Not run in this lesson:** this exact schema. The building blocks (equality-then-range ordering, `DESC`, `INCLUDE`, partial, expression and partial-unique indexes with `ON CONFLICT`) were run on `o` and `u`. A reasonable answer:

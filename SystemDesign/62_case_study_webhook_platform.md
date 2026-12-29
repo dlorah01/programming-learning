@@ -15,9 +15,11 @@ title: "Lesson 62 — Case study: webhook delivery platform"
 1. How do you publish an event without a dual write?
 <details markdown="1"><summary>Answer</summary>Outbox or log capture (Lesson 57).</details>
 
+{:start="2"}
 2. What does one poison message do to a shared queue?
 <details markdown="1"><summary>Answer</summary>It can block or slow everything behind it (Lesson 56).</details>
 
+{:start="3"}
 3. Why can a sender never promise exactly-once delivery?
 <details markdown="1"><summary>Answer</summary>A lost acknowledgement forces a resend (Lesson 52).</details>
 

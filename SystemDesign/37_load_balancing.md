@@ -15,9 +15,11 @@ title: "Lesson 37 — L4 and L7 load balancing, algorithms, health checks and se
 1. What does a TCP connection identify, and what does HTTP add?
 <details markdown="1"><summary>Answer</summary>A connection between two address and port pairs; HTTP adds methods, paths, headers and status (Lessons 11 and 12).</details>
 
+{:start="2"}
 2. Why can long-lived HTTP/2 connections cause uneven load?
 <details markdown="1"><summary>Answer</summary>Balancing connections does not balance the requests multiplexed on them (Lesson 22).</details>
 
+{:start="3"}
 3. When is a retry unsafe?
 <details markdown="1"><summary>Answer</summary>When the operation may have executed and is not idempotent (Lessons 14 and 21).</details>
 

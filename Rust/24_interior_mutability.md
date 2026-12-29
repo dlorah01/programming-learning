@@ -81,7 +81,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0599]: the method `get` exists for struct `Cell<String>`, but its trait bounds were not satisfied`, note ``String: Copy``.
+✓ `` error[E0599]: the method `get` exists for struct `Cell<String>`, but its trait bounds were not satisfied ``, note ``String: Copy``.
 
 A typical use is a counter inside a struct that is otherwise used through `&self` ✓:
 
@@ -389,7 +389,7 @@ fn main() {
 }
 ```
 
-✓ Output `4000`. Without `scope`, a plain `thread::spawn` that borrows `m` is rejected ✓: `error[E0373]: closure may outlive the current function, but it borrows `m``, with the help to use `move` (and `m` then needs to be an `Arc`). And an `Rc<Mutex<_>>` can't be moved into a thread at all ✓: `error[E0277]: `Rc<std::sync::Mutex<i32>>` cannot be sent between threads safely`.
+✓ Output `4000`. Without `scope`, a plain `thread::spawn` that borrows `m` is rejected ✓: `` error[E0373]: closure may outlive the current function, but it borrows `m` ``, with the help to use `move` (and `m` then needs to be an `Arc`). And an `Rc<Mutex<_>>` can't be moved into a thread at all ✓: `` error[E0277]: `Rc<std::sync::Mutex<i32>>` cannot be sent between threads safely ``.
 
 ### 5.2 Poisoning
 
@@ -461,7 +461,7 @@ fn main() {
 
 ✓ Output `first 1 locked=true`, `3 locked=false`, `in if-let 1 locked=true`. Inside the `match` arm and the `if let` body the lock is **still held**; after a plain `let n = ...len();` it is released. Edition 2024 changed when `if let` temporaries are dropped relative to the `else` branch (documented; this program does not test the `else` path), so don't rely on edge-case timing: bind what you need to a local, end the statement, and call other code afterward. Holding a guard across a slow call or a callback is the most common cause of lock contention and deadlock.
 
-**`MutexGuard` is `!Send`** on this platform ✓: moving a guard to another thread (`s.spawn(move || { let _g = g; })`) gives `error[E0277]: `MutexGuard<'_, i32>` cannot be sent between threads safely`. The reason is that some operating systems require the thread that locked a mutex to be the one that unlocks it (documented).
+**`MutexGuard` is `!Send`** on this platform ✓: moving a guard to another thread (`s.spawn(move || { let _g = g; })`) gives `` error[E0277]: `MutexGuard<'_, i32>` cannot be sent between threads safely ``. The reason is that some operating systems require the thread that locked a mutex to be the one that unlocks it (documented).
 
 ---
 
@@ -489,7 +489,7 @@ fn main() {
 }
 ```
 
-✓ One error, on the last line only: "`Cell<u8>` cannot be shared between threads safely ... required for `RwLock<Cell<u8>>` to implement `Sync`". And a `Mutex` cannot launder a non-`Send` value: `p::<Mutex<Rc<u8>>>()` gives `error[E0277]: `Rc<u8>` cannot be sent between threads safely`, "required for `Mutex<Rc<u8>>` to implement `Send`" ✓.
+✓ One error, on the last line only: "`Cell<u8>` cannot be shared between threads safely ... required for `RwLock<Cell<u8>>` to implement `Sync`". And a `Mutex` cannot launder a non-`Send` value: `p::<Mutex<Rc<u8>>>()` gives `` error[E0277]: `Rc<u8>` cannot be sent between threads safely ``, "required for `Mutex<Rc<u8>>` to implement `Send`" ✓.
 
 ---
 

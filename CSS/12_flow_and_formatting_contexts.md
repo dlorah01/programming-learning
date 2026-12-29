@@ -576,7 +576,7 @@ function Item({children}) { return <><h3>Title</h3><p>{children}</p></>; }
 
 **Self-check answers**
 
-<details>
+<details markdown="1">
 <summary>Show answers (try first!)</summary>
 
 **E1.** (a) **30**. (b) `40 + (−15)` = **25**. (c) **−25** (most negative). (d) `30 + (−10)` = **20**. (e) The zero margins still collapse (rules apply even to zero margins): the first child's margin ends up *outside* the parent; with `0` there's no visible effect, but if the child's margin is non-zero it escapes (positions per E2).

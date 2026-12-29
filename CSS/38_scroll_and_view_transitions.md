@@ -548,34 +548,34 @@ How to use it: change a range name in check 7 and watch which value breaks; move
 Predict first, then check. E1–E10 were measured in Chrome 153.
 
 **E1.** A 0→100px animation with `animation-timeline: scroll()` on a scroller that scrolls 900px. Value at `scrollTop` 225, and what is the 1 s duration doing?
-<details><summary>Answer</summary>25; nothing: scroll sets the progress.</details>
+<details markdown="1"><summary>Answer</summary>25; nothing: scroll sets the progress.</details>
 
 **E2.** `.a { animation-timeline: scroll(); animation: k 1s linear both }`. Which timeline does it use?
-<details><summary>Answer</summary>`auto` (the document timeline): the shorthand reset it.</details>
+<details markdown="1"><summary>Answer</summary>`auto` (the document timeline): the shorthand reset it.</details>
 
 **E3.** A 50px subject at 300px in a 100px scroller, `animation-timeline: view()`, 0→100px, fill both. Values at `scrollTop` 225 and 275?
-<details><summary>Answer</summary>16.7 and 50.</details>
+<details markdown="1"><summary>Answer</summary>16.7 and 50.</details>
 
 **E4.** Same, with `animation-range: entry`. Values at `scrollTop` 225 and 300?
-<details><summary>Answer</summary>50 and 100 (held).</details>
+<details markdown="1"><summary>Answer</summary>50 and 100 (held).</details>
 
 **E5.** Same, with `animation-range: 100px 200px`. Value at `scrollTop` 350?
-<details><summary>Answer</summary>50 (lengths count from the start of the cover range, 200).</details>
+<details markdown="1"><summary>Answer</summary>50 (lengths count from the start of the cover range, 200).</details>
 
 **E6.** `view-timeline: --v` on a subject inside a scroller; a sibling of the scroller uses `animation-timeline: --v`. What happens, and what fixes it?
-<details><summary>Answer</summary>No timeline; add `timeline-scope: --v` on a common ancestor (then a `ViewTimeline`, 50 at the middle).</details>
+<details markdown="1"><summary>Answer</summary>No timeline; add `timeline-scope: --v` on a common ancestor (then a `ViewTimeline`, 50 at the middle).</details>
 
 **E7.** A new `.e { opacity: 1; transition: opacity 1s linear }` with `@starting-style { .e { opacity: 0 } }`: what is the opacity at 500 ms, and without the rule?
-<details><summary>Answer</summary>0.5; no animation, opacity 1.</details>
+<details markdown="1"><summary>Answer</summary>0.5; no animation, opacity 1.</details>
 
 **E8.** An exit `.e.off { display: none; opacity: 0 }`, with `transition: opacity 1s linear, display 1s linear allow-discrete`: display and opacity at 500 ms? Without `allow-discrete`?
-<details><summary>Answer</summary>`block` and 0.5; `none` immediately, nothing transitions.</details>
+<details markdown="1"><summary>Answer</summary>`block` and 0.5; `none` immediately, nothing transitions.</details>
 
 **E9.** In what order do the call, the update callback, `updateCallbackDone`, `ready` and `finished` happen?
-<details><summary>Answer</summary>The call returns; the callback runs; `updateCallbackDone`; `ready`; `finished`.</details>
+<details markdown="1"><summary>Answer</summary>The call returns; the callback runs; `updateCallbackDone`; `ready`; `finished`.</details>
 
 **E10.** Two elements have `view-transition-name: card`. What happens to `ready`, the update and `finished`?
-<details><summary>Answer</summary>`ready` rejects with `InvalidStateError`; the update runs; `finished` resolves.</details>
+<details markdown="1"><summary>Answer</summary>`ready` rejects with `InvalidStateError`; the update runs; `finished` resolves.</details>
 
 ---
 

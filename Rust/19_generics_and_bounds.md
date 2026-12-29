@@ -63,14 +63,14 @@ fn sum<T>(a: T, b: T) -> T { a + b }
 fn main() { println!("{}", sum(1, 2)); }
 ```
 
-✓ `error[E0369]: cannot add `T` to `T``, with the help to restrict `T` with `std::ops::Add<Output = T>`. And for methods ✓:
+✓ `` error[E0369]: cannot add `T` to `T` ``, with the help to restrict `T` with `std::ops::Add<Output = T>`. And for methods ✓:
 
 ```rust
 fn show<T>(x: T) -> String { x.to_string() }
 fn main() { println!("{}", show(1)); }
 ```
 
-✓ `error[E0599]: no method named `to_string` found for type parameter `T` in the current scope`. Add bounds ✓:
+✓ `` error[E0599]: no method named `to_string` found for type parameter `T` in the current scope ``. Add bounds ✓:
 
 ```rust
 use std::fmt::Display;
@@ -91,7 +91,7 @@ struct NoDisplay;
 fn main() { println!("{}", show(NoDisplay)); }
 ```
 
-✓ `error[E0277]: `NoDisplay` doesn't implement `std::fmt::Display``. So: **E0369/E0599 = the body asks for more than the bounds give; E0277 = the caller gives less than the bounds ask.**
+✓ `` error[E0277]: `NoDisplay` doesn't implement `std::fmt::Display` ``. So: **E0369/E0599 = the body asks for more than the bounds give; E0277 = the caller gives less than the bounds ask.**
 
 ### 2.1 Three spellings of the same bound
 
@@ -130,7 +130,7 @@ fn show<T: std::fmt::Debug>(x: &T) { println!("{x:?}"); }
 fn main() { show("a str"); }
 ```
 
-✓ `error[E0277]: the size for values of type `str` cannot be known at compilation time`. If you only use `T` behind a reference, relax the bound with `?Sized` ("may or may not be sized") ✓:
+✓ `` error[E0277]: the size for values of type `str` cannot be known at compilation time ``. If you only use `T` behind a reference, relax the bound with `?Sized` ("may or may not be sized") ✓:
 
 ```rust
 fn show<T: std::fmt::Debug + ?Sized>(x: &T) { println!("{x:?}"); }
@@ -157,7 +157,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0599]: the method `show` exists for struct `W<NoDisp>`, but its trait bounds were not satisfied`. Without the last line it prints `[5]`. `W<NoDisp>` is a perfectly good type; it just lacks `show`. This is how `Vec<T>::sort` exists only for `T: Ord`, and how `Option<T>::cloned` exists only for `Option<&T>` with `T: Clone`. The Rust API guidelines recommend *not* repeating bounds on struct definitions unless the struct itself needs them (for example `HashMap<K, V>` has no bound on the struct, and `Hash + Eq` on the methods ✓ with a `Counter<K>` of my own that printed `2 1 0`).
+✓ `` error[E0599]: the method `show` exists for struct `W<NoDisp>`, but its trait bounds were not satisfied ``. Without the last line it prints `[5]`. `W<NoDisp>` is a perfectly good type; it just lacks `show`. This is how `Vec<T>::sort` exists only for `T: Ord`, and how `Option<T>::cloned` exists only for `Option<&T>` with `T: Clone`. The Rust API guidelines recommend *not* repeating bounds on struct definitions unless the struct itself needs them (for example `HashMap<K, V>` has no bound on the struct, and `Hash + Eq` on the methods ✓ with a `Counter<K>` of my own that printed `2 1 0`).
 
 ---
 
@@ -217,7 +217,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0599]: no method named `area` found for struct `Sq` in the current scope`, with the help "trait `Area` which provides `area` is implemented but not in scope". Add `use shapes::Area;`. (This is why preludes exist.)
+✓ `` error[E0599]: no method named `area` found for struct `Sq` in the current scope ``, with the help "trait `Area` which provides `area` is implemented but not in scope". Add `use shapes::Area;`. (This is why preludes exist.)
 
 ### 3.2 Same method name from several traits: disambiguation
 
@@ -296,7 +296,7 @@ impl Describe for i32 { fn describe(&self) -> String { "int".into() } }
 fn main() {}
 ```
 
-✓ `error[E0119]: conflicting implementations of trait `Describe` for type `i32``. This is the **coherence** rule: for any type and trait there may be at most one applicable impl. (Specialization, which would allow the more specific one to win, is not stable; Lesson 20 covers coherence and the orphan rule in full.) Remedies: remove the blanket impl, give the special case its own trait, or wrap the type in a newtype (Lesson 15).
+✓ `` error[E0119]: conflicting implementations of trait `Describe` for type `i32` ``. This is the **coherence** rule: for any type and trait there may be at most one applicable impl. (Specialization, which would allow the more specific one to win, is not stable; Lesson 20 covers coherence and the orphan rule in full.) Remedies: remove the blanket impl, give the special case its own trait, or wrap the type in a newtype (Lesson 15).
 
 Two more generic-declaration errors worth recognizing ✓:
 
@@ -306,14 +306,14 @@ impl<T: Default> S { fn make() -> i32 { 1 } }
 fn main() {}
 ```
 
-✓ `error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates`: `T` appears nowhere the compiler could deduce it from, so the impl can never be selected. And an unused parameter ✓:
+✓ `` error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates`: `T `` appears nowhere the compiler could deduce it from, so the impl can never be selected. And an unused parameter ✓:
 
 ```rust
 struct Wrapper<T> { n: u32 }
 fn main() {}
 ```
 
-✓ `error[E0392]: type parameter `T` is never used`. If you want a marker type, hold a `PhantomData<T>` (Lesson 15, and Lesson 22 for variance). Wrong argument counts give ✓ `E0107` (`struct takes 1 generic argument but 2 generic arguments were supplied`; `missing generics for enum `Option``).
+✓ `` error[E0392]: type parameter `T` is never used ``. If you want a marker type, hold a `PhantomData<T>` (Lesson 15, and Lesson 22 for variance). Wrong argument counts give ✓ `E0107` (`struct takes 1 generic argument but 2 generic arguments were supplied`; `missing generics for enum `Option``).
 
 ---
 
@@ -339,7 +339,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0790]: cannot call associated function on trait without specifying the corresponding `impl` type`. Annotate (`let x: i32 = Default::default();`). `parse` is the classic case: `"7".parse::<u8>()` or `let n: u8 = "7".parse()?;`, and a helper `fn parse_all<T: FromStr>(s: &str) -> Vec<T>` is called as `parse_all::<i32>(..)` or with an annotated binding ✓ (`[1, 2, 4]` and `[1.5, 2.0]`).
+✓ `` error[E0790]: cannot call associated function on trait without specifying the corresponding `impl` type ``. Annotate (`let x: i32 = Default::default();`). `parse` is the classic case: `"7".parse::<u8>()` or `let n: u8 = "7".parse()?;`, and a helper `fn parse_all<T: FromStr>(s: &str) -> Vec<T>` is called as `parse_all::<i32>(..)` or with an annotated binding ✓ (`[1, 2, 4]` and `[1.5, 2.0]`).
 
 Accepting `impl Into<X>` makes an API flexible for callers: `fn describe<T: Into<String>>(s: T)` accepted `&str` and `String` ✓. Don't overdo it; each such parameter is another monomorphized copy (Section 6).
 
@@ -604,9 +604,9 @@ It does not compile. Fix it, step by step, and explain what each error is tellin
 <details markdown="1">
 <summary>Solution</summary>
 
-**Stage 1.** ✓ `error[E0599]: no associated function or constant named `default` found for type parameter `T``: the body calls `T::default()`, but `T` has no `Default` bound. Add `T: Default`.
+**Stage 1.** ✓ `` error[E0599]: no associated function or constant named `default` found for type parameter `T``: the body calls `T::default() ``, but `T` has no `Default` bound. Add `T: Default`.
 
-**Stage 2.** ✓ With only `T: Default`: `error[E0369]: cannot add `T` to `T`` and `error[E0369]: cannot divide `T` by `usize``. The body uses `+` and `/` and the type doesn't promise them. Add `T: Add<Output = T>`; for the division the real problem is deeper:
+**Stage 2.** ✓ With only `T: Default`: `` error[E0369]: cannot add `T` to `T` `` and `` error[E0369]: cannot divide `T` by `usize` ``. The body uses `+` and `/` and the type doesn't promise them. Add `T: Add<Output = T>`; for the division the real problem is deeper:
 
 **Stage 3.** ✓ With `T: Default + Add<Output = T> + Copy + Div<Output = T>`: `error[E0308]: mismatched types`. `Div<Output = T>` means `T / T`, but the code divides by a `usize` (`xs.len()`). There is no generic way to turn a length into a `T`. (Also, `*x` moves out of a borrowed slice unless `T: Copy`.) Adding more and more operator bounds is the wrong direction: the function mixes two different kinds of numbers.
 

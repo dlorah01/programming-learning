@@ -280,7 +280,7 @@ Attempt first; nothing is marked complete until you submit them.
 - **V1.** Why can a transaction that only reads hurt a busy database?
 - **V2.** How do you make "update the database and send a message" reliable?
 
-<details>
+<details markdown="1">
 <summary>Solutions (try the exercises first)</summary>
 
 **B1.** User input, network calls to other services, long computations or file transfers.
@@ -326,7 +326,7 @@ On a **scratch schema** (not Meridian's tables), build an **idempotent order int
 6. A cleanup job that removes sent outbox rows in chunks.
 7. A note on what is **at-least-once** in your design and where a duplicate could still reach a consumer.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **Ran in this lesson:** each building block separately on small scratch tables: long snapshot versus vacuum, the three timeouts, an idempotent insert with a repeated and a conflicting payload, the order-plus-outbox rollback and commit, two `SKIP LOCKED` readers, per-iteration exception blocks and their id use, commit-in-loop. **Not run:** the `place_order` routine, the payload-compare policy, the chunked outbox cleanup, role-level timeouts, and the combined test script. A good answer: (2) `INSERT ... ON CONFLICT DO NOTHING RETURNING` then, only if a row came back, the outbox insert, all inside the function; (4) for the differing total either compare against the stored row and raise a specific error, or return the stored result; say which you chose and why; (3) `UPDATE outbox SET sent = true WHERE id IN (SELECT id ... LIMIT 10 FOR UPDATE SKIP LOCKED) RETURNING ...`, committed only **after** publishing, which is what makes delivery at-least-once; (7) a crash after publish and before commit republishes, so consumers must deduplicate.

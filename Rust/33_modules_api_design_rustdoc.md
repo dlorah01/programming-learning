@@ -143,7 +143,7 @@ mod bank { pub struct Account { pub owner: String, balance: u64 } }
 fn main() { let _b = bank::Account { owner: "x".into(), balance: 5 }; }
 ```
 
-✓ `error[E0451]: field `balance` of struct `Account` is private`.
+✓ `` error[E0451]: field `balance` of struct `Account` is private ``.
 
 **Why struct literals are blocked by one private field.** If you could write `Account { owner, balance: 5 }` outside the module, you could bypass `new`, so no invariant maintained by `new` would hold. A single private field closes the door, and also means *adding another private field later is not a breaking change* (nobody could have used a literal).
 
@@ -233,7 +233,7 @@ impl Shape for Square { fn area(&self) -> f64 { self.0 * self.0 } }
 fn main() { println!("{}", Square(3.0).area()); }
 ```
 
-Downstream crates see `Shape` (a `pub` trait) and its methods, but cannot name `private::Sealed` (the module is private), so they cannot implement it. ✓ Using `Shape`'s methods from another crate works; trying to `impl Shape for Circle` from another crate fails with `error[E0277]: the trait bound `Circle: sealed::private::Sealed` is not satisfied`. Adding a method to a sealed trait is **not** a breaking change (no one else implements it); say so in the docs.
+Downstream crates see `Shape` (a `pub` trait) and its methods, but cannot name `private::Sealed` (the module is private), so they cannot implement it. ✓ Using `Shape`'s methods from another crate works; trying to `impl Shape for Circle` from another crate fails with `` error[E0277]: the trait bound `Circle: sealed::private::Sealed` is not satisfied ``. Adding a method to a sealed trait is **not** a breaking change (no one else implements it); say so in the docs.
 
 **`#[non_exhaustive]`.** On a `struct`, an `enum`, or an enum *variant*, it tells other crates "this may grow". Downstream code must write `..` in patterns, may not use struct literals, and must have a wildcard arm when matching an enum. Inside your own crate nothing changes. ✓ Against a library whose `Config` and `Mode` were marked `#[non_exhaustive]`, a consumer got:
 
@@ -292,7 +292,7 @@ error[E0063]: missing field `retries` in initializer of `Config`
 error[E0061]: this function takes 2 arguments but 1 argument was supplied
 ```
 
-and, once those are fixed, `error[E0004]: non-exhaustive patterns: `Mode::Auto` not covered` (✓ run separately, because it is reported in a later compiler phase). Each of the four is a **major** change.
+and, once those are fixed, `` error[E0004]: non-exhaustive patterns: `Mode::Auto` not covered `` (✓ run separately, because it is reported in a later compiler phase). Each of the four is a **major** change.
 
 A checklist (from the Rust API/semver guidance; the full lists are in the Cargo book and the RFC, see references):
 

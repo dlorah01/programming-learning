@@ -374,7 +374,7 @@ Attempt first; nothing is marked complete until you submit them.
 - **D2.** `V007` failed halfway in a `-- no-transaction` migration. What may be left, and how do you recover safely?
 - **D3.** After a `pg_upgrade`, a report that used to take seconds takes minutes. What is the likely cause and the fix?
 
-<details>
+<details markdown="1">
 <summary>Solutions (try first)</summary>
 
 **B1.** Does it rewrite the table, and which lock does it take for how long.
@@ -426,7 +426,7 @@ On a scratch database build a **zero-downtime migration drill** for a 200,000-ro
 5. Rehearse `pg_upgrade --link` on a backup copy and compare counts, statistics and file inodes.
 6. A short runbook: the order of questions for "database in trouble" and the queries you run.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **Ran in this lesson:** each ingredient separately: rewrite detection, `SET NOT NULL` with and without a `CHECK`, lock modes per statement, plain and concurrent index builds, invalid index after a failure, the DDL lock queue and `lock_timeout`/retry, a minimal versioned runner (failure, drift, concurrent runners), `REINDEX CONCURRENTLY`, `amcheck`, `pg_upgrade --link` on a copy, identity exhaustion, cancel versus terminate, and the health queries on Meridian. **Not run:** the combined drill under load, a batched backfill, a failed `REINDEX CONCURRENTLY` leftover, a corrupted index for `amcheck`, `pg_checksums`, a separate `pg_upgrade --check`, a real major-version upgrade, `vacuumdb --analyze-in-stages`, and any timing or throughput measurement. A good answer: identifies each statement's rewrite and lock **by observation on a copy**; keeps `CONCURRENTLY` files to one statement and re-runnable; sets `lock_timeout` in every migration session; puts the advisory lock inside the migration transaction; creates a restore point before; and states the numbers **you** observed (expect them to differ).

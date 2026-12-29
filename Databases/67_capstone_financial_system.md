@@ -398,7 +398,7 @@ GROUP BY b.account_id, b.balance HAVING b.balance <> sum(l.amount);
 **D2.** A mutation that grants `INSERT` on `ledger_line` to the app role leaves the whole suite green. Is the system safe? What test would catch it?
 **D3.** Under load the log shows `deadlock detected` involving two transfers. What do you check first?
 
-<details><summary>Solutions</summary>
+<details markdown="1"><summary>Solutions</summary>
 
 **B1.** *Ran (F03).* 30.00 → **0.38** (1.25% = 0.375, rounded half away from zero); 1.00 → **0.10** (the minimum).
 **B2.** *Ran (seed).* It mirrors everything that entered; the global sum per currency is zero, so the external balance is minus the deposits (USD seed: **−59,167,925.21**).
@@ -446,7 +446,7 @@ GROUP BY b.account_id, b.balance HAVING b.balance <> sum(l.amount);
 
 **Challenge.** You are on call for the ledger. Write **one SQL script** that an auditor runs nightly and that returns rows **only when something is wrong or needs a human decision**. It must catch, at least: (a) an entry that does not balance or mixes currencies; (b) a balance that differs from its lines; (c) a reversal that does not negate its original, or an original reversed twice; (d) a ledger table that lost its append-only trigger; (e) functions in the schema without a pinned `search_path`; (f) `SECURITY DEFINER` functions executable by `PUBLIC`; (g) any role other than the owner holding write privileges on the ledger tables. Then **prove it**: run it on the healthy schema (it should report only what you can justify) and against mutations.
 
-<details><summary>Solution (separated)</summary>
+<details markdown="1"><summary>Solution (separated)</summary>
 
 The script is **Appendix A.9**. **Ran** on the healthy schema before cleanup:
 

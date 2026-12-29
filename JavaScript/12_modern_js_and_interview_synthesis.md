@@ -182,7 +182,7 @@ If any of these still feel shaky, revisit that chapter's §-numbered section dir
 
 ## You've completed the full curriculum
 
-Twelve chapters, from a 10-day 1995 prototype language to the mental model of a senior engineer who can trace *why*, not just recite *what*. The roadmap file (`00-roadmap.md`) ties all twelve together — revisit it whenever a topic feels disconnected from the whole.
+Twelve chapters, from a 10-day 1995 prototype language to the mental model of a senior engineer who can trace *why*, not just recite *what*. The roadmap file (`00_roadmap.md`) ties all twelve together — revisit it whenever a topic feels disconnected from the whole.
 
 From here, the highest-leverage next steps are:
 - **Live-code the "Interview questions" and "Challenges" sections** across all chapters out loud, timed, without notes — that's the actual interview format.

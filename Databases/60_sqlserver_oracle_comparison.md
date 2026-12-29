@@ -299,7 +299,7 @@ Attempt first; nothing is marked complete until you submit them.
 - **D2.** A ported report shows NULL dates first on SQL Server but last on PostgreSQL. Why, and how do you fix it?
 - **D3.** A migration script on Oracle failed halfway and rerunning it errors with "already exists". Why did the earlier statements persist?
 
-<details>
+<details markdown="1">
 <summary>Solutions (try first)</summary>
 
 **B1.** `false` in PostgreSQL (observed); Oracle's documentation says a zero-length character value is treated as NULL (1).
@@ -356,7 +356,7 @@ Write a **porting report** for moving Meridian (200,000 orders, 10,000 customers
 6. A **risk list** ranked by silent-corruption potential (empty strings, collation, rounding, truncation, NULL order) with a test for each.
 7. A short statement of **what you could not verify** without a target server.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **Ran in this lesson (PostgreSQL 16.15 only):** NULL and empty-string checks and counts, concatenation with NULL, NULL ordering, `FETCH FIRST`, `OFFSET ... FETCH`, pasted-dialect error messages (`TOP`, `dual`, `ROWNUM`, `NVL`, `ISNULL`, `GETDATE`, `SYSDATE`, `DECODE`, `+`, `LEN`, brackets, `@var`, `number`, `varchar2`, `nvarchar`), identifier folding and quoted identifiers, timestamp rounding and range, reader/writer blocking with two sessions, transactional DDL, `DELETE/UPDATE ... RETURNING`, the old-and-new CTE, `MERGE` and `MERGE ... RETURNING` on 16.15.

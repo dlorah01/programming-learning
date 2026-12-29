@@ -429,7 +429,7 @@ Do **all** of this in one transaction on Meridian v1, then `ROLLBACK` so the dat
 3. Set that employee's `terminated_on` to a valid date (returning the row), then try an invalid date and observe the error and aborted transaction state.
 4. End the transaction in a way that discards all changes and prove the schema is unchanged.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 ```sql

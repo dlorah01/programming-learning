@@ -15,9 +15,11 @@ title: "Lesson 21 — Idempotency, versioning, OpenAPI and contract testing"
 1. A `POST` times out. Why is a blind retry dangerous?
 <details markdown="1"><summary>Answer</summary>The first attempt may have succeeded, so the retry can create a second effect (Lessons 11 and 14).</details>
 
+{:start="2"}
 2. What does `If-Match` protect against, and how is it different from deduplication?
 <details markdown="1"><summary>Answer</summary>Lost updates from concurrent edits. It does not recognize that two creation requests are the same intention (Lesson 20).</details>
 
+{:start="3"}
 3. What made the consumer in Lesson 19 idempotent?
 <details markdown="1"><summary>Answer</summary>A marker for the processed event, committed in the same transaction as the effect.</details>
 

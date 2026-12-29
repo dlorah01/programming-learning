@@ -434,34 +434,34 @@ Choose by **who decides the sizes**: the content (flex) or the container's track
 Predict first, then check in the playground or console. Answers are in each `<details>`, all measured in Chrome 153.
 
 **E1.** Width 400, `grid-template-columns: 100px 1fr 2fr`, no gap. Widths of the three columns?
-<details><summary>Answer</summary>100 / 100 / 200.</details>
+<details markdown="1"><summary>Answer</summary>100 / 100 / 200.</details>
 
 **E2.** Width 400, `repeat(3, 1fr)`, `gap: 20px`. Width and x of each item?
-<details><summary>Answer</summary>120 wide each, x = 0, 140, 280.</details>
+<details markdown="1"><summary>Answer</summary>120 wide each, x = 0, 140, 280.</details>
 
 **E3.** 3 columns × 60px, rows 20px, three items asking for columns 3, 2, 1. Tops with the default flow? With `dense`?
-<details><summary>Answer</summary>0, 20, 40 (sparse); 0, 0, 0 (dense).</details>
+<details markdown="1"><summary>Answer</summary>0, 20, 40 (sparse); 0, 0, 0 (dense).</details>
 
 **E4.** 2 columns × 100px. Item A: `grid-column: 3`. Item B: `grid-column: 1 / -1`. How many tracks does `getComputedStyle(grid).gridTemplateColumns` list, how wide is B, and which row is B in?
-<details><summary>Answer</summary>3 tracks. B is 200 wide (explicit grid only). B is in row 2 because the cursor already passed row 1's end (A at x=200, y=0; B at x=0, y=20 with 20px rows).</details>
+<details markdown="1"><summary>Answer</summary>3 tracks. B is 200 wide (explicit grid only). B is in row 2 because the cursor already passed row 1's end (A at x=200, y=0; B at x=0, y=20 with 20px rows).</details>
 
 **E5.** 4 × 100px columns, 20px rows, `.big { grid-column: 2 / span 2; grid-row: 1 / 3 }` followed by four plain items. Size and position of `.big`, and positions of the plain items?
-<details><summary>Answer</summary>`.big`: x=100, y=0, 200×40. Plain items: (0,0), (300,0), (0,20), (300,20).</details>
+<details markdown="1"><summary>Answer</summary>`.big`: x=100, y=0, 200×40. Plain items: (0,0), (300,0), (0,20), (300,20).</details>
 
 **E6.** Columns `100px 200px`, each item `width: 50%`. Item widths?
-<details><summary>Answer</summary>50 and 100 (percentages resolve against the grid area).</details>
+<details markdown="1"><summary>Answer</summary>50 and 100 (percentages resolve against the grid area).</details>
 
 **E7.** Columns `100px 200px`, 40px rows. Item 1: `justify-self: start; width: 30px`. Item 2: `align-self: end; height: 10px`. Item 1's size and item 2's y?
-<details><summary>Answer</summary>Item 1 is 30×40 (still stretched vertically). Item 2 is 200 wide, y = 30.</details>
+<details markdown="1"><summary>Answer</summary>Item 1 is 30×40 (still stretched vertically). Item 2 is 200 wide, y = 30.</details>
 
 **E8.** `grid-column: 2 / 1` on an item in a 2-column grid. Where does it go, and where does a second item with `grid-column: 1 / span 1` go?
-<details><summary>Answer</summary>Column 1 (start and end are swapped). The second item also targets column 1 and is placed in row 2.</details>
+<details markdown="1"><summary>Answer</summary>Column 1 (start and end are swapped). The second item also targets column 1 and is placed in row 2.</details>
 
 **E9.** `dir="rtl"` grid with `100px 200px` columns in a 300px content box. Item 1's x?
-<details><summary>Answer</summary>200 (item 1 is on the right edge; item 2 at x = 0).</details>
+<details markdown="1"><summary>Answer</summary>200 (item 1 is on the right edge; item 2 at x = 0).</details>
 
 **E10.** Three buttons are placed in columns 3, 2, 1 in DOM order 1, 2, 3 (button 1 is rightmost). Tab order by default? With `reading-flow: grid-columns`?
-<details><summary>Answer</summary>Default: 1, 2, 3. With `reading-flow: grid-columns` in Chrome 153: 3, 2, 1 (visual left to right).</details>
+<details markdown="1"><summary>Answer</summary>Default: 1, 2, 3. With `reading-flow: grid-columns` in Chrome 153: 3, 2, 1 (visual left to right).</details>
 
 ---
 

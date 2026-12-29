@@ -339,34 +339,34 @@ After the harness reports 12 / 12, do these by hand:
 
 ## 8. Hints (open one at a time)
 
-<details><summary>Hint 1 — the grid</summary>
+<details markdown="1"><summary>Hint 1 — the grid</summary>
 
 `repeat(auto-fill, minmax(220px, 1fr))` makes the column count follow the container. The container is the main column, which is narrower than the viewport from 960px; make that column `minmax(0, 1fr)` so a long name cannot widen it ([Capstone P1](P1_saas_dashboard.md)).
 </details>
 
-<details><summary>Hint 2 — the card</summary>
+<details markdown="1"><summary>Hint 2 — the card</summary>
 
 A flex column with `margin-top: auto` on the button pushes it to the bottom. The grid already stretches items to the row height. A grid item with `align-items: start` would break equal heights.
 </details>
 
-<details><summary>Hint 3 — the image</summary>
+<details markdown="1"><summary>Hint 3 — the image</summary>
 
 `width: 100%` plus `aspect-ratio: 4 / 3` plus `object-fit: cover` makes three ratios into one. The `.media` wrapper is the positioning context for the badge.
 </details>
 
-<details><summary>Hint 4 — the stretched link</summary>
+<details markdown="1"><summary>Hint 4 — the stretched link</summary>
 
 `.product { position: relative }` and `.title a::after { content: ""; position: absolute; inset: 0 }`. The button needs `position: relative` and a `z-index` to stay clickable. The focus ring must be drawn on the pseudo-element, because the link itself is only one line of text.
 </details>
 
-<details><summary>Hint 5 — the filters</summary>
+<details markdown="1"><summary>Hint 5 — the filters</summary>
 
 Below 960px the filters are a normal block with a flex row of chips and `overflow-x: auto`. From 960px a two-column grid with `align-items: start` lets the filter column be `position: sticky` (a stretched grid item has no room to stick in).
 </details>
 
 ## 9. Reference solution (open after you have tried)
 
-<details><summary>CSS that passes 12 / 12 (replace the contents of `<style id="shop-css">` in the starter)</summary>
+<details markdown="1"><summary markdown="span">CSS that passes 12 / 12 (replace the contents of `<style id="shop-css">` in the starter)</summary>
 
 ```css
 @layer reset, tokens, base, layout, components, utilities;

@@ -189,4 +189,4 @@ You now have the full conceptual map. From here, depth comes from **doing**, not
 - Implement a small `Result<T,E>` or validation library from scratch, purely as a type-design exercise.
 - Revisit Chapter 8/9 whenever you hit an unfamiliar library type definition full of `infer`/conditional types — it will now be legible instead of intimidating.
 
-The roadmap file (`00-roadmap.md`) is fully checked off. This curriculum is complete — everything from "why does TypeScript exist" to tracing a single line of code through the entire compiler pipeline is now covered, cross-referenced, and drilled with interview material at every level.
+The roadmap file (`00_roadmap.md`) is fully checked off. This curriculum is complete — everything from "why does TypeScript exist" to tracing a single line of code through the entire compiler pipeline is now covered, cross-referenced, and drilled with interview material at every level.

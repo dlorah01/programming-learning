@@ -305,6 +305,7 @@ setInterval(() => {
 
 **Level 2**
 
+{:start="3"}
 3. Predict the output of this **CommonJS** script, then run it. Which lines have no guaranteed order?
 
 ```js
@@ -316,16 +317,19 @@ process.nextTick(() => console.log('E'));
 console.log('F');
 ```
 
+{:start="4"}
 4. A request uses 4 ms of CPU and waits 96 ms. What is the CPU ceiling per process, and how many requests are in flight at that rate?
 5. With 30% serial work, what is the maximum speedup on 16 cores? And with unlimited cores?
 
 **Level 3**
 
+{:start="6"}
 6. A NestJS API generates PDFs inline; each takes 2 s of CPU. Traffic is 3 per second. Calculate the cores needed, explain the user impact and compare two designs.
 7. Twelve instances, 4 processes each, pool of 10 per process; the database allows 200 connections. What happens, and what are your options?
 
 **Level 4**
 
+{:start="8"}
 8. Run experiment 5.1, add the event-loop monitor and record p99. Then add a bounded queue of 10 that returns `503` when full.
 
 ## 12. System design questions

@@ -598,7 +598,7 @@ On Meridian v2.1, session time zone UTC:
 
 **C.** Show with `EXPLAIN (ANALYZE, COSTS OFF, TIMING OFF, SUMMARY OFF)` that the filtered single-use CTE `WITH c AS (SELECT * FROM orders WHERE status = 'paid') SELECT count(*) FROM c WHERE customer_id = 7` has the same plan as the inlined query, then with `MATERIALIZED` shows `Rows Removed by Filter`. Quote the `actual rows` counts.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **A.**

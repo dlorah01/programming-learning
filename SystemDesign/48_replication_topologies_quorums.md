@@ -15,9 +15,11 @@ title: "Lesson 48 — Leader, multi-leader and leaderless replication; quorums a
 1. What happens to a confirmed write under merge-by-timestamp?
 <details markdown="1"><summary>Answer</summary>It can be silently discarded (Lessons 45 and 47).</details>
 
+{:start="2"}
 2. What does a vector clock detect?
 <details markdown="1"><summary>Answer</summary>Whether two versions are ordered or concurrent.</details>
 
+{:start="3"}
 3. During a partition, what two options exist for an operation?
 <details markdown="1"><summary>Answer</summary>Refuse or wait, or answer and risk divergence (Lesson 47).</details>
 

@@ -138,7 +138,7 @@ fn main() {
 fn thread_check(w: Weak<u8>) { std::thread::spawn(move || { let _ = w.upgrade(); }).join().unwrap(); }
 ```
 
-✓ `error[E0277]: `std::rc::Weak<u8>` cannot be sent between threads safely` (Lesson 22).
+✓ `` error[E0277]: `std::rc::Weak<u8>` cannot be sent between threads safely `` (Lesson 22).
 
 With `Arc`, `upgrade()` is a *check-then-act in a concurrent world*: the answer can change right after you get it. Treat `None` as "gone", never as "will stay gone" or "was never there", and never write `w.strong_count() > 0` followed by `w.upgrade().unwrap()`; just call `upgrade()` once and match on it (the practical challenge's registry does).
 
@@ -287,7 +287,7 @@ I checked a matrix by compiling `fn u<T: Unpin>() {}` calls ✓:
 | `PhantomPinned`, `Fixed` (a struct with a `PhantomPinned` field) | **no** |
 | `Option<Fixed>`, `[Fixed; 2]`, `Vec<Fixed>`, a struct that contains a `Fixed` | **no** |
 
-(`Fixed` is `struct Fixed { _p: PhantomPinned }`.) Note `Box<Fixed>` is `Unpin` even though `Fixed` is not: moving the *box* (a pointer) never moves the pointee. And an `async` block is `!Unpin` ✓: `fn is_unpin<T: Unpin>(_: &T)` called with `async { 1 }` gives `error[E0277]: `{async block@...}` cannot be unpinned`.
+(`Fixed` is `struct Fixed { _p: PhantomPinned }`.) Note `Box<Fixed>` is `Unpin` even though `Fixed` is not: moving the *box* (a pointer) never moves the pointee. And an `async` block is `!Unpin` ✓: `fn is_unpin<T: Unpin>(_: &T)` called with `async { 1 }` gives `` error[E0277]: `{async block@...}` cannot be unpinned ``.
 
 Sizes: `Pin<Box<T>>` and `Pin<&mut T>` are the same size as the pointers they wrap ✓ (`8 8` for a sized `T`); `Pin` is a zero-cost wrapper with no runtime check, only type-level restrictions.
 
@@ -306,7 +306,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0277]: `PhantomPinned` cannot be unpinned`, with the note "consider using the `pin!` macro". `Pin::new` is only for `Unpin` targets. To pin a `!Unpin` value in safe code you either box it (`Box::pin`) or pin it on the stack with `std::pin::pin!`. Then mutation is blocked ✓:
+✓ `` error[E0277]: `PhantomPinned` cannot be unpinned ``, with the note "consider using the `pin!` macro". `Pin::new` is only for `Unpin` targets. To pin a `!Unpin` value in safe code you either box it (`Box::pin`) or pin it on the stack with `std::pin::pin!`. Then mutation is blocked ✓:
 
 ```rust
 use std::marker::PhantomPinned;
@@ -322,7 +322,7 @@ fn main() {
 }
 ```
 
-✓ Two errors: `error[E0594]: cannot assign to data in dereference of `Pin<Box<Fixed>>`` and `error[E0596]: cannot borrow data in dereference of `Pin<Box<Fixed>>` as mutable`, both with the help "trait `DerefMut` is required to modify through a dereference, but it is not implemented for `Pin<Box<Fixed>>`". That is the whole mechanism: `Pin<P>` implements `DerefMut` only when `T: Unpin`, so safe code cannot get a `&mut T` to a pinned `!Unpin` value, and therefore cannot `mem::swap` or `mem::replace` it (which would move it).
+✓ Two errors: `` error[E0594]: cannot assign to data in dereference of `Pin<Box<Fixed>>` `` and `` error[E0596]: cannot borrow data in dereference of `Pin<Box<Fixed>>` as mutable ``, both with the help "trait `DerefMut` is required to modify through a dereference, but it is not implemented for `Pin<Box<Fixed>>`". That is the whole mechanism: `Pin<P>` implements `DerefMut` only when `T: Unpin`, so safe code cannot get a `&mut T` to a pinned `!Unpin` value, and therefore cannot `mem::swap` or `mem::replace` it (which would move it).
 
 The ways to create and use pins (all ✓ in one program):
 

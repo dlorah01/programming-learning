@@ -61,7 +61,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0597]: `s2` does not live long enough`. The compiler cannot know which branch ran, so it must assume the output could be `s2`. Remember the shape of E0597: *a value is dropped while a reference to it is still going to be used.*
+✓ `` error[E0597]: `s2` does not live long enough ``. The compiler cannot know which branch ran, so it must assume the output could be `s2`. Remember the shape of E0597: *a value is dropped while a reference to it is still going to be used.*
 
 **Why elision exists.** The design is "named lifetime parameters, with elision for the common cases", so that most code reads as if it had no lifetimes at all (Section 3). You will mostly *read* lifetime annotations, and write them when a signature genuinely relates several references. (I am not making claims here about how the design evolved before 1.0.)
 
@@ -77,7 +77,7 @@ fn first_word(s: &str) -> &str { let owned = s.to_uppercase(); &owned[..1] }
 fn main() { println!("{} {}", make(), first_word("abc")); }
 ```
 
-✓ Both functions fail with `error[E0515]: cannot return reference to local variable `s`` / `cannot return value referencing local variable `owned``. A local is dropped when the function returns (Lesson 08), so a reference to it would dangle. Fixes: return the **owned** value (`String`), or return a reference derived from an *input* (not from a local you built), or return `Cow` when you sometimes need to allocate (Lesson 16). No amount of lifetime annotation can fix this; an annotation cannot make `owned` live longer.
+✓ Both functions fail with `` error[E0515]: cannot return reference to local variable `s` `` / `cannot return value referencing local variable `owned``. A local is dropped when the function returns (Lesson 08), so a reference to it would dangle. Fixes: return the **owned** value (`String`), or return a reference derived from an *input* (not from a local you built), or return `Cow` when you sometimes need to allocate (Lesson 16). No amount of lifetime annotation can fix this; an annotation cannot make `owned` live longer.
 
 ---
 
@@ -117,7 +117,7 @@ fn pick<'a>(x: &'a str, y: &str) -> &'a str { if y.is_empty() { x } else { y } }
 fn main() { println!("{}", pick("a", "b")); }
 ```
 
-✓ `error[E0621]: explicit lifetime required in the type of `y``: the body returns `y`, but the signature promised only `x`'s lifetime. Conversely, `fn f<'a>(x: &'a i32) -> &'static i32 { x }` ✓ fails with "lifetime may not live long enough": you cannot promise `'static` from a shorter borrow.
+✓ `` error[E0621]: explicit lifetime required in the type of `y``: the body returns `y ``, but the signature promised only `x`'s lifetime. Conversely, `fn f<'a>(x: &'a i32) -> &'static i32 { x }` ✓ fails with "lifetime may not live long enough": you cannot promise `'static` from a shorter borrow.
 
 **Choosing which inputs to relate is API design.** In `fn first_if_nonempty<'a>(x: &'a str, y: &str) -> Option<&'a str>` (in the practical challenge) the result borrows only from `x`, so callers may drop `y` immediately. Tying everything to one `'a` (as `longest` does) is simpler but demands more of callers. Give the compiler the *weakest* contract that is true; Clippy's `needless_lifetimes` ✓ even flagged my first draft, which named a `'b` that did nothing.
 
@@ -273,7 +273,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0597]: `s` does not live long enough` with the note "argument requires that `s` is borrowed for `'static`". Fixes: move an owned value in (`move || println!("{s}")`), or use **scoped threads** (`thread::scope`, Lesson 27), which prove the threads end before the borrow does. The same bound explains
+✓ `` error[E0597]: `s` does not live long enough `` with the note "argument requires that `s` is borrowed for `'static`". Fixes: move an owned value in (`move || println!("{s}")`), or use **scoped threads** (`thread::scope`, Lesson 27), which prove the threads end before the borrow does. The same bound explains
 
 ```rust
 fn needs_static<T: 'static>(_t: T) {}
@@ -307,7 +307,7 @@ fn boxed<T: Display>(t: T) -> Box<dyn Display> { Box::new(t) }
 fn main() { println!("{}", boxed(5)); }
 ```
 
-✓ `error[E0310]: the parameter type `T` may not live long enough` ("this `dyn Trait` has an implicit `'static` lifetime bound"). Fix: `T: Display + 'static` (accept only owned data) or return `Box<dyn Display + 'a>` with `T: 'a`.
+✓ `` error[E0310]: the parameter type `T` may not live long enough `` ("this `dyn Trait` has an implicit `'static` lifetime bound"). Fix: `T: Display + 'static` (accept only owned data) or return `Box<dyn Display + 'a>` with `T: 'a`.
 
 ---
 
@@ -357,7 +357,7 @@ fn adder(n: &i32) -> impl Fn(i32) -> i32 { move |x| x + *n }
 fn main() { let n = 3; let f = adder(&n); println!("{}", f(4)); }
 ```
 
-compiles and prints `7` in **edition 2024**, but with `--edition 2021` I got ✓ `error[E0700]: hidden type for `impl Fn(i32) -> i32` captures lifetime that does not appear in bounds`. Edition 2024 makes return-position `impl Trait` capture **all** in-scope lifetimes by default; in older editions you had to write `+ '_` (or `+ 'a`). If you *don't* want to capture the borrow, 2024 lets you say so with **precise capturing**:
+compiles and prints `7` in **edition 2024**, but with `--edition 2021` I got ✓ `` error[E0700]: hidden type for `impl Fn(i32) -> i32` captures lifetime that does not appear in bounds ``. Edition 2024 makes return-position `impl Trait` capture **all** in-scope lifetimes by default; in older editions you had to write `+ '_` (or `+ 'a`). If you *don't* want to capture the borrow, 2024 lets you say so with **precise capturing**:
 
 ```rust
 fn keep_only_n(n: &i32) -> impl Fn(i32) -> i32 + use<> { let k = *n; move |x| x + k }
@@ -517,7 +517,7 @@ fn main() {
 }
 ```
 
-✓ It fails with `error[E0499]: cannot borrow `sc` as mutable more than once at a time`, pointing at the second `next_word` and at the later use of `a`. The function body is perfectly fine (the words really do borrow from the original string, not from the scanner). Why does the compiler complain, and what is the one-token change?
+✓ It fails with `` error[E0499]: cannot borrow `sc` as mutable more than once at a time ``, pointing at the second `next_word` and at the later use of `a`. The function body is perfectly fine (the words really do borrow from the original string, not from the scanner). Why does the compiler complain, and what is the one-token change?
 
 <details markdown="1">
 <summary>Solution</summary>

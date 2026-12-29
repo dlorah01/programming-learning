@@ -461,6 +461,7 @@ function flexReport(c) {
 // flexReport($0)   // $0 = the element selected in the Elements panel
 ```
 
+{:start="6"}
 6. **Tab order check:** press Tab and compare with the visual order whenever `order`, `*-reverse` or `reading-flow` are involved.
 
 ---
@@ -501,7 +502,7 @@ function flexReport(c) {
 
 **E10 — Frameworks.** Translate to Tailwind classes and say what an Angular component host needs: `display: flex; flex-direction: column; align-items: center; gap: 1rem; justify-content: space-between`. In which situation would `flex-wrap: wrap` plus `gap` replace a Tailwind `space-x-*` utility?
 
-<details>
+<details markdown="1">
 <summary>Self-check answers (open only after attempting)</summary>
 
 - **E1:** Main axis is vertical, reversed: the first item starts at the **bottom** and stacks upward. Cross axis horizontal with `flex-end` → right edge. Measured: (left 250, top 170), (250, 140), (250, 110).

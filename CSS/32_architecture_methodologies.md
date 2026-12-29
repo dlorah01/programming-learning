@@ -524,34 +524,34 @@ How to use it: open DevTools, inspect each button and compare the class strings 
 Predict first, then check. E1–E10 were measured in Chrome 153.
 
 **E1.** `.card__title--big { color: red }` then `.card__title { color: blue }`, and an element with both classes: what colour? And with the two rules swapped?
-<details><summary>Answer</summary>Blue; red.</details>
+<details markdown="1"><summary>Answer</summary>Blue; red.</details>
 
 **E2.** `.a { color: red }` then `.b { color: blue }`; the element has `class="b a"`. Colour?
-<details><summary>Answer</summary>Blue: the order of the classes in the attribute does not matter.</details>
+<details markdown="1"><summary>Answer</summary>Blue: the order of the classes in the attribute does not matter.</details>
 
 **E3.** `.card .title { color: blue }` then a later `.title--big { color: red }`; element `class="title title--big"` inside `.card`. Colour?
-<details><summary>Answer</summary>Blue: (0,2,0) beats (0,1,0).</details>
+<details markdown="1"><summary>Answer</summary>Blue: (0,2,0) beats (0,1,0).</details>
 
 **E4.** `.card.is-open { color: red }` then `.card { color: blue }`. Colour for `class="card is-open"`?
-<details><summary>Answer</summary>Red.</details>
+<details markdown="1"><summary>Answer</summary>Red.</details>
 
 **E5.** `.text-red { red }` then `.btn { blue }` (no layers); then with the order swapped; then with `@layer components, utilities` and `.text-red` in `utilities`, in either source order?
-<details><summary>Answer</summary>Blue; red; red.</details>
+<details markdown="1"><summary>Answer</summary>Blue; red; red.</details>
 
 **E6.** `@layer utilities { .text-red { red } }` and an unlayered `.btn { blue }`. Colour? And layered `#t { red }` vs unlayered `.x { blue }`?
-<details><summary>Answer</summary>Blue; blue. Unlayered rules win over layered ones, even over a layered id.</details>
+<details markdown="1"><summary>Answer</summary>Blue; blue. Unlayered rules win over layered ones, even over a layered id.</details>
 
 **E7.** `.text-red { red !important }` vs `.btn { blue }`; then a layered `!important` vs an unlayered `!important`?
-<details><summary>Answer</summary>Red; red (the layered `!important` wins).</details>
+<details markdown="1"><summary>Answer</summary>Red; red (the layered `!important` wins).</details>
 
 **E8.** An emulated rule `.btn[_ngcontent-a] { blue }` against a global `.m-0 { red }`, and against a layered `.text-red { red }`?
-<details><summary>Answer</summary>Blue; blue.</details>
+<details markdown="1"><summary>Answer</summary>Blue; blue.</details>
 
 **E9.** `:where(.card) .title { blue }` then a later `.title { red }`; then the order swapped?
-<details><summary>Answer</summary>Red; blue.</details>
+<details markdown="1"><summary>Answer</summary>Red; blue.</details>
 
 **E10.** A shadow root contains `<p id=in>`. Outside: `.h11 p { color: red }` and `.h11 { color: green }`. What colour is the `p`? What if the host sets `--c: red` and the shadow style says `p { color: var(--c) }`? What if outside CSS says `.h11::part(x) { color: red }` and the `p` has `part="x"`? What if an outside `!important` rule competes with an inner normal rule?
-<details><summary>Answer</summary>Green (inherited; the outside `p` rule does not reach); red; red; the inner rule wins (blue in my test).</details>
+<details markdown="1"><summary>Answer</summary>Green (inherited; the outside `p` rule does not reach); red; red; the inner rule wins (blue in my test).</details>
 
 ---
 

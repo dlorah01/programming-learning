@@ -15,9 +15,11 @@ title: "Lesson 23 — Authentication, authorization and rate limiting at the API
 1. What belongs in a gateway, and what does not?
 <details markdown="1"><summary>Answer</summary>Cross-cutting edge policy belongs there; business rules do not (Lesson 22).</details>
 
+{:start="2"}
 2. Why scope idempotency keys per tenant?
 <details markdown="1"><summary>Answer</summary>So customers cannot collide with or read each other's stored responses (Lesson 21).</details>
 
+{:start="3"}
 3. What does `429` tell a client, and how should it retry?
 <details markdown="1"><summary>Answer</summary>It sent too much. Honor Retry-After, back off with jitter, and cap attempts (Lessons 14 and 20).</details>
 

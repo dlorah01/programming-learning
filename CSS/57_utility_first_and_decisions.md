@@ -408,28 +408,28 @@ Engineering judgment throughout: none of these rows is a measurement of your tea
 Predict first, then check. E1–E8 were measured in the playground or the CLI runs.
 
 **E1.** `class={"text-" + color + "-500"}`. Is any CSS generated?
-<details><summary>Answer</summary>No: the complete string never appears (checks 2 and 5).</details>
+<details markdown="1"><summary>Answer</summary>No: the complete string never appears (checks 2 and 5).</details>
 
 **E2.** 1 000 elements reuse the same 32 utilities. Compared with 100 elements, what happens to the CSS and the markup?
-<details><summary>Answer</summary>CSS: same bytes; markup: about 10 times larger (checks 6 and 7).</details>
+<details markdown="1"><summary>Answer</summary>CSS: same bytes; markup: about 10 times larger (checks 6 and 7).</details>
 
 **E3.** `.card { @apply bg-brand }` and an element with `class="card bg-brand"`. How many background declarations are in the stylesheet?
-<details><summary>Answer</summary>Two: one in `.card`, one in the utility (check 17).</details>
+<details markdown="1"><summary>Answer</summary>Two: one in `.card`, one in the utility (check 17).</details>
 
 **E4.** `--color-brand` is overridden on a wrapper. Does `bg-[#0a6]` inside follow?
-<details><summary>Answer</summary>No (check 14).</details>
+<details markdown="1"><summary>Answer</summary>No (check 14).</details>
 
 **E5.** After a split import (theme + utilities, then your components), who wins between `.card` and a utility?
-<details><summary>Answer</summary>The component class, because layers are ordered by first appearance (checks 10 and 11).</details>
+<details markdown="1"><summary>Answer</summary>The component class, because layers are ordered by first appearance (checks 10 and 11).</details>
 
 **E6.** `class="!p-2 p-4"`: which padding?
-<details><summary>Answer</summary>The important one, `p-2` (check 18).</details>
+<details markdown="1"><summary>Answer</summary>The important one, `p-2` (check 18).</details>
 
 **E7.** Server components are required. Which option is removed first?
-<details><summary>Answer</summary>Runtime CSS-in-JS (check 21; the underlying fact is Reported).</details>
+<details markdown="1"><summary>Answer</summary>Runtime CSS-in-JS (check 21; the underlying fact is Reported).</details>
 
 **E8.** An unused `--color-unused` in `@theme`: where does it appear?
-<details><summary>Answer</summary>Nowhere in the output, unless `@theme static` (check 15).</details>
+<details markdown="1"><summary>Answer</summary>Nowhere in the output, unless `@theme static` (check 15).</details>
 
 **E9 (project; you run it).** For one real component, write down your hard constraints and weights, run the decision function with them, then build the top two options and compare size, rules and computed styles as in Lesson 56. *Not marked complete until you confirm.*
 

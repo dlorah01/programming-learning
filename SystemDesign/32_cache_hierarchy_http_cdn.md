@@ -15,9 +15,11 @@ title: "Lesson 32 — Cache hierarchy, browser, HTTP and CDN caching"
 1. Which parts of a request's latency disappear when a response comes from a local cache?
 <details markdown="1"><summary>Answer</summary>All network phases and server time for that request (Lesson 12).</details>
 
+{:start="2"}
 2. What must you write down for every denormalized copy?
 <details markdown="1"><summary>Answer</summary>Source of truth, update mechanism, acceptable staleness and repair (Lesson 25). A cache is such a copy.</details>
 
+{:start="3"}
 3. Why is tenant important in a cache key?
 <details markdown="1"><summary>Answer</summary>Otherwise one tenant can receive another's response (Lesson 23).</details>
 

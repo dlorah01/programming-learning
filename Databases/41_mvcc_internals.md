@@ -260,7 +260,7 @@ Attempt first; nothing is marked complete until you submit them.
 - **V1.** Explain MVCC in PostgreSQL in one minute.
 - **V2.** Why can `count(*)` be slow, and what are the alternatives?
 
-<details>
+<details markdown="1">
 <summary>Solutions (try the exercises first)</summary>
 
 **B1.** `xmin`: creating transaction id; `xmax`: deleting or locking transaction id (0 if none).
@@ -304,7 +304,7 @@ On a scratch schema, write a **version viewer** for a small table:
 4. Run it before and after `VACUUM`, and explain each difference.
 5. Add a note about what `pageinspect` can **not** tell you (for example whether a given session can see a version).
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **Ran in this lesson:** each ingredient separately: insert, HOT update and chain, aborted delete with the invalid bit, `FOR UPDATE` bits, hint bits, vacuum redirect. **Not run:** the combined five-row scenario, the status-classifying query, and the committed-delete case (its post-vacuum line pointer flags were not observed here). Your classification should use: `t_ctid <> (page, lp)` with `HOT_UPDATED` for an old version; `XMAX_INVALID` for aborted; `LOCK_ONLY` for locked; `XMAX_COMMITTED` without lock-only for deleted; and `lp_flags` 2 as redirect, 3 as dead, 0 as unused (flag values are from the source and documented for `heap_page_items`; I observed only `1` and `2`). Visibility for a particular session depends on its snapshot and cannot be read from the page alone.

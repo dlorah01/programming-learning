@@ -500,34 +500,34 @@ How to use it: remove `both` from `.bar`'s `animation` and watch check 19; delet
 Predict first, then check. E1–E10 were measured in Chrome 153.
 
 **E1.** `@keyframes m { 0% {left: 0} 50% {left: 100px} 100% {left: 0} }` with `animation: m 1s ease-in-out`. Value at 125 ms?
-<details><summary>Answer</summary>12.92 (the curve applies to each half), not 25.</details>
+<details markdown="1"><summary>Answer</summary>12.92 (the curve applies to each half), not 25.</details>
 
 **E2.** Same animation, but the `0%` keyframe has `animation-timing-function: linear`. Values at 125 ms and at 625 ms?
-<details><summary>Answer</summary>25 and 87.08: the first half is linear, the second half keeps `ease-in-out`.</details>
+<details markdown="1"><summary>Answer</summary>25 and 87.08: the first half is linear, the second half keeps `ease-in-out`.</details>
 
 **E3.** Base `left: 20px`, `animation: k 1s linear 1s <fill>` with `k` from 0 to 100px. Values at 500, 1500, 2500 ms for `none`, `forwards`, `backwards`, `both`?
-<details><summary>Answer</summary>`none` 20, 50, 20; `forwards` 20, 50, 100; `backwards` 0, 50, 20; `both` 0, 50, 100.</details>
+<details markdown="1"><summary>Answer</summary>`none` 20, 50, 20; `forwards` 20, 50, 100; `backwards` 0, 50, 20; `both` 0, 50, 100.</details>
 
 **E4.** `animation: k 1s linear 3 alternate` (0→100px). Value at 1250 ms? With `reverse` instead, at 250 ms?
-<details><summary>Answer</summary>75; 75.</details>
+<details markdown="1"><summary>Answer</summary>75; 75.</details>
 
 **E5.** `animation: k 1s linear 1.5 forwards`. Value after it ends?
-<details><summary>Answer</summary>50.</details>
+<details markdown="1"><summary>Answer</summary>50.</details>
 
 **E6.** `left: 10px; animation: k 1s linear` (0→100px). Value at 500 ms? With `left: 10px !important`?
-<details><summary>Answer</summary>50; 10.</details>
+<details markdown="1"><summary>Answer</summary>50; 10.</details>
 
 **E7.** `animation: k1 1s linear, k2 1s linear`, k1 0→100px, k2 200→300px. Value at 500 ms? With `animation-composition: replace, add`?
-<details><summary>Answer</summary>250; 300.</details>
+<details markdown="1"><summary>Answer</summary>250; 300.</details>
 
 **E8.** Base `left: 40px`, one 0→100px animation. At 500 ms with `replace` and with `add`?
-<details><summary>Answer</summary>50; 90.</details>
+<details markdown="1"><summary>Answer</summary>50; 90.</details>
 
 **E9.** Two animations, one on `transform: translateX(0 → 100px)`, one on `transform: translateY(0 → 100px)`. What is the transform at 500 ms? And with `translate` and `rotate` animations?
-<details><summary>Answer</summary>`matrix(1, 0, 0, 1, 0, 50)` (only the second). With `translate` and `rotate`, both apply: 50px and 45deg for a 100px and 90deg animation.</details>
+<details markdown="1"><summary>Answer</summary>`matrix(1, 0, 0, 1, 0, 50)` (only the second). With `translate` and `rotate`, both apply: 50px and 45deg for a 100px and 90deg animation.</details>
 
 **E10.** An infinite animation under emulated reduced motion with no `@media` override: how many animations does `getAnimations()` report? With `animation: none` inside the reduce query?
-<details><summary>Answer</summary>1; 0.</details>
+<details markdown="1"><summary>Answer</summary>1; 0.</details>
 
 ---
 

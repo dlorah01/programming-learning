@@ -256,7 +256,7 @@ Attempt first; nothing is marked complete until you submit them.
 - V1. How do you read a plan?
 - V2. Why is `EXPLAIN ANALYZE` dangerous on DML?
 
-<details>
+<details markdown="1">
 <summary>Solutions (try first)</summary>
 
 **B1.** Startup cost, total cost (planner units); estimated rows returned; estimated average row width in bytes.
@@ -300,7 +300,7 @@ Build a **plan-reading report** for three Meridian queries of your choice (one s
 4. Identify the single most expensive node and the first estimate that diverges.
 5. Change **one** thing (index, `ANALYZE`, `work_mem`, query rewrite) and re-measure; keep both plans.
 
-<details>
+<details markdown="1">
 <summary>Solution and explanation (try it first)</summary>
 
 **Ran in this lesson:** the cost formula checks (`orders`, `customers`), `EXPLAIN ANALYZE` on lookup, hash join and parallel plans, the sort spill comparison, the correlated-column estimate error and the `DELETE` experiment. **Not run:** the three-query report on Meridian as specified, and any single-change before/after (indexes, `ANALYZE`) apart from the sort `work_mem` pair. A good answer shows a table per query (node, estimate, actual, loops, buffers), the formula check, the first divergence with its likely cause (statistics, layout, predicate form), and a before/after comparison that changes one variable.

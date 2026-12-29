@@ -450,34 +450,34 @@ How to use it: remove the page's `:focus-visible` rule and replace it with `butt
 Predict first, then check. E1–E10 were measured in Chrome 153 (E2, E3, E6–E9 with the accessibility tree or real input outside the page).
 
 **E1.** `p::before { display: block }` with no `content`, in a 300px container: computed width? With `content: ""`?
-<details><summary>Answer</summary>`auto`; `300px`.</details>
+<details markdown="1"><summary>Answer</summary>`auto`; `300px`.</details>
 
 **E2.** `button::before { content: "★ " }` on `<button>Save</button>`: accessible name? With `content: "★ " / ""`?
-<details><summary>Answer</summary>`★ Save`; `Save`.</details>
+<details markdown="1"><summary>Answer</summary>`★ Save`; `Save`.</details>
 
 **E3.** An icon-only `<button>` with `::before { content: "✖" }`: name? With `content: "✖" / "Close"`?
-<details><summary>Answer</summary>`✖`; `Close`.</details>
+<details markdown="1"><summary>Answer</summary>`✖`; `Close`.</details>
 
 **E4.** `li::marker { color: red; background: blue }`: which applies?
-<details><summary>Answer</summary>Red applies; the background does not.</details>
+<details markdown="1"><summary>Answer</summary>Red applies; the background does not.</details>
 
 **E5.** Nested `ol` with `counter-reset: n` on each `ol`, `counter-increment: n` on each `li`, `content: counters(n, ".")`: what does the first item of the nested list under item 2 print?
-<details><summary>Answer</summary>`2.1`.</details>
+<details markdown="1"><summary>Answer</summary>`2.1`.</details>
 
 **E6.** After a mouse click on a `<button>`, which of `:focus` and `:focus-visible` match? After Tab?
-<details><summary>Answer</summary>Click: `:focus` only. Tab: both.</details>
+<details markdown="1"><summary>Answer</summary>Click: `:focus` only. Tab: both.</details>
 
 **E7.** Click a text `<input>`: `:focus-visible`?
-<details><summary>Answer</summary>Yes.</details>
+<details markdown="1"><summary>Answer</summary>Yes.</details>
 
 **E8.** An overlay with `pointer-events: none` over a div; a child button has `pointer-events: auto`, a sibling button does not. What does `elementFromPoint` return over each?
-<details><summary>Answer</summary>Over the overlay: the div below; over the `auto` button: the button; over the sibling button (which inherited `none`): the div below.</details>
+<details markdown="1"><summary>Answer</summary>Over the overlay: the div below; over the `auto` button: the button; over the sibling button (which inherited `none`): the div below.</details>
 
 **E9.** A `pointer-events: none` button: does `focus()` work? `click()`? Tab then Enter?
-<details><summary>Answer</summary>Yes, yes, and yes (focus then click); `:hover` does not match.</details>
+<details markdown="1"><summary>Answer</summary>Yes, yes, and yes (focus then click); `:hover` does not match.</details>
 
 **E10.** An open `popover="auto"` A. You open a `popover="hint"`; then another auto popover B. State of A at each step?
-<details><summary>Answer</summary>A stays open when the hint opens; A closes when B opens (and the hint closes too).</details>
+<details markdown="1"><summary>Answer</summary>A stays open when the hint opens; A closes when B opens (and the hint closes too).</details>
 
 ---
 

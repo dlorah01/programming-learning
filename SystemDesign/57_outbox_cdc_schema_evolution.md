@@ -15,9 +15,11 @@ title: "Lesson 57 — Transactional outbox, CDC and event schema evolution"
 1. Why did polling with `id > last_seen` skip a row?
 <details markdown="1"><summary>Answer</summary>IDs are assigned before commit; a lower ID can commit later (Lesson 45).</details>
 
+{:start="2"}
 2. What does an outbox make atomic?
 <details markdown="1"><summary>Answer</summary>The state change and the record of the message to publish.</details>
 
+{:start="3"}
 3. Who must tolerate duplicates?
 <details markdown="1"><summary>Answer</summary>Consumers (Lesson 52).</details>
 

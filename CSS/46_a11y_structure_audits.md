@@ -640,37 +640,37 @@ with sync_playwright() as p:
 Predict first, then check. E1–E9 were measured in Chrome 153 (E3, E4, E5 and E7 come from the probes outside the page, the rest from the playground).
 
 **E1.** Which of `display: none`, `visibility: hidden`, `opacity: 0` and the visually-hidden pattern leave the button focusable?
-<details><summary>Answer</summary>`opacity: 0` and the visually-hidden pattern (checks 2, 3, 5, 6).</details>
+<details markdown="1"><summary>Answer</summary>`opacity: 0` and the visually-hidden pattern (checks 2, 3, 5, 6).</details>
 
 **E2.** `<div hidden style="display:flex">z</div>`: what is the computed `display`?
-<details><summary>Answer</summary>`flex`: any author `display` beats the UA `display: none` (check 17).</details>
+<details markdown="1"><summary>Answer</summary>`flex`: any author `display` beats the UA `display: none` (check 17).</details>
 
 **E3.** Three links 1, 2, 3 in a `row-reverse` flex row: what is the Tab order without and with `reading-flow: flex-visual`?
-<details><summary>Answer</summary>1 2 3, then 3 2 1 (outside the page).</details>
+<details markdown="1"><summary>Answer</summary>1 2 3, then 3 2 1 (outside the page).</details>
 
 **E4.** The six-link grid with L1 at column 3 row 1 and L2 at column 1 row 2: what is the Tab order with `reading-flow: grid-columns`?
-<details><summary>Answer</summary>3 2 4 5 1 6 (outside the page).</details>
+<details markdown="1"><summary>Answer</summary>3 2 4 5 1 6 (outside the page).</details>
 
 **E5.** A button inside `<div aria-hidden="true">`: in the accessibility tree? focusable? a Tab stop?
-<details><summary>Answer</summary>Not in the tree; yes; yes (check 11 and the outside probe).</details>
+<details markdown="1"><summary>Answer</summary>Not in the tree; yes; yes (check 11 and the outside probe).</details>
 
 **E6.** `content-visibility: hidden` on a wrapper: its height with no intrinsic size and with `contain-intrinsic-size: auto 100px`?
-<details><summary>Answer</summary>0 and 100; the button inside is not focusable either way (check 8).</details>
+<details markdown="1"><summary>Answer</summary>0 and 100; the button inside is not focusable either way (check 8).</details>
 
 **E7.** A visually-hidden skip link with no `:focus` reveal receives focus. How many pixels change in the top-left 240 × 60 region? With the reveal?
-<details><summary>Answer</summary>0 and 1,362 (outside the page).</details>
+<details markdown="1"><summary>Answer</summary>0 and 1,362 (outside the page).</details>
 
 **E8.** What do `inert` and `visibility: hidden` have in common and what differs?
-<details><summary>Answer</summary>Both keep the space, are not focusable, not hit-testable and not in the tree. `inert` still paints the content and keeps it in `innerText`; `visibility: hidden` paints nothing and drops it from `innerText` (checks 3, 10).</details>
+<details markdown="1"><summary>Answer</summary>Both keep the space, are not focusable, not hit-testable and not in the tree. `inert` still paints the content and keeps it in `innerText`; `visibility: hidden` paints nothing and drops it from `innerText` (checks 3, 10).</details>
 
 **E9.** The sticky-header probe: where does the focused target end up with `scroll-padding-top: 60px` and what does a hit test at its centre return?
-<details><summary>Answer</summary>About 268px from the top in a 500px window, and the button itself; without the padding it stays at 14px and returns the header (check 22).</details>
+<details markdown="1"><summary>Answer</summary>About 268px from the top in a 500px window, and the button itself; without the padding it stays at 14px and returns the header (check 22).</details>
 
 **E10 (audit).** Run `a11yStructureReport` on `<div aria-hidden="true"><a href="#x">a</a></div><div hidden style="display:flex">z</div>`.
-<details><summary>Answer</summary>`ariaHiddenTabbable: 1` (the link) and `hiddenButShown: 1` (the `hidden` div shown by `display: flex`); every other count is 0 (measured by calling the audit on a shadow root in the playground page).</details>
+<details markdown="1"><summary>Answer</summary>`ariaHiddenTabbable: 1` (the link) and `hiddenButShown: 1` (the `hidden` div shown by `display: flex`); every other count is 0 (measured by calling the audit on a shadow root in the playground page).</details>
 
 **E11 (design).** A mobile menu slides in from the left. Choose how it is hidden when closed, how its items are kept out of Tab and the tree, and what you test.
-<details><summary>Suggested answer (judgment)</summary>`visibility: hidden` with a delayed transition (or `hidden` toggled by script, or `inert`), so the closed items are neither tabbable nor in the tree; never `opacity: 0` or an off-screen `transform` alone; test by Tabbing with the menu closed, with the menu open (focus moves in, Escape closes), and with the audit.</details>
+<details markdown="1"><summary>Suggested answer (judgment)</summary>`visibility: hidden` with a delayed transition (or `hidden` toggled by script, or `inert`), so the closed items are neither tabbable nor in the tree; never `opacity: 0` or an off-screen `transform` alone; test by Tabbing with the menu closed, with the menu open (focus moves in, Escape closes), and with the audit.</details>
 
 *Not confirmed:* none of these are marked completed in the roadmap until you say so.
 

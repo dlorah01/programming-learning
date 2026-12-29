@@ -34,6 +34,7 @@ No new theory. You will recall the phase, diagnose a flawed design, simplify it 
 5. The new model from the concepts of another model.
 </details>
 
+{:start="6"}
 6. What is hard about the Strangler Fig pattern?
 7. What must you show with a materialized view?
 8. Why can a cell design still fail as a whole?
@@ -44,6 +45,7 @@ No new theory. You will recall the phase, diagnose a flawed design, simplify it 
 
 <details markdown="1"><summary>Answers 6–12</summary>
 
+{:start="6"}
 6. Data: ownership, synchronization and rollback.
 7. Its age.
 8. Something shared by all cells.

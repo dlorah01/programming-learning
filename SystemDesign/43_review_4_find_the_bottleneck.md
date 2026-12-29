@@ -19,21 +19,27 @@ No new theory. You will quantify a system's limits, find which one binds, and de
 1. A pool of 8, each query 25 ms. Upper bound on queries per second?
 <details markdown="1"><summary>Answer</summary>8 / 0.025 = 320 (Lesson 40).</details>
 
+{:start="2"}
 2. 3 ms of synchronous CPU per request on one event loop. Upper bound?
 <details markdown="1"><summary>Answer</summary>About 333 requests/s per process (Lessons 39 and 40).</details>
 
+{:start="3"}
 3. Why can a least-requests balancer favor a broken instance?
 <details markdown="1"><summary>Answer</summary>Failing fast keeps its in-flight count low (Lesson 37).</details>
 
+{:start="4"}
 4. What must happen before an instance stops accepting connections?
 <details markdown="1"><summary>Answer</summary>The balancer should stop sending to it (Lesson 38).</details>
 
+{:start="5"}
 5. Why can a closed-model load test look healthy during stalls?
 <details markdown="1"><summary>Answer</summary>Waiting users stop sending, so affected requests are never generated (Lesson 41).</details>
 
+{:start="6"}
 6. What does a lease-based limiter give up?
 <details markdown="1"><summary>Answer</summary>Exactness: tokens can be stranded or spent later (Lesson 42).</details>
 
+{:start="7"}
 7. Why does autoscaling not absorb a sudden spike?
 <details markdown="1"><summary>Answer</summary>Detection and instance start take time (Lesson 39).</details>
 

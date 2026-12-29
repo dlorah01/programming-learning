@@ -499,7 +499,7 @@ What you should see: the first two flex containers overflow their blue border (t
 
 **E10 — Survive text spacing.** A card has `height: 120px; overflow: hidden` and a translated, longer title. (a) What breaks when a user applies the WCAG text-spacing values? (b) Rewrite with `min-height` and `lh`. (c) Give the Tailwind classes for: balanced heading, pretty paragraph, ellipsis row, 3-line clamp, anywhere-breaking cell. (d) Where must `lang` be set in a Next.js app and in an Angular app for `hyphens: auto`?
 
-<details>
+<details markdown="1">
 <summary><strong>Self-check answers</strong></summary>
 
 - **E1:** `1.5` → **48px**; `150%` → **24px**; `1.5em` → **24px**; `normal` → `normal`. Use unitless `1.5` (or similar) on `body`: it's recomputed per element so headings and small text keep proportional leading.

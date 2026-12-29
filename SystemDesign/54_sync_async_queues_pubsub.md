@@ -15,9 +15,11 @@ title: "Lesson 54 — Sync vs async, queues, pub/sub and delivery guarantees"
 1. What makes redelivery harmless?
 <details markdown="1"><summary>Answer</summary>Recording the message and applying the effect atomically, or a naturally idempotent effect (Lesson 52).</details>
 
+{:start="2"}
 2. What is the bound on waiting work in a stable system?
 <details markdown="1"><summary>Answer</summary>L = λ × W (Lesson 40).</details>
 
+{:start="3"}
 3. Why is writing to the database and then publishing unsafe?
 <details markdown="1"><summary>Answer</summary>A crash between them loses the message; use an outbox.</details>
 

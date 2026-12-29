@@ -15,9 +15,11 @@ title: "Lesson 28 — Replication, read replicas, failover, backup and recovery"
 1. What does durability not protect against?
 <details markdown="1"><summary>Answer</summary>A bad DELETE, or loss of the only storage (Lesson 27).</details>
 
+{:start="2"}
 2. What is the write-ahead log?
 <details markdown="1"><summary>Answer</summary>The ordered record of changes, made durable before data pages are (Lesson 26).</details>
 
+{:start="3"}
 3. 99.9% availability allows roughly how much downtime in a 30-day month?
 <details markdown="1"><summary>Answer</summary>About 43 minutes (Lesson 2).</details>
 

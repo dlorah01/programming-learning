@@ -15,9 +15,11 @@ title: "Lesson 12 — HTTP/1.1, HTTP/2, HTTP/3, TLS and certificates"
 1. Which round trips does a cold HTTPS request pay before your server does any work?
 <details markdown="1"><summary>Answer</summary>DNS (if not cached), the TCP handshake, then the TLS handshake. The request itself costs one more (Lesson 11).</details>
 
+{:start="2"}
 2. What does a TCP acknowledgement prove?
 <details markdown="1"><summary>Answer</summary>That the peer's kernel received the bytes, not that the application processed them.</details>
 
+{:start="3"}
 3. What is head-of-line blocking in TCP?
 <details markdown="1"><summary>Answer</summary>A lost segment holds back all later bytes until it is retransmitted, because delivery is ordered.</details>
 

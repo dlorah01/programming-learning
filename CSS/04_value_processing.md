@@ -445,7 +445,7 @@ What background does `<button class="btn plain">` get from just the layered `sta
 
 **E10 (interleaving, L02–L03).** `p { color: red !important }` in an author sheet; `p.note { color: revert }` in the author sheet. What is the computed `color` of `<p class="note">`? (Think: which declaration wins the cascade, then what does the winning *keyword* do?)
 
-<details>
+<details markdown="1">
 <summary><strong>Self-check answers (attempt first)</strong></summary>
 
 - **E1:** `font-size: 30px` (1.5rem × 20), `padding-left: 30px` (1em of own 30px), `margin-left: 40px` (2rem × 20).

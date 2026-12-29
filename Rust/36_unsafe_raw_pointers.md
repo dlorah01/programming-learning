@@ -415,7 +415,7 @@ fn split_at_mut(v: &mut [i32], mid: usize) -> (&mut [i32], &mut [i32]) {
 fn main() { let mut a = [1, 2, 3, 4]; let (l, r) = split_at_mut(&mut a, 2); l[0] = r[0]; println!("{a:?}"); }
 ```
 
-with `error[E0499]: cannot borrow `*v` as mutable more than once at a time`. The borrow checker can't see that the halves are disjoint; the *reasoning* (`mid <= len` makes the ranges disjoint) is exactly an unsafe contract. The standard library solves it once, with `unsafe`, inside `split_at_mut`; `rawlab::split_at_mut_checked` shows how, and §9 implements it.
+with `` error[E0499]: cannot borrow `*v` as mutable more than once at a time ``. The borrow checker can't see that the halves are disjoint; the *reasoning* (`mid <= len` makes the ranges disjoint) is exactly an unsafe contract. The standard library solves it once, with `unsafe`, inside `split_at_mut`; `rawlab::split_at_mut_checked` shows how, and §9 implements it.
 
 ---
 

@@ -974,84 +974,98 @@ Answers are collapsed.
 Clarify inputs and edge cases, work examples, state the brute force and its complexity, find the bottleneck, name the structure that removes it, say the plan, code in small functions, trace examples, then give complexity and trade-offs.
 </details>
 
+{:start="2"}
 2. **Design an LRU cache.**
 <details markdown="1"><summary>Answer</summary>
 
 A hash map from key to a node in a doubly linked list, most recent at the head. `get` moves the node to the head; `put` inserts at the head and, when full, removes the tail. Both O(1). In Rust, store nodes in a `Vec` and link by index, reusing the evicted slot.
 </details>
 
+{:start="3"}
 3. **Why is `(lo + hi) / 2` a bug and what replaces it?**
 <details markdown="1"><summary>Answer</summary>
 
 The sum can overflow. Use `lo + (hi - lo) / 2`, which stays in range because `lo <= hi`.
 </details>
 
+{:start="4"}
 4. **How do you detect a cycle in a directed graph?**
 <details markdown="1"><summary>Answer</summary>
 
 Kahn's algorithm: if the topological order has fewer nodes than the graph, there is a cycle. Or a depth-first search with three colors (unvisited, in progress, done): an edge to an in-progress node is a cycle.
 </details>
 
+{:start="5"}
 5. **When does Dijkstra fail?**
 <details markdown="1"><summary>Answer</summary>
 
 With negative edge weights, because a settled node's distance can later be improved. Use Bellman-Ford (O(n·e)) or, for DAGs, relax in topological order.
 </details>
 
+{:start="6"}
 6. **Merge overlapping intervals and give the complexity.**
 <details markdown="1"><summary>Answer</summary>
 
 Sort by start, then sweep, extending the last interval when the next start is at most its end. O(n log n) for the sort, O(n) for the sweep.
 </details>
 
+{:start="7"}
 7. **Greedy or dynamic programming for coin change?**
 <details markdown="1"><summary>Answer</summary>
 
 Greedy is correct only for special coin systems (such as US coins). For arbitrary coins, such as `[1, 3, 4]` and amount 6, greedy gives 3 coins and the optimum is 2. Use DP over amounts: O(amount · coins).
 </details>
 
+{:start="8"}
 8. **How do you select the k largest of n items?**
 <details markdown="1"><summary>Answer</summary>
 
 A min-heap of size k: O(n log k) time, O(k) space. Sorting is O(n log n). Quickselect gives expected O(n) but mutates and has a worst case; mention it.
 </details>
 
+{:start="9"}
 9. **Union-find: what do path compression and union by size give you?**
 <details markdown="1"><summary>Answer</summary>
 
 Nearly constant amortized time per operation (inverse Ackermann). Neither changes any answer, only speed, so tests of behavior cannot detect their absence.
 </details>
 
+{:start="10"}
 10. **How would you test a function you just wrote, with no framework?**
 <details markdown="1"><summary>Answer</summary>
 
 Trace a normal and an edge example, name each loop's invariant, and propose a brute-force oracle compared on random small inputs, plus exhaustive small cases for boundary-heavy logic.
 </details>
 
+{:start="11"}
 11. **Why use `BTreeMap` or sorting in output code?**
 <details markdown="1"><summary>Answer</summary>
 
 `HashMap` iteration order is unspecified and randomized per run; deterministic output is easier to test and to reproduce.
 </details>
 
+{:start="12"}
 12. **Explain `Send` and `Sync` and give a type that lacks each.**
 <details markdown="1"><summary>Answer</summary>
 
 `Send`: ownership can move to another thread. `Sync`: `&T` can be shared between threads. `Rc<T>` is neither. `Cell<T>` and `RefCell<T>` are `Send` (if `T` is) but not `Sync`. `MutexGuard` is `Sync` (if `T` is) but not `Send`.
 </details>
 
+{:start="13"}
 13. **A function returns `Option` in one place and panics in another. How do you decide?**
 <details markdown="1"><summary>Answer</summary>
 
 Absence the caller should expect is `Option`; failure the caller can handle differently by cause is `Result`; a violated invariant (a bug) is a panic. Document preconditions either way.
 </details>
 
+{:start="14"}
 14. **Tell me about a project you built and what you would change.**
 <details markdown="1"><summary>Answer</summary>
 
 Use the shape: situation, decision and the alternatives you rejected, result with a number, and one thing you would do differently. Pick a project with a real failure and say exactly what you did yourself.
 </details>
 
+{:start="15"}
 15. **What is your approach to a take-home or capstone project?**
 <details markdown="1"><summary>Answer</summary>
 
