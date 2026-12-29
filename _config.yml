@@ -1,15 +1,15 @@
 # Site settings — this is the project-wide hub/landing page.
-# Each track (JavaScript/, Python/, TypeScript/, Rust/) is its own independent
+# Each track (JavaScript/, Python/, TypeScript/, Rust/, ...) is its own independent
 # Jekyll site with its own _config.yml and index.md, meant to be served
 # from inside that folder for the fullest themed experience. This root
 # config only builds the landing page at index.md, which links out to
-# all four.
+# all of them.
 title: "Programming Learning"
 description: >-
-  A personal, systems-based programming mastery library. Four
-  curricula — JavaScript, Python, TypeScript, Rust — each hand-built chapter
-  by chapter, from language internals to production and interview-level
-  synthesis.
+  A personal, systems-based programming mastery library. Curricula
+  on JavaScript, Python, TypeScript, Rust, CSS, Databases and System Design,
+  each hand-built chapter by chapter, from internals to production and
+  interview-level synthesis.
 lang: en
 
 theme: jekyll-theme-cayman

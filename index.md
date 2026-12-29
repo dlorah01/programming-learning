@@ -53,6 +53,13 @@ Pick a track below to jump into its roadmap and chapters.
   <span class="lang-status complete">Complete</span>
 </a>
 
+<a class="lang-card" href="SystemDesign">
+  <span class="lang-badge sd">SD</span>
+  <p class="lang-name">System Design</p>
+  <p class="lang-meta">123 lessons · fundamentals to Staff-level architecture · case studies &amp; mock interviews</p>
+  <span class="lang-status complete">Complete</span>
+</a>
+
 </div>
 
 ---
