@@ -1,14 +1,22 @@
 ---
 ---
-/* Dark reader for the hub, track indexes and lessons. Markup: _layouts/default.html. */
+/* Reader for the hub, track indexes and lessons, dark or light. Markup: _layouts/default.html. */
 
 :root {
   --bg: #161310; --panel: #1e1a15; --up: #29241d; --line: #39322a;
   --ink: #e6dccb; --strong: #f6ecdb; --dim: #b0a593;
   --amber: #e0a05f; --teal: #74c0b1; --accent: var(--amber);
+  --out: #110f0c; --hover: #a3dccf;
   --fs: 17px;
   --sans: 'IBM Plex Sans', system-ui, sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+[data-theme="light"] {
+  --bg: #fbf7ef; --panel: #f3ecdf; --up: #e8dfce; --line: #d6cab5;
+  --ink: #3a3127; --strong: #1f1912; --dim: #6b5f4f;
+  --amber: #96591b; --teal: #1f6f62;
+  --out: #ebe2d2; --hover: #14493f;
 }
 
 /* Accent per track */
@@ -19,6 +27,15 @@
 [data-track="CSS"] { --accent: #91a5ee; }
 [data-track="Databases"] { --accent: #86b0cf; }
 [data-track="SystemDesign"] { --accent: #b79be3; }
+[data-theme="light"] {
+  [data-track="JavaScript"] { --accent: #77600a; }
+  [data-track="Python"] { --accent: #2b6394; }
+  [data-track="TypeScript"] { --accent: #2f5fa8; }
+  [data-track="Rust"] { --accent: #9a4a22; }
+  [data-track="CSS"] { --accent: #4a56b0; }
+  [data-track="Databases"] { --accent: #35637f; }
+  [data-track="SystemDesign"] { --accent: #6f4aa8; }
+}
 
 * { box-sizing: border-box; min-width: 0; }
 html { scroll-padding-top: 80px; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
@@ -28,6 +45,7 @@ button:hover { background: var(--up); }
 :focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
 [hidden] { display: none !important; }
 kbd { font: 13px var(--mono); color: var(--dim); }
+[data-theme="light"] body { color-scheme: light; }
 .sq { min-width: 40px; flex: none; }
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 12px; top: 12px; z-index: 30; background: var(--ink); color: var(--bg); padding: 10px; }
@@ -41,6 +59,7 @@ kbd { font: 13px var(--mono); color: var(--dim); }
 #back { color: var(--teal); border: 1px solid var(--line); }
 #find { flex: 1; max-width: 400px; margin: 0 auto; background: var(--panel); border: 1px solid var(--line); color: var(--dim); display: flex; justify-content: space-between; align-items: center; padding: 0 12px; white-space: nowrap; overflow: hidden; }
 #burger { display: none; }
+#theme { padding: 0 10px; flex: none; }
 
 /* Three columns: lessons, text, outline */
 .read { display: grid; grid-template-columns: 290px minmax(0, 1fr) 240px; max-width: 1480px; margin: auto; }
@@ -69,7 +88,7 @@ article h2 { font-size: 1.5em; line-height: 1.25; font-weight: 600; margin: 2.3e
 article h3 { font-size: 1.2em; line-height: 1.35; font-weight: 600; margin: 2em 0 .5em; color: var(--strong); }
 article h4, article h5 { font-size: 1.03em; font-weight: 600; margin: 1.6em 0 .4em; color: var(--strong); }
 article a { color: var(--teal); text-underline-offset: 4px; text-decoration-thickness: 1px; }
-article a:hover { color: #a3dccf; }
+article a:hover { color: var(--hover); }
 article a.done::after { content: ' ✓'; }
 article strong { color: var(--strong); font-weight: 600; }
 article li { margin: .4em 0; }
@@ -91,7 +110,7 @@ article th, article td { padding: 10px 14px; border-bottom: 1px solid var(--line
 .box > div.highlighter-rouge, .box .highlight { margin: 0; background: none; }
 pre { margin: 0; overflow-x: auto; font: .86em/1.65 var(--mono); tab-size: 4; }
 .box pre, article pre { padding: 16px 18px; }
-.out { border-top: 1px solid var(--line); background: #110f0c; padding: 14px 18px; font: 14px/1.7 var(--mono); color: var(--teal); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 420px; overflow: auto; }
+.out { border-top: 1px solid var(--line); background: var(--out); padding: 14px 18px; font: 14px/1.7 var(--mono); color: var(--teal); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 420px; overflow: auto; }
 .out .err { color: #ee9a8c; }
 .out .note { color: var(--dim); }
 .dia { padding: 18px; overflow-x: auto; text-align: center; }
@@ -110,6 +129,22 @@ pre { margin: 0; overflow-x: auto; font: .86em/1.65 var(--mono); tab-size: 4; }
   .gd { color: #ee9a8c; }
   .gi { color: #a9c98f; }
 }
+[data-theme="light"] {
+  .out .err { color: #a3321f; }
+  .highlight {
+    .c, .c1, .cm, .cs, .cd, .ch, .cp { color: #6f6351; }
+    .k, .kd, .kn, .kr, .kc, .kp, .ow, .nt { color: #9b3545; }
+    .kt, .nc, .nn, .no, .ne { color: #7a5a00; }
+    .s, .s1, .s2, .sb, .sc, .sh, .sx, .se, .si, .dl, .sr, .ss { color: #436321; }
+    .m, .mi, .mf, .mh, .mb, .mo, .il { color: #96501b; }
+    .nf, .fm, .nb, .bp, .nd { color: #1f6480; }
+    .na, .nl, .py, .nv, .vi { color: #6a4a9c; }
+    .o, .p { color: #5c5142; }
+    .err { color: inherit; }
+    .gd { color: #a3321f; }
+    .gi { color: #436321; }
+  }
+}
 
 /* Collapsible answers; the ones holding answers get review buttons */
 details { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; margin: 24px 0; padding: 0 20px; }
@@ -122,13 +157,13 @@ summary small { display: block; margin-left: 18px; font-size: 14px; font-weight:
 details .box { background: var(--bg); }
 .marks { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px -20px 0; padding: 14px 20px; border-top: 1px solid var(--line); font-size: 15.5px; }
 .marks button, .marks a { display: inline-flex; align-items: center; min-height: 40px; border: 1px solid var(--line); border-radius: 7px; padding: 0 18px; text-decoration: none; color: var(--ink); }
-.marks .y.on { background: var(--teal); border-color: var(--teal); color: #10201c; }
-.marks .n.on { background: var(--amber); border-color: var(--amber); color: #21160b; }
+.marks .y.on { background: #74c0b1; border-color: #74c0b1; color: #10201c; }
+.marks .n.on { background: #e0a05f; border-color: #e0a05f; color: #21160b; }
 
 /* End of lesson */
 #end { display: grid; gap: 14px; margin-top: 60px; }
 #done { border: 1px solid var(--teal); color: var(--teal); min-height: 50px; font-weight: 500; }
-#done.on { background: var(--teal); color: #10201c; }
+#done.on { background: #74c0b1; color: #10201c; }
 .pn { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .pn a { overflow-wrap: anywhere; border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; line-height: 1.4; color: var(--ink); text-decoration: none; }
 .pn a:hover { background: var(--panel); }
@@ -158,7 +193,7 @@ dialog::backdrop { background: rgba(8, 7, 6, .79); }
 .hub h1 { margin-bottom: 12px; }
 .hub article > p { max-width: 68ch; color: var(--dim); }
 .hub h2 { margin: 1.8em 0 .5em; }
-#resume a { display: flex; align-items: center; justify-content: space-between; gap: 18px; background: var(--amber); color: #21160b; padding: 20px 24px; border-radius: 12px; margin: 30px 0; text-decoration: none; line-height: 1.5; }
+#resume a { display: flex; align-items: center; justify-content: space-between; gap: 18px; background: #e0a05f; color: #21160b; padding: 20px 24px; border-radius: 12px; margin: 30px 0; text-decoration: none; line-height: 1.5; }
 #resume a:hover { background: #ecb072; }
 #resume b { display: block; font-size: 21px; line-height: 1.3; }
 .lang-grid { margin: 32px 0; border-bottom: 1px solid var(--line); }
@@ -197,6 +232,12 @@ article .lang-card { color: inherit; text-decoration: none; }
   .lang-card .count { grid-column: 3; }
   .lang-card .meter { grid-column: 1 / -1; grid-row: 3; margin-top: 12px; }
 }
-@media (max-width: 480px) { #home { font-size: 14.5px; line-height: 1.2; padding: 0 6px; } }
+@media (max-width: 480px) {
+  .top #home { flex: 0 1 auto; font-size: 14.5px; line-height: 1.2; padding: 0 6px; }
+  #find { flex: none; width: 44px; margin: 0 0 0 auto; padding: 0; justify-content: center; }
+  #find span { font-size: 0; } /* keeps the button's name for screen readers */
+  #find span::before { content: ''; display: block; width: 12px; height: 12px; border: 2px solid var(--ink); border-radius: 50%; }
+  #find span::after { content: ''; display: block; width: 7px; height: 2px; margin: 0 0 0 10px; background: var(--ink); transform: rotate(45deg); }
+}
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 @media print { .top, #nav, aside, #end, .tools, .marks { display: none !important; } .read { display: block; } }
