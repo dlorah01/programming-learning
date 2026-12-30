@@ -200,7 +200,7 @@ These fit `n = min(count, floor((W + gap) / (width + gap)))` with the columns th
 |---|---|
 | Logical properties and values | explorer: Baseline Widely available since 2024-03-20; Chrome 89 (core). web.dev: Chromium 69 shipped the base properties, 87 the shorthands and offsets |
 | `writing-mode` | explorer: Widely available since 2019-09-27; MDN: since March 2017, with some parts varying |
-| `writing-mode: sideways-rl`, `sideways-lr` | caniuse lists Edge supported from 132; a WebKit bug for them was still open in a 2020 comment, **current Safari status not verified**. Chrome 153 parses both (measured) |
+| `writing-mode: sideways-rl`, `sideways-lr` | Chrome/Edge 132, Firefox 43, Safari 18.4. Chrome 153 parses both (measured) |
 | `text-orientation` | explorer: Widely available since 2023-03-16; MDN: across browsers since September 2020 (the two sources differ) |
 | `:dir()` | Baseline Widely available since 2026-06-07 (Chrome 120, Firefox 49, Safari 16.4) |
 | `<bdi>` | MDN: Baseline Widely available since January 2020 |
