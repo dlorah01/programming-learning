@@ -258,4 +258,4 @@ function computeExpensive(el) {
 
 ---
 
-**Next:** Chapter 8 — Modules (CommonJS vs. ES Modules, dynamic imports, tree shaking). Say **"next"** when ready.
+**Next:** Chapter 8 — Modules (CommonJS vs. ES Modules, dynamic imports, tree shaking).

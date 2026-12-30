@@ -566,4 +566,4 @@ function factorialTCO(n, acc = 1) {
 
 ---
 
-**Next:** Chapter 4 — Objects & Prototypes (property descriptors, the prototype chain, `Object.create`, `Proxy`/`Reflect`). This is where "everything in JS is an object" gets its real mechanical explanation. Say **"next"** when ready.
+**Next:** Chapter 4 — Objects & Prototypes (property descriptors, the prototype chain, `Object.create`, `Proxy`/`Reflect`). This is where "everything in JS is an object" gets its real mechanical explanation.

@@ -76,7 +76,7 @@ Lessons stay plain Markdown. Don't put styling, scripts or layout HTML in them; 
 - Put `</details>` on its own line. The layout repairs one-line ones, which kramdown leaves open.
 - Don't print the answer next to the question. Answers must follow from the lesson, and their code must be run before publishing.
 - Saved marks are keyed by file and card position, so add new cards after existing ones when possible; inserting one earlier shifts the marks. Progress and marks live in each browser (`localStorage`, `pl:*`).
-- JavaScript, Rust, CSS, Databases and SystemDesign have cards. Python and TypeScript don't yet.
+- Every track has cards. The TypeScript exercises reference (`17_exercises_reference.md`) is plain worked answers on purpose, and Python's `21_answer_key_00_18.md` only links to each module's solutions.
 
 ## Checking and publishing
 

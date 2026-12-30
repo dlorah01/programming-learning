@@ -257,4 +257,4 @@ async function broken() {
 
 ---
 
-**Next:** Chapter 10 — Advanced / Metaprogramming (Symbols, iterators/iterables, generators as iterators, deeper Proxy/Reflect patterns, the decorators proposal). Say **"next"** when ready.
+**Next:** Chapter 10 — Advanced / Metaprogramming (Symbols, iterators/iterables, generators as iterators, deeper Proxy/Reflect patterns, the decorators proposal).

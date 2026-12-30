@@ -31,7 +31,7 @@ type TypeName<T> =
 ```
 Each branch tests in order; the first match wins — structurally similar to the overload-resolution "first match" rule from Ch. 4.3, a nice pattern-recognition callback for interviews.
 
-**Real-world use cases.** The entire mechanism behind `Exclude`, `Extract`, `NonNullable`, `ReturnType`, `Parameters`, `Awaited` (all Ch. 10) — conditional types are how TS's most commonly used utility types are actually implemented under the hood, not special compiler magic beyond this one construct plus `infer` (§8.2).
+**Real-world use cases.** The entire mechanism behind `Exclude`, `Extract`, `ReturnType`, `Parameters`, `Awaited` (all Ch. 10) — conditional types are how TS's most commonly used utility types are actually implemented under the hood, not special compiler magic beyond this one construct plus `infer` (§8.2).
 
 **Good practices.** Reach for a conditional type when you need the *shape of the output type to depend on the shape of the input type* — if the output shape is fixed regardless of input, you don't need conditionals, just plain generics (Ch. 6).
 **Bad practices.** Building deeply nested conditional-type ladders for logic that would be clearer (and equally correct) as a small set of separate, named type aliases composed together — readability matters for types too.
@@ -40,9 +40,32 @@ Each branch tests in order; the first match wins — structurally similar to the
 **Performance.** Deeply chained/nested conditional types are one of the primary drivers of slow `tsc` builds in advanced type-level code — each branch potentially requires a fresh assignability check, and this compounds across generic instantiations.
 
 ### Interview Q&A — §8.1
-**Junior:** Q: What does `T extends U ? X : Y` mean? A: A type-level conditional — if `T` is assignable to `U`, the type resolves to `X`; otherwise it resolves to `Y`.
-**Mid:** Q: Why doesn't `type IsString<T> = T extends string ? true : false` "evaluate" when you look at its raw declaration? A: Because `T` is an unresolved generic type parameter at the declaration site — the conditional is deferred until the type is instantiated with a concrete type argument, at which point the checker can actually perform the assignability check and pick a branch.
-**Senior:** Q: Why are deeply chained conditional types described as a common compile-time performance concern? A: Each branch requires the checker to perform a real assignability check (itself potentially expensive for large/structural types, Ch. 3.1), and these checks compound across every generic instantiation site that uses the conditional type — in large codebases with many call sites and complex input types, this can measurably slow the overall build, which is why senior engineers profile and simplify hot, widely-used conditional-type utilities.
+- *Junior:* What does `T extends U ? X : Y` mean?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  A type-level conditional — if `T` is assignable to `U`, the type resolves to `X`; otherwise it resolves to `Y`.
+
+  </details>
+
+- *Mid:* Why doesn't `type IsString<T> = T extends string ? true : false` "evaluate" when you look at its raw declaration?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Because `T` is an unresolved generic type parameter at the declaration site — the conditional is deferred until the type is instantiated with a concrete type argument, at which point the checker can actually perform the assignability check and pick a branch.
+
+  </details>
+
+- *Senior:* Why are deeply chained conditional types described as a common compile-time performance concern?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Each branch requires the checker to perform a real assignability check (itself potentially expensive for large/structural types, Ch. 3.1), and these checks compound across every generic instantiation site that uses the conditional type — in large codebases with many call sites and complex input types, this can measurably slow the overall build, which is why senior engineers profile and simplify hot, widely-used conditional-type utilities.
+
+  </details>
 
 ---
 
@@ -66,28 +89,60 @@ type MyReturnType<T> = T extends (...args: any[]) => infer R ? R : never;
 type MyParameters<T> = T extends (...args: infer P) => any ? P : never;
 type UnwrapPromise<T> = T extends Promise<infer U> ? U : T;
 ```
-These are (close to) the actual implementations of the built-in `ReturnType`, `Parameters`, and part of `Awaited` (Ch. 10) — `infer` is precisely the mechanism that makes them possible.
+These are close to the actual implementations of the built-in `ReturnType` and `Parameters`, and a simplified `Awaited` (Ch. 10) — `infer` is precisely the mechanism that makes them possible.
 
 **Real-world use cases.** Extracting function return/parameter types for wrapper/decorator utilities, unwrapping `Promise<T>` for async utility types, extracting array element types, extracting the first/rest of a tuple (Ch. 6.6's `Head`/`Tail`), parsing structure out of template literal types (Ch. 9).
 
 **Good practices.** Name `infer` variables meaningfully (`infer ElementType` reads far better than `infer U` in non-trivial utilities) — type-level code benefits from the same naming discipline as value-level code.
 **Bad practices.** Stacking many `infer` positions in a single conditional without intermediate named types when the pattern is genuinely complex — hurts both readability and error messages.
 **Common mistakes.** Expecting `infer` to work outside a conditional type's `extends` clause — it's *only* valid syntax there; it's not a general-purpose type-level "capture" operator usable anywhere.
-**Edge case.** Multiple `infer` occurrences of the *same* variable name at different structural positions constrain each other — the checker attempts to find a single type consistent with all occurrences, which can produce a union or an error depending on how conflicting the positions are, an advanced/tricky area worth testing explicitly rather than assuming.
+**Edge case.** Multiple `infer` occurrences of the *same* variable name at different structural positions constrain each other — the checker attempts to find a single type consistent with all occurrences, and the position decides how: `T extends { a: infer U; b: infer U } ? U : never` applied to `{ a: string; b: number }` gives `string | number` (covariant positions), while the same variable in two parameter positions gives the intersection of the candidates.
 **Performance.** Same cost profile as conditional types generally — `infer`-heavy pattern matching over large/recursive structures compounds with the recursive-type cost concerns in §8.5.
 
 ### Interview Q&A — §8.2
-**Junior:** Q: What does `infer U` do inside `T extends SomeShape<infer U> ? U : never`? A: Captures whatever type fills that structural position in `T` (if `T` matches the shape), binding it to `U` for use in the true branch.
-**Mid:** Q: Can `infer` be used outside a conditional type's `extends` clause? A: No — `infer` is only valid syntax within the `extends` clause of a conditional type; it's a pattern-matching construct specific to that context, not a general type-capture keyword.
-**Senior:** Q: How does variance affect what type `infer` produces when the same `infer` variable appears in multiple positions, e.g., in a function type with multiple parameters of the same inferred type? A: The checker considers the position's variance (Ch. 3.5/3.6) — covariant positions (like multiple possible return types across a union) tend to combine inferred candidates into a union, while contravariant positions (like function parameters) tend to combine into an intersection, mirroring the general rule that consuming positions want the narrowest-safe (intersected) type and producing positions want the widest-safe (unioned) type.
-**FAANG/tricky:** Q: Write a conditional type that extracts the resolved type of a `Promise`, but only unwraps *one* level (doesn't recursively unwrap nested promises) — then explain why real `Awaited<T>` needs to be recursive instead. A: `type UnwrapOnce<T> = T extends Promise<infer U> ? U : T;` — this only peels one layer, so `UnwrapOnce<Promise<Promise<number>>>` gives `Promise<number>`, not `number`. Real `Awaited<T>` (Ch. 10) must recursively re-apply itself to the inferred `U` (`T extends Promise<infer U> ? Awaited<U> : T`) to correctly model how `await` on a promise-of-a-promise fully unwraps in real JS semantics — directly motivating recursive conditional types (§8.5).
+- *Junior:* What does `infer U` do inside `T extends SomeShape<infer U> ? U : never`?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Captures whatever type fills that structural position in `T` (if `T` matches the shape), binding it to `U` for use in the true branch.
+
+  </details>
+
+- *Mid:* Can `infer` be used outside a conditional type's `extends` clause?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  No — `infer` is only valid syntax within the `extends` clause of a conditional type; it's a pattern-matching construct specific to that context, not a general type-capture keyword.
+
+  </details>
+
+- *Senior:* How does variance affect what type `infer` produces when the same `infer` variable appears in multiple positions, e.g., in a function type with multiple parameters of the same inferred type?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  The checker considers the position's variance (Ch. 3.5/3.6) — covariant positions (like multiple possible return types across a union) tend to combine inferred candidates into a union, while contravariant positions (like function parameters) tend to combine into an intersection, mirroring the general rule that consuming positions want the narrowest-safe (intersected) type and producing positions want the widest-safe (unioned) type.
+
+  </details>
+
+- *FAANG/tricky:* Write a conditional type that extracts the resolved type of a `Promise`, but only unwraps *one* level (doesn't recursively unwrap nested promises) — then explain why real `Awaited<T>` needs to be recursive instead.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `type UnwrapOnce<T> = T extends Promise<infer U> ? U : T;` — this only peels one layer, so `UnwrapOnce<Promise<Promise<number>>>` gives `Promise<number>`, not `number`. Real `Awaited<T>` (Ch. 10) must recursively re-apply itself to the inferred `U` (`T extends Promise<infer U> ? Awaited<U> : T`) to correctly model how `await` on a promise-of-a-promise fully unwraps in real JS semantics — directly motivating recursive conditional types (§8.5).
+
+  </details>
 
 **Predict the inferred type / debugging exercise**
 ```ts
 type FirstArg<T> = T extends (arg: infer A, ...rest: any[]) => any ? A : never;
 type X = FirstArg<(name: string, age: number) => void>; // string
-type Y = FirstArg<() => void>;                            // never — no first arg to infer
+type Y = FirstArg<() => void>;                            // unknown — not never!
 ```
+`() => void` *does* match the pattern: a function that takes fewer parameters is assignable to one that takes more (Ch. 3.4). The true branch runs, but nothing provides a candidate for `A`, so it falls back to `unknown`. To get `never`, test the parameter list itself: `Parameters<T> extends [infer A, ...any[]] ? A : never`.
 
 ---
 
@@ -120,10 +175,41 @@ This `[T] extends [U]` idiom is the standard, universally-recognized way to deli
 **Performance.** Distribution over large unions means the conditional is effectively evaluated once *per union member* — for very large unions (hundreds of literal members, e.g. from template literal type combinations, Ch. 9), this multiplies the cost of whatever work the conditional does, a real, citable compile-time concern.
 
 ### Interview Q&A — §8.3
-**Junior:** Q: Given `type Wrap<T> = T extends unknown ? T[] : never;`, what does `Wrap<string | number>` produce? A: `string[] | number[]` — the conditional distributes over each union member separately rather than treating `string | number` as a single unit.
-**Mid:** Q: What specific syntactic condition triggers distributive behavior in a conditional type? A: The type being tested on the left of `extends` must be a **naked, unwrapped generic type parameter** instantiated with a union — if it's wrapped in any structural context (like a tuple `[T]`), distribution is suppressed and the whole union is tested as one unit.
-**Senior:** Q: How would you write `Exclude<T, U>` from scratch, and explain exactly why distribution is essential to its correctness? A: `type MyExclude<T, U> = T extends U ? never : T;` — when `T` is instantiated with a union, distribution tests each member individually against `U`; members that match `U` map to `never` (which effectively disappears from the resulting union, since unioning with `never` is a no-op), while non-matching members pass through unchanged — without distribution, the entire union `T` would be tested against `U` as one unit, either entirely matching or entirely not, which couldn't produce the intended per-member filtering behavior at all.
-**FAANG/tricky:** Q: What does `Exclude<never, string>` evaluate to, and why? A: `never` — because a distributive conditional type applied to `never` (the empty union) distributes over zero members, producing the empty union (`never`) as the result regardless of what the true/false branches would otherwise compute; this is a direct, sometimes-surprising consequence of treating `never` as literally "a union of nothing" within the distribution mechanism.
+- *Junior:* Given `type Wrap<T> = T extends unknown ? T[] : never;`, what does `Wrap<string | number>` produce?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `string[] | number[]` — the conditional distributes over each union member separately rather than treating `string | number` as a single unit.
+
+  </details>
+
+- *Mid:* What specific syntactic condition triggers distributive behavior in a conditional type?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  The type being tested on the left of `extends` must be a **naked, unwrapped generic type parameter** instantiated with a union — if it's wrapped in any structural context (like a tuple `[T]`), distribution is suppressed and the whole union is tested as one unit.
+
+  </details>
+
+- *Senior:* How would you write `Exclude<T, U>` from scratch, and explain exactly why distribution is essential to its correctness?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `type MyExclude<T, U> = T extends U ? never : T;` — when `T` is instantiated with a union, distribution tests each member individually against `U`; members that match `U` map to `never` (which effectively disappears from the resulting union, since unioning with `never` is a no-op), while non-matching members pass through unchanged — without distribution, the entire union `T` would be tested against `U` as one unit, either entirely matching or entirely not, which couldn't produce the intended per-member filtering behavior at all.
+
+  </details>
+
+- *FAANG/tricky:* What does `Exclude<never, string>` evaluate to, and why?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `never` — because a distributive conditional type applied to `never` (the empty union) distributes over zero members, producing the empty union (`never`) as the result regardless of what the true/false branches would otherwise compute; this is a direct, sometimes-surprising consequence of treating `never` as literally "a union of nothing" within the distribution mechanism.
+
+  </details>
 
 **Predict/debug — capstone distribution exercise**
 ```ts
@@ -151,7 +237,14 @@ type MyAwaited<T> = T extends Promise<infer U> ? MyAwaited<U> : T; // recursive 
 ```
 
 ### Interview Q&A — §8.4
-**Mid/Senior:** Q: Implement `Extract<T, U>` from scratch and explain the difference from `Exclude`. A: `type MyExtract<T, U> = T extends U ? T : never;` — the branches are simply swapped relative to `Exclude`: `Extract` keeps members that *do* match `U` (mapping non-matches to `never`), while `Exclude` keeps members that *don't* match. Both rely on the same distributive mechanism (§8.3).
+- *Mid/Senior:* Implement `Extract<T, U>` from scratch and explain the difference from `Exclude`.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `type MyExtract<T, U> = T extends U ? T : never;` — the branches are simply swapped relative to `Exclude`: `Extract` keeps members that *do* match `U` (mapping non-matches to `never`), while `Exclude` keeps members that *don't* match. Both rely on the same distributive mechanism (§8.3).
+
+  </details>
 
 ---
 
@@ -178,15 +271,46 @@ type Awaited2<T> = T extends Promise<infer U> ? Awaited2<U> : T; // recursive in
 
 **Good practices.** Always design a recursive type with an explicit, reachable base case; test recursive utility types against deeply nested real-world data shapes (not just shallow examples) to catch depth-limit issues before they surface in a teammate's actual code.
 **Bad practices.** Writing "deep" utility types without considering termination — a recursive type that never reaches a base case for some valid input will either infinite-loop the checker's recursion guard (hard error) or, worse, silently behave incorrectly for edge-case inputs.
-**Common mistakes.** Applying a `Deep*` utility type to an object containing functions, class instances, or other "should not be recursed into" values without excluding them — naive `DeepReadonly` implementations, for example, can accidentally try to recurse into function types (which have no meaningful "properties" to make readonly) or built-ins like `Date`/`Map`, producing nonsensical or broken results; production-grade deep utilities explicitly special-case these.
+**Common mistakes.** Applying a `Deep*` utility type to an object containing functions, class instances, or other "should not be recursed into" values without excluding them — a naive `DeepReadonly`, for example, turns a function type into `{}` (the mapped type drops the call signature, so you can't call it anymore) and expands a `Date` into a plain object whose methods are all `{}`; production-grade deep utilities explicitly special-case these.
 **Edge case.** The exact recursion depth limit is an implementation detail that has changed across TS versions (generally increased over time as the checker has been optimized) — don't hard-code assumptions about "how deep is too deep" into your mental model; if you're hitting the limit in reasonable real-world code, that's usually a sign to simplify the recursive type's structure, not a sign to seek a workaround for infinite depth.
 **Performance.** Recursive types are, alongside deeply-chained conditional types, one of the single biggest real-world `tsc` performance concerns for advanced type-level libraries — every additional recursion level compounds the checker's work, and this is the most commonly cited reason for "why did adding this utility type slow down our whole build."
 
 ### Interview Q&A — §8.5
-**Junior:** Q: Can a TypeScript type alias reference itself? A: Yes — recursive type aliases are legal and are the standard way to model self-referential shapes like JSON values or tree structures.
-**Mid:** Q: What error do you get if a recursive type never terminates (has no reachable base case) for some input, and why does it happen? A: `TS2589: Type instantiation is excessively deep and possibly infinite` — the checker has a hard recursion-depth limit specifically to prevent truly infinite recursive expansion from hanging the compiler; hitting it usually means either a genuinely infinite input structure or, more commonly, a missing/incorrect base case in the recursive type.
-**Senior:** Q: Why must `Awaited<T>` be implemented recursively rather than as a single-level conditional type? A: Because real JS `await` semantics fully unwrap nested promises (`await` on a `Promise<Promise<number>>` ultimately yields `number`, not `Promise<number>`) — a single-level `T extends Promise<infer U> ? U : T` only peels one layer, so it would incorrectly leave a nested promise type unresolved; the recursive form re-applies itself to the inferred inner type until it stops matching `Promise<...>`, correctly modeling full unwrapping.
-**FAANG/tricky:** Q: Why does a naive `DeepReadonly<T>` implementation often misbehave on real-world data containing `Date`, `Map`, class instances, or functions? A: A naive version (`T extends object ? { readonly [K in keyof T]: DeepReadonly<T[K]> } : T`) treats *any* object-like type uniformly, including built-ins like `Date`/`Map`/functions, which have internal structure or behavior not meant to be re-mapped as plain data properties — recursing into them can produce nonsensical types (e.g., trying to make a `Date`'s internal methods "readonly" in ways that don't correspond to anything meaningful) or simply strip away their special/callable nature; production implementations explicitly special-case these built-ins (checking for `T extends Function`, `T extends Date`, etc., before falling through to the generic object-recursion branch).
+- *Junior:* Can a TypeScript type alias reference itself?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Yes — recursive type aliases are legal and are the standard way to model self-referential shapes like JSON values or tree structures.
+
+  </details>
+
+- *Mid:* What error do you get if a recursive type never terminates (has no reachable base case) for some input, and why does it happen?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `TS2589: Type instantiation is excessively deep and possibly infinite` — the checker has a hard recursion-depth limit specifically to prevent truly infinite recursive expansion from hanging the compiler; hitting it usually means either a genuinely infinite input structure or, more commonly, a missing/incorrect base case in the recursive type.
+
+  </details>
+
+- *Senior:* Why must `Awaited<T>` be implemented recursively rather than as a single-level conditional type?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Because real JS `await` semantics fully unwrap nested promises (`await` on a `Promise<Promise<number>>` ultimately yields `number`, not `Promise<number>`) — a single-level `T extends Promise<infer U> ? U : T` only peels one layer, so it would incorrectly leave a nested promise type unresolved; the recursive form re-applies itself to the inferred inner type until it stops matching `Promise<...>`, correctly modeling full unwrapping.
+
+  </details>
+
+- *FAANG/tricky:* Why does a naive `DeepReadonly<T>` implementation often misbehave on real-world data containing `Date`, `Map`, class instances, or functions?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  A naive version (`T extends object ? { readonly [K in keyof T]: DeepReadonly<T[K]> } : T`) treats *any* object-like type uniformly, including built-ins like `Date`/`Map`/functions, which have internal structure or behavior not meant to be re-mapped as plain data properties — a mapped type copies properties but not call signatures, so `DeepReadonly<() => void>` is `{}`, and a `Date` becomes an object whose `getTime`, `toString` and so on are all `{}`: none of them can be called; production implementations explicitly special-case these built-ins (checking for `T extends Function`, `T extends Date`, etc., before falling through to the generic object-recursion branch).
+
+  </details>
 
 **Predict/debug — capstone recursive-type exercise**
 ```ts
@@ -218,4 +342,4 @@ type PartialConfig = DeepPartial<Config>;
 
 ---
 
-**Next:** Chapter 9 — Advanced Types III: template literal types and branded/nominal types. Say **"next"** to continue.
+**Next:** Chapter 9 — Advanced Types III: template literal types and branded/nominal types.

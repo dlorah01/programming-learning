@@ -296,4 +296,4 @@ new Calculator().add(2, 3); // logs "Calling add with [2, 3]", then returns 5
 
 ---
 
-**Next:** Chapter 11 — Performance (event delegation, debounce/throttle, memoization, lazy loading, code splitting, Big O in real code). Say **"next"** when ready.
+**Next:** Chapter 11 — Performance (event delegation, debounce/throttle, memoization, lazy loading, code splitting, Big O in real code).

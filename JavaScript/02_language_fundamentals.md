@@ -505,4 +505,4 @@ That last pair (`h` vs `i`) is a genuinely common real-world bug and a favorite 
 
 ---
 
-**Next:** Chapter 3 — Functions (declarations, arrows, `this`, `bind`/`call`/`apply`, closures, HOFs, currying). This is where the scope chain from §2.2 becomes the engine behind one of JS's most powerful features: closures. Say **"next"** when ready.
+**Next:** Chapter 3 — Functions (declarations, arrows, `this`, `bind`/`call`/`apply`, closures, HOFs, currying). This is where the scope chain from §2.2 becomes the engine behind one of JS's most powerful features: closures.

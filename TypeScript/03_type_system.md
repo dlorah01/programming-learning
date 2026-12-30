@@ -19,7 +19,9 @@ class Vector { constructor(public x: number, public y: number) {} }
 
 function log(p: Point) { console.log(p.x, p.y); }
 log(new Vector(1, 2)); // OK — Vector structurally satisfies Point, no relationship declared
-log({ x: 1, y: 2, z: 3 }); // also OK, unless it's a fresh literal (excess property check, Ch.2)
+const p3 = { x: 1, y: 2, z: 3 };
+log(p3);              // OK — extra members don't matter
+log({ x: 1, y: 2, z: 3 }); // Error — excess property check on a fresh literal (Ch. 2.3)
 ```
 
 **Internal behavior.** The checker's `isTypeAssignableTo` / `isTypeRelatedTo` machinery walks both types' member lists and recursively checks each corresponding property, method signature, index signature, and call/construct signature. This is genuinely expensive in the worst case (it's why deeply recursive generic structural comparisons can blow up compile time) but is memoized/cached per type-pair within a compilation.
@@ -30,17 +32,48 @@ log({ x: 1, y: 2, z: 3 }); // also OK, unless it's a fresh literal (excess prope
 
 **Real-world use cases.** Mocking/testing (pass a plain object literal wherever a class instance is expected, as long as the shape matches — huge for unit tests without heavy DI frameworks), duck-typed dependency injection, adapting third-party library return types to your own domain interfaces without wrapper classes.
 
-**Good practices.** Design interfaces around the **minimum shape actually needed** by a function ("accept the narrowest interface, return the widest/most specific type") — structural typing rewards this because callers don't need to explicitly implement anything, just conform.
+**Good practices.** Design interfaces around the **minimum shape actually needed** by a function ("ask for as few members as you use, return the most specific type you can") — structural typing rewards this because callers don't need to explicitly implement anything, just conform.
 **Bad practices.** Relying on structural typing to accidentally treat semantically different things as interchangeable just because they share field names (`{ id: string }` for both `UserId` and `ProductId` — structurally identical, semantically catastrophic if swapped). This is exactly the problem branded types solve (Ch. 9).
 **Common mistakes.** Assuming two objects are "the same type" because a `console.log` shows the same shape — TS cares about the *declared/inferred* type, and structural compatibility can still surprise you when optional properties or method parameter variance are involved (see §3.5–3.7).
 **Edge case.** **Empty interfaces/object types (`{}`)** are structurally satisfied by almost anything (any non-nullish value) — a classic gotcha: `{}` doesn't mean "empty object," it means "any value that isn't `null`/`undefined`," because structurally, having *zero* required members is trivially satisfied by objects, arrays, functions, even primitives (`5` structurally has "at least zero properties").
 **Performance.** Structural comparison cost is the dominant driver of TS compile time in large codebases with big/deep interfaces — this is the mechanical reason "your build got slow after adding this huge generic type" is such a common senior-level complaint (Ch. 8/13 revisit this with conditional types).
 
 ### Interview Q&A — §3.1
-**Junior:** Q: What is structural typing? A: A type system where compatibility is determined by the actual shape/members of a type, not by its name or explicit declared relationships.
-**Mid:** Q: If two unrelated classes `A` and `B` happen to have identical public properties, are instances interchangeable in TS? A: Yes — TS only checks shape compatibility, not class identity or inheritance, so an `A` instance is assignable wherever a `B`-shaped type is expected (and vice versa).
-**Senior:** Q: Why does `{}` accept almost any value, and what's the practical danger of accidentally typing something `{}`? A: `{}` describes "an object type with zero required members," which is structurally satisfied by virtually everything except `null`/`undefined` — including primitives and functions. The danger: if you meant "an empty, specific object" you'll get a type that provides essentially no safety, silently accepting wrong values (a real source of "why did TS let me pass a number here" bugs).
-**FAANG/tricky:** Q: Why is deep structural comparison a genuine, unavoidable compile-time cost driver, and what design choices mitigate it? A: Because assignability requires recursively comparing every member (and nested members) between two types with no shortcut via identity, the cost is proportional to the *shape complexity being compared*, not the number of lines of code. Mitigations: flatter interfaces over deeply nested ones, avoiding deeply recursive/conditional generic types on hot paths, `skipLibCheck` to avoid re-verifying dependency shapes, and splitting huge union/intersection types into named aliases (which enables the checker's caching by identity of the alias, somewhat reducing repeated full structural re-derivation).
+- *Junior:* What is structural typing?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  A type system where compatibility is determined by the actual shape/members of a type, not by its name or explicit declared relationships.
+
+  </details>
+
+- *Mid:* If two unrelated classes `A` and `B` happen to have identical public properties, are instances interchangeable in TS?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Yes — TS only checks shape compatibility, not class identity or inheritance, so an `A` instance is assignable wherever a `B` is expected (and vice versa). The exception is `private`/`protected` members: a class that has them is only compatible with instances that come from that same declaration, which makes it effectively nominal.
+
+  </details>
+
+- *Senior:* Why does `{}` accept almost any value, and what's the practical danger of accidentally typing something `{}`?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `{}` describes "an object type with zero required members," which is structurally satisfied by virtually everything except `null`/`undefined` — including primitives and functions. The danger: if you meant "an empty, specific object" you'll get a type that provides essentially no safety, silently accepting wrong values (a real source of "why did TS let me pass a number here" bugs).
+
+  </details>
+
+- *FAANG/tricky:* Why is deep structural comparison a genuine, unavoidable compile-time cost driver, and what design choices mitigate it?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Because assignability requires recursively comparing every member (and nested members) between two types with no shortcut via identity, the cost is proportional to the *shape complexity being compared*, not the number of lines of code. Mitigations: flatter interfaces over deeply nested ones, avoiding deeply recursive/conditional generic types on hot paths, `skipLibCheck` to avoid re-verifying dependency shapes, and splitting huge union/intersection types into named aliases (which enables the checker's caching by identity of the alias, somewhat reducing repeated full structural re-derivation).
+
+  </details>
 
 **Predict the type / gotcha**
 ```ts
@@ -77,13 +110,36 @@ The `__brand` property doesn't exist at runtime (you construct these values via 
 **Good practices.** Brand primitive types at domain boundaries where mixing them is a realistic, costly bug (money, IDs, units). Provide a single smart-constructor function per branded type (`function toUserId(s: string): UserId`) so validation logic has exactly one home.
 **Bad practices.** Branding everything reflexively — adds friction for little gain when confusion between two strings is implausible or low-stakes.
 **Common mistakes.** Forgetting the brand field must be non-existent on real values (using a plausible/realistic property name for the brand risks accidental real-world collision, however unlikely) — convention is an unexported, oddly-named symbol or string literal tag.
-**Edge case.** Branding via a `unique symbol` field instead of a string literal tag is marginally stronger (truly cannot be replicated by accident from outside the module, since `unique symbol` types can only originate from one declaration) — a senior-level refinement over the plain string-tag brand pattern.
+**Edge case.** Branding via a `unique symbol` field instead of a string literal tag is marginally stronger (if the symbol isn't exported, nobody outside the module can write the brand property by hand, since a `unique symbol` type can only originate from one declaration; an `as UserId` still forges it if the type is exported) — a senior-level refinement over the plain string-tag brand pattern.
 **Performance.** Zero runtime cost — it's purely a structural-typing trick, fully erased.
 
 ### Interview Q&A — §3.2
-**Junior:** Q: Does TypeScript support nominal typing natively? A: No — TS is structurally typed by default; nominal-like behavior has to be simulated.
-**Mid:** Q: How do "branded types" fake nominal typing in a structural system? A: By intersecting a base type with an otherwise-unsatisfiable marker property (e.g., `& { __brand: "X" }`), so only values explicitly constructed/asserted through a controlled function satisfy the type, blocking accidental structural interchange between two otherwise-identical primitive-based types.
-**Senior:** Q: What's the practical difference between branding with a string-literal tag field vs a `unique symbol` field, and when would you choose the stronger one? A: A string-literal-tag brand can, in principle, be replicated by anyone who knows the exact tag string (via an assertion), so it's a convention-enforced boundary, not an absolute one; a `unique symbol` brand can only be produced by referencing the one module-scoped symbol declaration, making it effectively impossible to forge from outside — choose it for high-stakes domains (money, auth tokens) where even a determined/careless developer shouldn't be able to bypass it with a casual `as`.
+- *Junior:* Does TypeScript support nominal typing natively?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  No — TS is structurally typed by default; nominal-like behavior has to be simulated.
+
+  </details>
+
+- *Mid:* How do "branded types" fake nominal typing in a structural system?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  By intersecting a base type with an otherwise-unsatisfiable marker property (e.g., `& { __brand: "X" }`), so only values explicitly constructed/asserted through a controlled function satisfy the type, blocking accidental structural interchange between two otherwise-identical primitive-based types.
+
+  </details>
+
+- *Senior:* What's the practical difference between branding with a string-literal tag field vs a `unique symbol` field, and when would you choose the stronger one?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  A string-literal-tag brand can, in principle, be replicated by anyone who knows the exact tag string (via an assertion), so it's a convention-enforced boundary, not an absolute one; a `unique symbol` brand can only be spelled by referencing the one module-scoped symbol declaration, so outside code can't write an object type that matches it and two brands can never collide by name. Neither stops `value as UserId` when the type is exported: a brand prevents mistakes, not a deliberate cast. For high-stakes domains (money, auth tokens) use the symbol brand *and* keep the only cast inside the validating constructor, enforced by review or a lint rule.
+
+  </details>
 
 **Predict/debug**
 ```ts
@@ -107,8 +163,23 @@ const bad: Meters = 5;        // Error — plain number isn't a Meters without g
 **Real-world use cases / good practices.** Recognizing that TS's structural rules are *not* an arbitrary design choice — they're the natural fit for a language layered on top of JS's inherently duck-typed runtime; fighting this (trying to force nominal-only patterns everywhere) works against the grain of both TS and JS.
 
 ### Interview Q&A — §3.3
-**Junior:** Q: What's "duck typing"? A: The principle that an object's suitability for use is determined by whether it has the needed methods/properties, not by its declared type or class.
-**Mid/Senior/FAANG:** Q: How does TS's structural typing relate to JS's duck typing? A: Structural typing is duck typing moved to compile time — TS statically verifies "does this shape have what's needed" instead of JS discovering it dynamically at the moment of use; TS was deliberately designed this way *because* it sits on top of an inherently duck-typed runtime, so a nominal type system would constantly fight against idiomatic JS patterns (object literals, mixins, plain-object mocking).
+- *Junior:* What's "duck typing"?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  The principle that an object's suitability for use is determined by whether it has the needed methods/properties, not by its declared type or class.
+
+  </details>
+
+- *Mid/Senior/FAANG:* How does TS's structural typing relate to JS's duck typing?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Structural typing is duck typing moved to compile time — TS statically verifies "does this shape have what's needed" instead of JS discovering it dynamically at the moment of use; TS was deliberately designed this way *because* it sits on top of an inherently duck-typed runtime, so a nominal type system would constantly fight against idiomatic JS patterns (object literals, mixins, plain-object mocking).
+
+  </details>
 
 ---
 
@@ -135,18 +206,48 @@ const bad: Meters = 5;        // Error — plain number isn't a Meters without g
 **Performance.** Assignability checking is the single most frequently executed operation in the checker — its implementation efficiency (caching per type-pair, structural short-circuiting) is central to `tsc` performance overall.
 
 ### Interview Q&A — §3.4
-**Junior:** Q: What does "type A is assignable to type B" mean in practice? A: A value of type A can be used anywhere a value of type B is expected, without a compile error.
-**Mid:** Q: Is assignability symmetric — if A is assignable to B, is B always assignable to A? A: No, generally not — assignability models "A is usable as B" (often because A is more specific/has more members), which is a one-directional (subtype-like) relation, not equivalence.
-**Senior:** Q: TS is often described as an "intentionally unsound" type system. What does that mean and give two concrete examples. A: TS knowingly permits certain type-safety violations for practical ergonomics rather than mathematical soundness — e.g., array/generic covariance allowing `Cat[]` to be used as `Animal[]` even though pushing a `Dog` into it through the `Animal[]` view would break the underlying `Cat[]` invariant, and bivariant method-parameter checking (§3.7) allowing narrower-parameter override methods that a fully sound contravariant check would reject.
+- *Junior:* What does "type A is assignable to type B" mean in practice?
 
-**Debugging exercise**
-```ts
-interface Handler { handle(event: { type: string }): void; }
-const h: Handler = {
-  handle(event: { type: "click" }) { /* ... */ } // does this compile?
-};
-```
-→ Compiles under default (method-shorthand) bivariant checking — a narrower parameter type is accepted for **methods**, which would be rejected for a plain function-typed property (`handle: (event: {type:string}) => void`) under `strictFunctionTypes`. This exact asymmetry is covered in §3.7.
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  A value of type A can be used anywhere a value of type B is expected, without a compile error.
+
+  </details>
+
+- *Mid:* Is assignability symmetric — if A is assignable to B, is B always assignable to A?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  No, generally not — assignability models "A is usable as B" (often because A is more specific/has more members), which is a one-directional (subtype-like) relation, not equivalence.
+
+  </details>
+
+- *Senior:* TS is often described as an "intentionally unsound" type system. What does that mean and give two concrete examples.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  TS knowingly permits certain type-safety violations for practical ergonomics rather than mathematical soundness — e.g., array/generic covariance allowing `Cat[]` to be used as `Animal[]` even though pushing a `Dog` into it through the `Animal[]` view would break the underlying `Cat[]` invariant, and bivariant method-parameter checking (§3.7) allowing narrower-parameter override methods that a fully sound contravariant check would reject.
+
+  </details>
+
+- *Debugging exercise:* `handle` accepts less than the interface promises. Does it compile, and why?
+
+  ```ts
+  interface Handler { handle(event: { type: string }): void; }
+  const h: Handler = {
+    handle(event: { type: "click" }) { /* ... */ } // does this compile?
+  };
+  ```
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Compiles under default (method-shorthand) bivariant checking — a narrower parameter type is accepted for **methods**, which would be rejected for a plain function-typed property (`handle: (event: {type:string}) => void`) under `strictFunctionTypes`. This exact asymmetry is covered in §3.7.
+
+  </details>
 
 ---
 
@@ -159,7 +260,7 @@ const h: Handler = {
 |---|---|---|
 | **Covariant** | `Sub<A>` is a subtype of `Sub<B>` when `A` is a subtype of `B` (relationship preserved) | Return types, array element types (in TS) |
 | **Contravariant** | `Sub<A>` is a subtype of `Sub<B>` when `B` is a subtype of `A` (relationship flipped) | Function parameter types (soundly) |
-| **Invariant** | `Sub<A>` and `Sub<B>` are related only if `A` and `B` are exactly the same | Mutable array element type, strictly (not TS's default choice — see below) |
+| **Invariant** | `Sub<A>` and `Sub<B>` are related only if `A` and `B` are exactly the same | What a mutable array *should* be for soundness (not TS's choice — see below); `in out T` |
 | **Bivariant** | `Sub<A>` and `Sub<B>` are considered compatible in *either* direction (unsound, permissive) | TS method parameters (default, for ergonomics) |
 
 **Visual mental model:**
@@ -176,19 +277,41 @@ Invariant container:      Box<Cat> unrelated to Box<Animal>       (no arrow at a
 ```
 Intuition for *why* the direction flips for consumers: if you need something that can **accept** any `Animal`, a function that accepts any `Cat` is NOT good enough (it'd reject a `Dog`) — but a function that accepts *any object at all* (wider than `Animal`) is more than good enough. Consuming positions want **wider-or-equal**, i.e. contravariant. Producing positions want **narrower-or-equal**, i.e. covariant.
 
-**Real-world use cases.** This governs whether overriding a method with a narrower parameter type is safe (it isn't, generally), whether a `(cat: Cat) => void` callback can be used where `(animal: Animal) => void` is expected (no, unsoundly-in-reverse would be needed), and whether `Promise<Cat>` can be used as `Promise<Animal>` (yes — `Promise` is covariant in its type parameter, matches intuition of "a promise that produces X").
+**Real-world use cases.** This governs whether overriding a method with a narrower parameter type is safe (it isn't, generally), whether a `(cat: Cat) => void` callback can be used where `(animal: Animal) => void` is expected (no: it could be called with a `Dog`), and whether `Promise<Cat>` can be used as `Promise<Animal>` (yes — `Promise` is covariant in its type parameter, matches intuition of "a promise that produces X").
 
 ### Interview Q&A — §3.5
-**Junior:** Q: In plain words, what is variance? A: The rule for how the subtype relationship between two types affects the subtype relationship between generic/parameterized versions of those types (e.g., does `Cat[]` relate to `Animal[]` the same way `Cat` relates to `Animal`).
-**Mid:** Q: Why is it intuitive that function parameters should be contravariant while return types are covariant? A: A function is safe to substitute if it can handle at least everything the original could receive (accepting a *wider* parameter type is safe — contravariant) and produces at least what's expected (returning a *narrower*/more specific type is safe — covariant) — this mirrors the Liskov Substitution Principle applied position-by-position.
-**Senior:** Q: Give a concrete unsound example enabled by covariant arrays. A:
-```ts
-const cats: Cat[] = [new Cat()];
-const animals: Animal[] = cats; // allowed — array covariance
-animals.push(new Dog());        // compiles — Dog is an Animal
-cats[1].meow();                 // runtime crash — cats[1] is actually a Dog
-```
-TS allows this for ergonomic reasons (arrays would be nearly unusable generically if strictly invariant), fully aware it's unsound.
+- *Junior:* In plain words, what is variance?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  The rule for how the subtype relationship between two types affects the subtype relationship between generic/parameterized versions of those types (e.g., does `Cat[]` relate to `Animal[]` the same way `Cat` relates to `Animal`).
+
+  </details>
+
+- *Mid:* Why is it intuitive that function parameters should be contravariant while return types are covariant?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  A function is safe to substitute if it can handle at least everything the original could receive (accepting a *wider* parameter type is safe — contravariant) and produces at least what's expected (returning a *narrower*/more specific type is safe — covariant) — this mirrors the Liskov Substitution Principle applied position-by-position.
+
+  </details>
+
+- *Senior:* Give a concrete unsound example enabled by covariant arrays.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  ```ts
+  const cats: Cat[] = [new Cat()];
+  const animals: Animal[] = cats; // allowed — array covariance
+  animals.push(new Dog());        // compiles — Dog is an Animal
+  cats[1].meow();                 // runtime crash — cats[1] is actually a Dog
+  ```
+  TS allows this for ergonomic reasons (arrays would be nearly unusable generically if strictly invariant), fully aware it's unsound.
+
+  </details>
 
 ---
 
@@ -197,7 +320,8 @@ TS allows this for ergonomic reasons (arrays would be nearly unusable genericall
 **Technical explanation.**
 - **Return types are covariant** (always, everywhere) — a function returning `Cat` is assignable to a function-type expecting a return of `Animal`, because callers only ever *consume* the return value, and any `Cat` is usable as an `Animal`.
 - **Function parameters are contravariant under `strictFunctionTypes`** for standalone function types (`type Fn = (x: T) => void` syntax, and arrow-function-typed properties) — but see §3.7 for the method exception.
-- **Arrays/generic type parameters are covariant by default** in TS (unsound, as shown above) — this is a deliberate, documented pragmatic choice; TS does not offer a way to declare true invariance for your own generics without manual workarounds.
+- **Arrays are covariant** in TS (unsound, as shown above) — a deliberate, documented pragmatic choice. It isn't a default for every generic: the checker works out each type parameter's variance from how the type *uses* it. `{ get: () => T }` is covariant, `{ set: (x: T) => void }` is contravariant, and a type with both is invariant. Arrays come out covariant because their mutating methods (`push`, `sort`) are declared with method syntax, which is bivariant (§3.7); a plain mutable property (`{ value: T }`) is treated as covariant too.
+- **You can declare variance explicitly** since TypeScript 4.7 with `out T` (covariant), `in T` (contravariant) and `in out T` (invariant): with `interface Ref<in out T> { value: T }`, a `Ref<Cat>` is no longer assignable to `Ref<Animal>`. The checker verifies that the annotation is compatible with the type's structure.
 
 **Internal behavior.** `strictFunctionTypes` specifically toggles whether the checker performs proper contravariant checking on function-type parameters (sound) vs the older bivariant check (unsound but more permissive) — it does **not** affect method-shorthand syntax at all (§3.7), which is a very deliberate, very-frequently-tested exception.
 
@@ -212,15 +336,38 @@ const wideHandler: Handler = (a: Animal | string) => {}; // OK — accepts at le
 **Real-world use cases.** Event handler typing, callback-based APIs, Comparator/Predicate function parameters (`(a: T, b: T) => number`).
 
 **Good practices.** Keep `strictFunctionTypes` on (it's part of `strict`) — the unsound alternative silently permits real bugs in event-handling code.
-**Bad practices.** Widening a callback parameter type just to make an assignability error go away without checking whether the callback is actually safe to receive the wider type.
+**Bad practices.** Silencing a callback assignability error with a cast instead of asking whether the callback can really handle every value it will be given.
 **Common mistakes.** Expecting standalone function-type variance rules to also apply to class/interface **methods** — they don't (§3.7), a distinction many working engineers never learn explicitly.
 **Edge case.** Because TS arrays are covariant, mutating methods (`push`) on an array typed via a wider reference are a real unsoundness surface — mitigated only by discipline (`readonly T[]` where possible) not by the type system itself.
 **Performance.** N/A — purely a soundness/design topic, not a compile-speed one.
 
 ### Interview Q&A — §3.6
-**Junior:** Q: Are function return types covariant or contravariant in TS? A: Covariant — a function returning a more specific type can be used where a function returning a more general type is expected.
-**Mid:** Q: What does `strictFunctionTypes` change? A: It makes function *parameter* checking properly contravariant (sound) for standalone function types, instead of the looser bivariant check.
-**Senior:** Q: Why does `strictFunctionTypes` explicitly exclude method syntax? A: Because bivariant method-parameter checking, while technically unsound, matches extremely common and largely safe OOP override patterns (e.g., overriding a method to accept a more specific parameter type in a subclass) that show up constantly in real class hierarchies; the TS team judged that strictly enforcing contravariance there would reject too much legitimate, low-risk code relative to the bugs it would actually catch — a deliberate ergonomics-vs-soundness tradeoff (elaborated in §3.7).
+- *Junior:* Are function return types covariant or contravariant in TS?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Covariant — a function returning a more specific type can be used where a function returning a more general type is expected.
+
+  </details>
+
+- *Mid:* What does `strictFunctionTypes` change?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  It makes function *parameter* checking properly contravariant (sound) for standalone function types, instead of the looser bivariant check.
+
+  </details>
+
+- *Senior:* Why does `strictFunctionTypes` explicitly exclude method syntax?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Because bivariant method-parameter checking, while technically unsound, matches extremely common and largely safe OOP override patterns (e.g., overriding a method to accept a more specific parameter type in a subclass) that show up constantly in real class hierarchies; the TS team judged that strictly enforcing contravariance there would reject too much legitimate, low-risk code relative to the bugs it would actually catch — a deliberate ergonomics-vs-soundness tradeoff (elaborated in §3.7).
+
+  </details>
 
 ---
 
@@ -253,28 +400,58 @@ const p: UsingProperty = { handle(c: Cat) { c.meow(); } };   // Error under stri
 **Performance.** N/A.
 
 ### Interview Q&A — §3.7
-**Junior:** Q: Does `strictFunctionTypes` make method parameters in interfaces strictly contravariant? A: No — method-shorthand signatures are always checked bivariantly, regardless of `strictFunctionTypes`; only function-typed properties get strict contravariant checking.
-**Mid:** Q: Rewrite `interface X { run(a: Animal): void }` as a property instead of a method, and explain what compile-time behavior changes. A: `interface X { run: (a: Animal) => void }` — now overriding/assigning an implementation with a narrower parameter (`run: (c: Cat) => void`) becomes a compile error under `strictFunctionTypes`, whereas the method form would accept it.
-**Senior/FAANG:** Q: Why did the TypeScript team deliberately choose unsound bivariance for methods instead of applying the same sound contravariant rule everywhere? A: Empirically, an enormous amount of real-world OOP code relies on overriding methods with narrower parameter types (a very common, usually-safe pattern in practice, e.g. specialized event handlers), and enforcing strict contravariance there would produce a large number of forced-`any`/assertion workarounds for comparatively few actual bugs caught — a calculated ergonomics tradeoff the team has explicitly documented, prioritizing "usable type system for real JS/OOP code" over 100% theoretical soundness.
+- *Junior:* Does `strictFunctionTypes` make method parameters in interfaces strictly contravariant?
 
-**Predict/debug — capstone variance exercise**
-```ts
-// strictFunctionTypes: true
-class Animal {}
-class Cat extends Animal { meow() {} }
-class Dog extends Animal { bark() {} }
+  <details markdown="1">
+  <summary>Answer</summary>
 
-class Shelter {
-  handle(a: Animal) { console.log("handling", a); }
-}
-class CatShelter extends Shelter {
-  handle(c: Cat) { c.meow(); } // does this compile? is it safe?
-}
+  No — method-shorthand signatures are always checked bivariantly, regardless of `strictFunctionTypes`; only function-typed properties get strict contravariant checking.
 
-const shelters: Shelter[] = [new CatShelter()];
-shelters[0].handle(new Dog()); // if the above compiled, what happens here at runtime?
-```
-→ **Compiles** (method bivariance), and **crashes at runtime** (`c.meow is not a function` because a `Dog` was passed) — the textbook demonstration of why method bivariance is a documented, deliberate unsoundness, not a bug, and exactly the kind of scenario a FAANG interviewer wants you to trace through out loud.
+  </details>
+
+- *Mid:* Rewrite `interface X { run(a: Animal): void }` as a property instead of a method, and explain what compile-time behavior changes.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `interface X { run: (a: Animal) => void }` — now overriding/assigning an implementation with a narrower parameter (`run: (c: Cat) => void`) becomes a compile error under `strictFunctionTypes`, whereas the method form would accept it.
+
+  </details>
+
+- *Senior/FAANG:* Why did the TypeScript team deliberately choose unsound bivariance for methods instead of applying the same sound contravariant rule everywhere?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Empirically, an enormous amount of real-world OOP code relies on overriding methods with narrower parameter types (a very common, usually-safe pattern in practice, e.g. specialized event handlers), and enforcing strict contravariance there would produce a large number of forced-`any`/assertion workarounds for comparatively few actual bugs caught — a calculated ergonomics tradeoff the team has explicitly documented, prioritizing "usable type system for real JS/OOP code" over 100% theoretical soundness.
+
+  </details>
+
+- *Capstone variance exercise:* Does it compile, and what happens at runtime?
+
+  ```ts
+  // strictFunctionTypes: true
+  class Animal {}
+  class Cat extends Animal { meow() {} }
+  class Dog extends Animal { bark() {} }
+
+  class Shelter {
+    handle(a: Animal) { console.log("handling", a); }
+  }
+  class CatShelter extends Shelter {
+    handle(c: Cat) { c.meow(); } // does this compile? is it safe?
+  }
+
+  const shelters: Shelter[] = [new CatShelter()];
+  shelters[0].handle(new Dog()); // if the above compiled, what happens here at runtime?
+  ```
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  **Compiles** (method bivariance), and **crashes at runtime** (`c.meow is not a function` because a `Dog` was passed) — the textbook demonstration of why method bivariance is a documented, deliberate unsoundness, not a bug, and exactly the kind of scenario a FAANG interviewer wants you to trace through out loud.
+
+  </details>
 
 ---
 
@@ -315,4 +492,4 @@ Everything from here forward — generics (Ch. 6), conditional types (Ch. 8), ov
 
 ---
 
-**Next:** Chapter 4 — Functions: function types, overloads, optional/default/rest parameters, `this` typing. Say **"next"** to continue.
+**Next:** Chapter 4 — Functions: function types, overloads, optional/default/rest parameters, `this` typing.

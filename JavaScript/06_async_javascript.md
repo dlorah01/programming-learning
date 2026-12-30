@@ -469,4 +469,4 @@ for await (const page of streamPages(startUrl)) {
 
 ---
 
-**Next:** Chapter 7 — Memory (stack vs. heap, garbage collection, memory leaks, WeakMap/WeakSet) — this explains exactly what closures (Ch.3) and long-lived Promise chains are doing to your app's memory footprint. Say **"next"** when ready.
+**Next:** Chapter 7 — Memory (stack vs. heap, garbage collection, memory leaks, WeakMap/WeakSet) — this explains exactly what closures (Ch.3) and long-lived Promise chains are doing to your app's memory footprint.

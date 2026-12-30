@@ -105,7 +105,7 @@ class Car:
         return self.engine.start()
 ```
 
-**Mixins — the one multiple-inheritance pattern that stays genuinely idiomatic and low-risk:** small, focused classes providing one capability (`class JSONSerializableMixin: def to_json(self): ...`), designed *specifically* to be combined via multiple inheritance, never instantiated alone — this is the pattern the stdlib itself uses (`http.server`'s handler mixins) and is the recommended way to get multiple-inheritance's benefits without its diamond-problem risk, because mixins are designed from the start to not collide.
+**Mixins — the one multiple-inheritance pattern that stays genuinely idiomatic and low-risk:** small, focused classes providing one capability (`class JSONSerializableMixin: def to_json(self): ...`), designed *specifically* to be combined via multiple inheritance, never instantiated alone — this is the pattern the stdlib itself uses (`socketserver.ThreadingMixIn`, which `http.server.ThreadingHTTPServer` combines with `HTTPServer`) and is the recommended way to get multiple-inheritance's benefits without its diamond-problem risk, because mixins are designed from the start to not collide.
 
 ---
 
@@ -121,7 +121,7 @@ class Point:
     tags: list[str] = field(default_factory=list)   # NOT `tags: list = []` — Module 1's bug, solved for you
 ```
 
-This single decorator auto-generates `__init__`, `__repr__`, and `__eq__` (structural, field-by-field, unlike the identity-default `object.__eq__`) based purely on the class-level type annotations — exactly the boilerplate you'd otherwise hand-write per §7.2. `field(default_factory=list)` exists *specifically* because a plain `tags: list = []` class attribute would be Module 1/4's mutable-default bug all over again (shared across every instance) — `dataclasses` bakes in the fix as the only spelling it accepts for a mutable default, which is a genuinely good, deliberate API design choice worth calling out.
+This single decorator auto-generates `__init__`, `__repr__`, and `__eq__` (structural, field-by-field, unlike the identity-default `object.__eq__`) based purely on the class-level type annotations — exactly the boilerplate you'd otherwise hand-write per §7.2. `field(default_factory=list)` exists *specifically* because a plain `tags: list = []` would be Module 1/4's mutable-default bug all over again (shared across every instance) — so `dataclasses` rejects it: a `list`, `dict` or `set` default raises `ValueError` when the class is defined, and `default_factory` is the accepted spelling, which is a genuinely good, deliberate API design choice worth calling out.
 
 **JS/TS comparison:** closest analog is a TS `interface`/`type` plus a hand-written constructor, or a class with parameter properties — but TS interfaces are purely a compile-time construct (erased at runtime, zero runtime behavior), while a Python `dataclass` is a real, runtime class with real generated methods; `isinstance()`, `repr()`, structural `==`, and (optionally) `frozen=True` immutability all genuinely exist at runtime, not just in a type checker.
 
@@ -190,7 +190,7 @@ class PointSlots:
 ## 7.7 Common Mistakes / Interview Traps — Consolidated
 
 - Confusing `__new__` and `__init__`'s responsibilities — a genuine, common gap even among intermediate Python developers.
-- Writing `tags: list = []` in a `dataclass` instead of `field(default_factory=list)` — the exact Module 1 bug, reintroduced.
+- Writing `tags: list = []` in a `dataclass` instead of `field(default_factory=list)` — it raises `ValueError` at class definition, precisely to stop the Module 1 bug.
 - Assuming multiple inheritance "just works" left-to-right without understanding MRO/C3 linearization — a classic senior interview probe.
 - Defining `__eq__` without also considering `__hash__` — Python auto-sets `__hash__ = None` (making instances unhashable) if you define `__eq__` without also defining `__hash__`, since two "equal" objects must hash equal, and the default identity-based hash would violate that once equality is overridden. This bites people trying to put custom objects in a `set`/dict key after adding `__eq__`.
 - Over-reaching for inheritance where composition would be simpler and more testable — a real, common code-review pushback in both Python and JS/TS/Go shops alike.
@@ -232,75 +232,116 @@ print(Child.__mro__)
 
 ## 7.9 Exercise Solutions
 
-Try each exercise cold first, then check your reasoning here. Keep a short personal note on anything you got wrong — that running log is the highest-value review material as the course goes on.
+Try each exercise cold first, then open its answer to check your reasoning. Keep a short personal note on anything you got wrong — that running log is the highest-value review material as the course goes on.
 
-**Q — Predict the output:**
-```python
-class Base:
-    def who(self): return "Base"
-class Left(Base):
-    def who(self): return "Left"
-class Right(Base):
-    def who(self): return "Right"
-class Child(Left, Right):
-    pass
+- *Predict the output:* What does this print, and why?
 
-print(Child().who())
-print(Child.__mro__)
-```
-**A:** `"Left"`, then `(Child, Left, Right, Base, object)`. Under C3 linearization, `Child`'s MRO walks its own listed bases in order — `Left` first, then `Right` — before falling through to their shared ancestor `Base`, so `Left.who()` is found and used first.
+  ```python
+  class Base:
+      def who(self): return "Base"
+  class Left(Base):
+      def who(self): return "Left"
+  class Right(Base):
+      def who(self): return "Right"
+  class Child(Left, Right):
+      pass
 
-**Q — Core:** Implement a `Vector` class supporting `+`, `-`, `==`, `repr`, and `len` purely through dunder methods, then demonstrate it working with native syntax.
-**A:**
-```python
-class Vector:
-    def __init__(self, *components):
-        self.components = components
-    def __add__(self, other):
-        return Vector(*(a + b for a, b in zip(self.components, other.components)))
-    def __sub__(self, other):
-        return Vector(*(a - b for a, b in zip(self.components, other.components)))
-    def __eq__(self, other):
-        return isinstance(other, Vector) and self.components == other.components
-    def __repr__(self):
-        return f"Vector{self.components}"
-    def __len__(self):
-        return len(self.components)
+  print(Child().who())
+  print(Child.__mro__)
+  ```
 
-v1, v2 = Vector(1, 2), Vector(3, 4)
-print(v1 + v2)          # Vector(4, 6)
-print(v1 == Vector(1, 2))  # True
-print(len(v1))            # 2
-```
+  <details markdown="1">
+  <summary>Answer</summary>
 
-**Q — Debugging:** A developer adds `__eq__` to an existing class so instances compare by value, and existing code that stored instances in a `set()` starts raising `TypeError: unhashable type`. Explain precisely why, and fix it correctly.
-**A:** By default, `object.__hash__` is identity-based, matching `object.__eq__`'s default identity comparison — the two stay consistent. Overriding `__eq__` to mean structural/value equality breaks that consistency (two distinct objects can now be "equal" while still having different identity-based hashes), so Python automatically sets `__hash__ = None` on the class the moment `__eq__` is defined without also defining `__hash__` — making instances unhashable specifically to prevent silently-broken dict/set behavior. Correct fix: define `__hash__` explicitly, based on the same fields used in `__eq__` (e.g. `def __hash__(self): return hash((self.x, self.y))`) — not deleting the new `__eq__`, which would abandon the actual feature being added.
+  `"Left"`, then `(Child, Left, Right, Base, object)`. Under C3 linearization, `Child`'s MRO walks its own listed bases in order — `Left` first, then `Right` — before falling through to their shared ancestor `Base`, so `Left.who()` is found and used first.
 
-**Q — Interview (junior):** "What's the difference between `__init__` and `__new__`? When would you ever need to override `__new__`?"
-**A:** `__new__(cls, ...)` actually creates and returns the instance (implicitly a static method); `__init__(self, ...)` receives that already-created instance and initializes its state, returning nothing. `SomeClass(...)` calls `__new__` first, then `__init__` on whatever `__new__` returned (if it's an instance of `cls`). You'd override `__new__` when subclassing an immutable built-in type (there's no way to set state in `__init__` after the fact, since the object is already frozen by then) or to implement patterns like a Singleton that need to control instance creation itself.
+  </details>
 
-**Q — Interview (mid):** Convert a hand-written getter/setter pair enforcing a non-negative `balance` into idiomatic Python using `@property`, and explain why starting with a plain attribute and "upgrading" later is good practice.
-**A:**
-```python
-class Account:
-    def __init__(self, balance):
-        self._balance = balance
-    @property
-    def balance(self):
-        return self._balance
-    @balance.setter
-    def balance(self, value):
-        if value < 0:
-            raise ValueError("balance cannot be negative")
-        self._balance = value
-```
-Starting with a plain public attribute is good practice because the call-site syntax (`account.balance`, `account.balance = x`) is *identical* whether it's backed by a plain attribute or a `@property` — callers never need to know or care which. This means you can add validation/computed behavior later, precisely when it's actually needed, without ever touching any code that already calls into the class.
+- *Core:* Implement a `Vector` class supporting `+`, `-`, `==`, `repr`, and `len` purely through dunder methods, then demonstrate it working with native syntax.
 
-**Q — Interview (senior):** Compare `@dataclass`, `@dataclass(slots=True)`, and a plain `namedtuple`/`tuple` for 50 million small immutable coordinate objects, in terms of memory and access performance.
-**A:** Plain `@dataclass`: each instance carries a per-instance `__dict__` (a real hash table) for its attributes — the most memory overhead of the three, but the most flexible (dynamic attribute addition still works). `@dataclass(slots=True)`: fixed, array-style attribute slots instead of a `__dict__` — meaningfully less memory per instance and marginally faster attribute access (array-offset lookup instead of hash-table lookup), at the cost of losing dynamic attribute addition. `namedtuple`/plain `tuple`: no per-instance `__dict__` at all, and no descriptor-based attribute machinery — generally the most memory-compact and fastest-to-construct of the three, immutable by nature, with positional (and, for `namedtuple`, named) access. At 50 million instances, the memory difference between these options is genuinely significant in aggregate — `slots=True` or `namedtuple` are the realistic choices; a plain `@dataclass` would likely be memory-prohibitive at that scale.
+  <details markdown="1">
+  <summary>Answer</summary>
 
-**Q — Advanced:** Design a mixin-based plugin system and explain, using MRO reasoning, how you'd guarantee predictable method resolution as the number of mixins grows — and when you'd switch to composition instead.
-**A:** Design each mixin to be small and single-purpose (`LoggableMixin`, `SerializableMixin`, `CacheableMixin`), each implementing exactly one clearly-named method or small set of methods, and deliberately avoid having two mixins define methods with the same name unless one is explicitly meant to override the other in a well-understood way — this keeps C3 linearization's resulting MRO predictable, since there's no genuine ambiguity about which mixin's implementation should "win." As the number of mixins grows, MRO reasoning stays tractable exactly as long as this "no accidental name collisions" discipline holds; once mixins start needing to coordinate with each other's internal state, or once enough of them combine that reasoning about resolution order stops being obvious at a glance, that's the concrete signal to switch to composition instead — each capability becomes an object the main class holds a reference to (`self.logger`, `self.serializer`) and delegates to explicitly, trading a bit of call-site verbosity for a design that no longer depends on inheritance-order reasoning at all.
+  ```python
+  class Vector:
+      def __init__(self, *components):
+          self.components = components
+      def __add__(self, other):
+          return Vector(*(a + b for a, b in zip(self.components, other.components)))
+      def __sub__(self, other):
+          return Vector(*(a - b for a, b in zip(self.components, other.components)))
+      def __eq__(self, other):
+          return isinstance(other, Vector) and self.components == other.components
+      def __repr__(self):
+          return f"Vector{self.components}"
+      def __len__(self):
+          return len(self.components)
+
+  v1, v2 = Vector(1, 2), Vector(3, 4)
+  print(v1 + v2)          # Vector(4, 6)
+  print(v1 == Vector(1, 2))  # True
+  print(len(v1))            # 2
+  ```
+
+  </details>
+
+- *Debugging:* A developer adds `__eq__` to an existing class so instances compare by value, and existing code that stored instances in a `set()` starts raising `TypeError: unhashable type`. Explain precisely why, and fix it correctly.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  By default, `object.__hash__` is identity-based, matching `object.__eq__`'s default identity comparison — the two stay consistent. Overriding `__eq__` to mean structural/value equality breaks that consistency (two distinct objects can now be "equal" while still having different identity-based hashes), so Python automatically sets `__hash__ = None` on the class the moment `__eq__` is defined without also defining `__hash__` — making instances unhashable specifically to prevent silently-broken dict/set behavior. Correct fix: define `__hash__` explicitly, based on the same fields used in `__eq__` (e.g. `def __hash__(self): return hash((self.x, self.y))`) — not deleting the new `__eq__`, which would abandon the actual feature being added.
+
+  </details>
+
+- *Interview (junior):* "What's the difference between `__init__` and `__new__`? When would you ever need to override `__new__`?"
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `__new__(cls, ...)` actually creates and returns the instance (implicitly a static method); `__init__(self, ...)` receives that already-created instance and initializes its state, returning nothing. `SomeClass(...)` calls `__new__` first, then `__init__` on whatever `__new__` returned (if it's an instance of `cls`). You'd override `__new__` when subclassing an immutable built-in type (there's no way to set state in `__init__` after the fact, since the object is already frozen by then) or to implement patterns like a Singleton that need to control instance creation itself.
+
+  </details>
+
+- *Interview (mid):* Convert a hand-written getter/setter pair enforcing a non-negative `balance` into idiomatic Python using `@property`, and explain why starting with a plain attribute and "upgrading" later is good practice.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  ```python
+  class Account:
+      def __init__(self, balance):
+          self._balance = balance
+      @property
+      def balance(self):
+          return self._balance
+      @balance.setter
+      def balance(self, value):
+          if value < 0:
+              raise ValueError("balance cannot be negative")
+          self._balance = value
+  ```
+  Starting with a plain public attribute is good practice because the call-site syntax (`account.balance`, `account.balance = x`) is *identical* whether it's backed by a plain attribute or a `@property` — callers never need to know or care which. This means you can add validation/computed behavior later, precisely when it's actually needed, without ever touching any code that already calls into the class.
+
+  </details>
+
+- *Interview (senior):* Compare `@dataclass`, `@dataclass(slots=True)`, and a plain `namedtuple`/`tuple` for 50 million small immutable coordinate objects, in terms of memory and access performance.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Plain `@dataclass`: each instance carries a per-instance `__dict__` (a real hash table) for its attributes — the most memory overhead of the three, but the most flexible (dynamic attribute addition still works). `@dataclass(slots=True)`: fixed, array-style attribute slots instead of a `__dict__` — meaningfully less memory per instance and marginally faster attribute access (array-offset lookup instead of hash-table lookup), at the cost of losing dynamic attribute addition. `namedtuple`/plain `tuple`: no per-instance `__dict__` either, immutable by nature, with positional (and, for `namedtuple`, named) access, but a tuple also stores its length. Measured with `sys.getsizeof` on 64-bit Python 3.14 for two fields, before counting the values: slots dataclass 48 bytes, `tuple` 64; a plain dataclass adds its attribute storage on top of the object. Choice: `@dataclass(slots=True, frozen=True)` — `slots` gives the smallest objects and `frozen` the immutability the question asks for (`slots` alone doesn't); `namedtuple` is a fair second if tuple behaviour is useful. And say the next step out loud: at 50 million points, a NumPy array of doubles (16 bytes per point, no objects at all) beats every one of these.
+
+  </details>
+
+- *Advanced:* Design a mixin-based plugin system and explain, using MRO reasoning, how you'd guarantee predictable method resolution as the number of mixins grows — and when you'd switch to composition instead.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Design each mixin to be small and single-purpose (`LoggableMixin`, `SerializableMixin`, `CacheableMixin`), each implementing exactly one clearly-named method or small set of methods, and deliberately avoid having two mixins define methods with the same name unless one is explicitly meant to override the other in a well-understood way — this keeps C3 linearization's resulting MRO predictable, since there's no genuine ambiguity about which mixin's implementation should "win." As the number of mixins grows, MRO reasoning stays tractable exactly as long as this "no accidental name collisions" discipline holds; once mixins start needing to coordinate with each other's internal state, or once enough of them combine that reasoning about resolution order stops being obvious at a glance, that's the concrete signal to switch to composition instead — each capability becomes an object the main class holds a reference to (`self.logger`, `self.serializer`) and delegates to explicitly, trading a bit of call-site verbosity for a design that no longer depends on inheritance-order reasoning at all.
+
+  </details>
 
 ---
 

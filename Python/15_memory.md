@@ -15,8 +15,8 @@ title: "Module 14: Memory — Reference Counting, GC, Weak References"
 import sys
 
 x = []
-print(sys.getrefcount(x))   # typically 2 — one for `x`, one for the temporary argument reference
-                              # getrefcount itself creates a temporary reference, hence +1
+print(sys.getrefcount(x))   # 2 at module level — one for `x`, one for the temporary argument reference
+                              # (inside a function, 3.14 skips that temporary for locals and prints 1)
 
 y = x
 print(sys.getrefcount(x))   # 3 — now two real names (x, y) plus the temporary
@@ -24,7 +24,7 @@ del y
 print(sys.getrefcount(x))   # back to 2
 ```
 
-**Why this matters, practically and for interviews — it's a genuine, significant architectural difference from JS/V8, Java/JVM, and most GC'd languages:** V8, the JVM, and most modern managed runtimes use purely **tracing** garbage collectors (mark-and-sweep or generational variants) with **no** deterministic, immediate reclamation — an object becomes eligible for collection when unreachable, but *when* the collector actually runs and frees it is not something your code can predict or rely on. CPython's refcounting gives you something closer to deterministic destruction (much like C++ RAII/`std::shared_ptr`) for the vast majority of objects — this is precisely *why* `with open(...) as f:` (Module 10) reliably closes files exactly when you'd expect, and it's part of why context managers feel so natural and load-bearing in Python specifically, compared to languages where "when does this get cleaned up" is inherently fuzzier.
+**Why this matters, practically and for interviews — it's a genuine, significant architectural difference from JS/V8, Java/JVM, and most GC'd languages:** V8, the JVM, and most modern managed runtimes use purely **tracing** garbage collectors (mark-and-sweep or generational variants) with **no** deterministic, immediate reclamation — an object becomes eligible for collection when unreachable, but *when* the collector actually runs and frees it is not something your code can predict or rely on. CPython's refcounting gives you something closer to deterministic destruction (much like C++ RAII/`std::shared_ptr`) for the vast majority of objects — this is why a file you forget to close is usually closed as soon as its last reference disappears. Don't rely on it: that is a CPython detail (PyPy doesn't do it). `with open(...) as f:` (Module 10) is the actual guarantee, and it doesn't depend on refcounting at all — the `with` statement calls `__exit__` on the way out.
 
 **The performance cost, worth knowing precisely:** every single reference operation — assignment, function call, container insert — pays a refcount increment/decrement, even for immutable, "just reading" operations. This is a genuine, real overhead baked into every operation in CPython, and it's part of *why* the free-threaded/no-GIL build (Module 13.1) is such a hard engineering problem — refcounting needs to become thread-safe (atomic increments/decrements) everywhere without a GIL protecting it, which has real performance costs of its own that the CPython team has spent years mitigating.
 
@@ -57,7 +57,8 @@ This is exactly why CPython has a **second, separate garbage collector** — a g
 
 ```python
 import gc
-print(gc.get_threshold())   # e.g. (700, 10, 10) — collection trigger thresholds per generation
+print(gc.get_threshold())   # trigger thresholds per generation; version-dependent:
+                            # (700, 10, 10) for years, (2000, 10, 0) on 3.14
 gc.collect()                  # force a full collection cycle manually — rarely needed in practice
 ```
 
@@ -88,12 +89,13 @@ print(weak())           # None — the object was actually collected; the weak r
 
 ```python
 cache = weakref.WeakValueDictionary()
-cache["key"] = SomeExpensiveObject()
-# if nothing else holds a strong reference to that object, it can be garbage collected,
-# and it will automatically, silently disappear from the cache — no manual eviction logic needed
+obj = SomeExpensiveObject()     # someone must hold a strong reference...
+cache["key"] = obj
+del obj                          # ...because when the last one goes, the entry goes with it:
+print("key" in cache)            # False — immediately, no manual eviction logic needed
 ```
 
-Genuinely idiomatic for memoization/caching patterns where you want cached results to be reclaimable under memory pressure rather than pinned in memory forever — a real, meaningful difference from a plain `dict`-based cache, which would keep every cached value alive indefinitely by design (this is precisely why `functools.lru_cache`, Module 11.3, has a `maxsize` — a bounded-size eviction strategy addressing the same underlying "don't let a cache grow forever" concern from a different angle).
+Idiomatic for *sharing* objects that something else already keeps alive (one instance per open document, per connected user) without the registry itself pinning them. It is **not** a memory-pressure cache: entries don't wait until memory runs low, they vanish as soon as no strong reference remains, so a result nobody else holds is gone right after you store it. It also can't hold plain `int`, `str`, `tuple`, `list` or `dict` values, which don't support weak references. A plain `dict` has the opposite problem — it keeps every cached value alive indefinitely (this is precisely why `functools.lru_cache`, Module 11.3, has a `maxsize` — a bounded-size eviction strategy addressing the same underlying "don't let a cache grow forever" concern from a different angle).
 
 ---
 
@@ -114,7 +116,7 @@ Genuinely idiomatic for memoization/caching patterns where you want cached resul
 
 - Claiming Python "doesn't have garbage collection, just reference counting" — incomplete; the cycle collector is a real, necessary second mechanism (§14.2).
 - Assuming reference cycles are rare/theoretical — parent-child object graphs, doubly-linked structures, and closures capturing surrounding objects are genuinely common real-world cycle sources.
-- Building a cache with a plain `dict` and being surprised it grows unbounded and never releases memory, when `WeakValueDictionary` or a bounded `lru_cache` would have been the correct tool.
+- Building a cache with a plain `dict` and being surprised it grows unbounded and never releases memory, when a bounded `lru_cache` (or, for objects owned elsewhere, a `WeakValueDictionary`) would have been the correct tool.
 - Storing millions of numbers in a plain `list` instead of `array.array`/NumPy and being surprised by memory usage, without realizing each element is a fully boxed, individually-refcounted object.
 - Reaching for `gc.disable()`/manual `gc.collect()` tuning without first profiling to confirm the cycle collector is actually a measurable bottleneck.
 
@@ -158,54 +160,98 @@ print(gc.collect())   # what does this return, and why is it nonzero despite ref
 
 ## 14.7 Exercise Solutions
 
-Try each exercise cold first, then check your reasoning here. Keep a short personal note on anything you got wrong — that running log is the highest-value review material as the course goes on.
+Try each exercise cold first, then open its answer to check your reasoning. Keep a short personal note on anything you got wrong — that running log is the highest-value review material as the course goes on.
 
-**Q — Predict the output:**
-```python
-import gc
-class Node:
-    def __init__(self): self.ref = None
+- *Predict the output:* What does this print, and why?
 
-gc.disable()
-a = Node(); b = Node()
-a.ref = b; b.ref = a
-del a, b
-print(gc.collect())
-```
-**A:** A nonzero count — commonly `2`, reflecting the two `Node` instances (the exact number can vary slightly by Python version/implementation detail in what's counted, but it will not be `0`). `gc.disable()` only stops the collector's *automatic*, periodic collection passes — it does not prevent an explicit, manual `gc.collect()` call from running a full collection cycle on demand. Since `a` and `b` reference each other and nothing else references either after `del a, b`, pure reference counting can never free them (each still holds a refcount of 1, from the other) — but the manually-triggered cycle collector finds and frees exactly this pattern, and its return value reflects that it found and collected them.
+  ```python
+  import gc
+  class Node:
+      def __init__(self): self.ref = None
 
-**Q — Core:** Implement an observer pattern using `weakref` so observers can be garbage collected normally, and demonstrate the difference vs. a plain-list version.
-**A:**
-```python
-import weakref
+  gc.disable()
+  a = Node(); b = Node()
+  a.ref = b; b.ref = a
+  del a, b
+  print(gc.collect())
+  ```
 
-class Subject:
-    def __init__(self):
-        self._observers = []
-    def subscribe(self, obs):
-        self._observers.append(weakref.ref(obs))
-    def notify(self, event):
-        for ref in self._observers:
-            obs = ref()
-            if obs is not None:
-                obs.update(event)
-```
-A plain-list version (`self._observers.append(obs)`, holding strong references) would keep every subscribed observer alive for as long as `Subject` exists, even after nothing else in the program references them anymore — a real, silent memory leak in a long-running service. The `weakref` version lets observers be collected normally once their only other references disappear, with `Subject.notify` simply skipping dead entries (where `ref()` returns `None`) rather than keeping them artificially alive.
+  <details markdown="1">
+  <summary>Answer</summary>
 
-**Q — Debugging:** A `tracemalloc` snapshot shows thousands of small `TreeNode` objects with `.parent`/`.children` references never being freed, and memory grows steadily over days. Diagnose and propose a fix.
-**A:** `.parent`/`.children` bidirectional references form exactly the reference-cycle shape described in Module 14.2 — each child points up to its parent while the parent points down to it, so plain reference counting can never free any node in such a structure on its own, even after external code stops referencing the tree, since each node still holds a nonzero refcount from its immediate relatives. If these cycles are accumulating faster than the automatic cycle collector reclaims them (or if `gc` was disabled somewhere, intentionally or accidentally), memory grows steadily. Fix: confirm the cycle collector is actually enabled (`gc.isenabled()`), and/or break the cycle structurally by making one direction a `weakref` — typically `.parent`, since a tree genuinely doesn't need the parent pointer to keep the parent object alive; a child shouldn't be what's preventing its parent from being collected.
+  A nonzero count — commonly `2`, reflecting the two `Node` instances (the exact number can vary slightly by Python version/implementation detail in what's counted, but it will not be `0`). `gc.disable()` only stops the collector's *automatic*, periodic collection passes — it does not prevent an explicit, manual `gc.collect()` call from running a full collection cycle on demand. Since `a` and `b` reference each other and nothing else references either after `del a, b`, pure reference counting can never free them (each still holds a refcount of 1, from the other) — but the manually-triggered cycle collector finds and frees exactly this pattern, and its return value reflects that it found and collected them.
 
-**Q — Interview (junior):** "How does CPython know when to free an object's memory? What's the very first thing that happens?"
-**A:** Every object carries an internal reference count (`ob_refcnt`), incremented whenever a new reference to it is created (assignment, being stored in a container, passed as an argument) and decremented whenever a reference is lost (rebinding, `del`, going out of scope, removal from a container). The moment that count reaches zero, the object is deallocated immediately, synchronously, at that exact point in program execution — that's the very first and primary mechanism, happening for the vast majority of objects with no separate GC pass ever needed.
+  </details>
 
-**Q — Interview (mid):** "Why can't reference counting alone handle every case? Give a concrete example of an object graph it fails to collect, and name the additional mechanism CPython uses."
-**A:** Reference counting fails on reference cycles — two or more objects that reference each other (directly, or through a chain), with no external reference to any of them. Concretely: `a = Node(); b = Node(); a.ref = b; b.ref = a; del a, b` — after this, each `Node` still has a refcount of 1 (from the other), so neither ever reaches zero, and pure refcounting would leak both forever. CPython's additional mechanism is a separate, generational, tracing cycle-detecting garbage collector (the `gc` module), which periodically scans for and frees exactly this kind of unreachable cyclic structure that refcounting structurally cannot resolve.
+- *Core:* Implement an observer pattern using `weakref` so observers can be garbage collected normally, and demonstrate the difference vs. a plain-list version.
 
-**Q — Interview (senior):** Compare a plain `dict`, `lru_cache(maxsize=N)`, and `WeakValueDictionary` for an in-memory cache of expensive computed results, given large cached objects and real memory-pressure concerns.
-**A:** Plain `dict`: simplest, but grows unbounded and keeps every cached object alive forever regardless of memory pressure — a poor fit given the stated concern. `lru_cache(maxsize=N)`: bounded by *count*, evicting least-recently-used entries once the limit is hit — but eviction is based purely on access recency, not on actual memory pressure or object size, so a fixed `maxsize` may be badly sized if cached objects vary a lot in size. `WeakValueDictionary`: lets individual cached objects be reclaimed automatically as soon as nothing else references them, meaning it responds to genuine memory/reference pressure rather than an arbitrary count — the best fit specifically because the stated concern is memory *size*, not access-frequency management; the real tradeoff is that entries can disappear sooner than might be desired if nothing else in the program happens to hold a reference to a given cached object at the time.
+  <details markdown="1">
+  <summary>Answer</summary>
 
-**Q — Advanced:** "Explain, connecting back to the GIL, why the CPython free-threaded (no-GIL) build is a genuinely hard engineering problem specifically because of reference counting."
-**A:** Without the GIL's blanket single-thread-at-a-time guarantee, every reference count increment/decrement — which happens constantly, on nearly every operation in the language (assignment, argument passing, container insertion) — now needs to be safe against concurrent modification from multiple threads simultaneously. That means each of these operations must become an atomic operation (or otherwise explicitly synchronized) instead of a plain, unprotected increment/decrement, and atomic operations carry real, measurable per-operation cost compared to the GIL-protected version, which needed no such protection since only one thread could ever be touching a refcount at a time. This is precisely why the free-threaded build currently costs meaningful single-threaded performance, and why the CPython team has spent years on mitigations (like biased/deferred reference counting schemes) rather than treating it as a simple matter of removing one lock.
+  ```python
+  import weakref
+
+  class Subject:
+      def __init__(self):
+          self._observers = []
+      def subscribe(self, obs):
+          self._observers.append(weakref.ref(obs))
+      def notify(self, event):
+          for ref in self._observers:
+              obs = ref()
+              if obs is not None:
+                  obs.update(event)
+  ```
+  A plain-list version (`self._observers.append(obs)`, holding strong references) would keep every subscribed observer alive for as long as `Subject` exists, even after nothing else in the program references them anymore — a real, silent memory leak in a long-running service. The `weakref` version lets observers be collected normally once their only other references disappear, with `Subject.notify` simply skipping dead entries (where `ref()` returns `None`) rather than keeping them artificially alive.
+
+  </details>
+
+- *Debugging:* A `tracemalloc` snapshot shows thousands of small `TreeNode` objects with `.parent`/`.children` references never being freed, and memory grows steadily over days. Diagnose and propose a fix.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `.parent`/`.children` bidirectional references form exactly the reference-cycle shape described in Module 14.2 — each child points up to its parent while the parent points down to it, so plain reference counting can never free any node in such a structure on its own, even after external code stops referencing the tree, since each node still holds a nonzero refcount from its immediate relatives. If these cycles are accumulating faster than the automatic cycle collector reclaims them (or if `gc` was disabled somewhere, intentionally or accidentally), memory grows steadily. Fix: confirm the cycle collector is actually enabled (`gc.isenabled()`), and/or break the cycle structurally by making one direction a `weakref` — typically `.parent`, since a tree genuinely doesn't need the parent pointer to keep the parent object alive; a child shouldn't be what's preventing its parent from being collected.
+
+  </details>
+
+- *Interview (junior):* "How does CPython know when to free an object's memory? What's the very first thing that happens?"
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Every object carries an internal reference count (`ob_refcnt`), incremented whenever a new reference to it is created (assignment, being stored in a container, passed as an argument) and decremented whenever a reference is lost (rebinding, `del`, going out of scope, removal from a container). The moment that count reaches zero, the object is deallocated immediately, synchronously, at that exact point in program execution — that's the very first and primary mechanism, happening for the vast majority of objects with no separate GC pass ever needed.
+
+  </details>
+
+- *Interview (mid):* "Why can't reference counting alone handle every case? Give a concrete example of an object graph it fails to collect, and name the additional mechanism CPython uses."
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Reference counting fails on reference cycles — two or more objects that reference each other (directly, or through a chain), with no external reference to any of them. Concretely: `a = Node(); b = Node(); a.ref = b; b.ref = a; del a, b` — after this, each `Node` still has a refcount of 1 (from the other), so neither ever reaches zero, and pure refcounting would leak both forever. CPython's additional mechanism is a separate, generational, tracing cycle-detecting garbage collector (the `gc` module), which periodically scans for and frees exactly this kind of unreachable cyclic structure that refcounting structurally cannot resolve.
+
+  </details>
+
+- *Interview (senior):* Compare a plain `dict`, `lru_cache(maxsize=N)`, and `WeakValueDictionary` for an in-memory cache of expensive computed results, given large cached objects and real memory-pressure concerns.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Plain `dict`: simplest, but grows unbounded and keeps every cached object alive forever regardless of memory pressure — a poor fit given the stated concern. `lru_cache(maxsize=N)`: bounded by *count*, evicting least-recently-used entries once the limit is hit — but eviction is based purely on access recency, not on actual memory pressure or object size, so a fixed `maxsize` may be badly sized if cached objects vary a lot in size. `WeakValueDictionary`: an entry disappears the moment nothing else references its value. It reacts to references, not to memory pressure, so for computed results that nobody keeps after using them it caches almost nothing (and it can't hold plain `list`/`dict`/`str` values at all). It fits when other code already owns the objects and you only want to avoid duplicates.
+
+  Choice: a cache bounded by *size*, not by count — an LRU that tracks the approximate bytes of each entry and evicts until it fits a budget (`cachetools.LRUCache(maxsize=..., getsizeof=...)` does this). If the objects are of similar size, `lru_cache(maxsize=N)` with N derived from that budget is simpler and good enough. If the results must be shared between processes, move them to Redis with a memory limit and eviction policy.
+
+  </details>
+
+- *Advanced:* "Explain, connecting back to the GIL, why the CPython free-threaded (no-GIL) build is a genuinely hard engineering problem specifically because of reference counting."
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Without the GIL's blanket single-thread-at-a-time guarantee, every reference count increment/decrement — which happens constantly, on nearly every operation in the language (assignment, argument passing, container insertion) — now needs to be safe against concurrent modification from multiple threads simultaneously. That means each of these operations must become an atomic operation (or otherwise explicitly synchronized) instead of a plain, unprotected increment/decrement, and atomic operations carry real, measurable per-operation cost compared to the GIL-protected version, which needed no such protection since only one thread could ever be touching a refcount at a time. This is precisely why the free-threaded build currently costs meaningful single-threaded performance, and why the CPython team has spent years on mitigations (like biased/deferred reference counting schemes) rather than treating it as a simple matter of removing one lock.
+
+  </details>
 
 ---
 

@@ -62,7 +62,7 @@ Each file stands alone but assumes everything before it. Let's start.
 **The pipeline, concretely:**
 
 1. **Tokenizing** — source text → token stream.
-2. **Parsing** — tokens → an AST (Abstract Syntax Tree). Since Python 3.9, this uses a PEG parser (`pegen`), replacing the older LL(1) parser — this is *why* features like the walrus operator (`:=`, 3.8) and structural pattern matching (`match`/`case`, 3.10) became syntactically feasible: the old parser genuinely couldn't express their grammars cleanly.
+2. **Parsing** — tokens → an AST (Abstract Syntax Tree). Since Python 3.9, this uses a PEG parser (`pegen`), replacing the older LL(1) parser — this is *why* structural pattern matching (`match`/`case`, 3.10), whose keywords are only keywords in context, became practical: the old parser couldn't express that grammar cleanly. (The walrus operator, `:=`, is older: it shipped in 3.8 with the LL(1) parser.)
 3. **Compiling** — AST → bytecode, a sequence of instructions for the CPython VM (a stack machine — most opcodes push/pop values off an operand stack, unlike a register machine).
 4. **Caching** — the compiled bytecode for imported modules is cached to disk as `.pyc` files inside a `__pycache__/` directory, keyed by source hash/mtime, so re-imports skip recompilation. (Your entry-point script itself is *not* cached this way — only imported modules are.)
 5. **Execution** — the bytecode is fed to the C-implemented evaluation loop, which executes it instruction by instruction, manipulating Python objects on the heap.
@@ -86,7 +86,7 @@ dis.dis(add)
              10 RETURN_VALUE
 ```
 
-Read this like a stack machine trace: `LOAD_FAST` pushes local variable `a`, then `b`, onto the operand stack; `BINARY_OP` pops two values, applies `+` (which itself dispatches to `a.__add__(b)` — more on this in Module 7's data model coverage), pushes the result; `RETURN_VALUE` pops and returns it. Every Python operation you write ultimately bottoms out in traces like this — internalizing `dis` output is what separates people who *guess* about Python performance from people who *know*.
+The exact opcodes change between versions (3.14, for example, merges the two loads into one `LOAD_FAST_BORROW_LOAD_FAST_BORROW`), but the shape stays the same. Read this like a stack machine trace: `LOAD_FAST` pushes local variable `a`, then `b`, onto the operand stack; `BINARY_OP` pops two values, applies `+` (which itself dispatches to `a.__add__(b)` — more on this in Module 7's data model coverage), pushes the result; `RETURN_VALUE` pops and returns it. Every Python operation you write ultimately bottoms out in traces like this — internalizing `dis` output is what separates people who *guess* about Python performance from people who *know*.
 
 **JS/TS comparison:** V8 does something conceptually similar (source → AST via its parser → Ignition bytecode), but you basically never look at Ignition bytecode in daily JS work because tooling doesn't expose it casually the way `dis` is a stdlib one-liner in Python. Python's compilation model is deliberately transparent and inspectable — this reflects the philosophy again: nothing hidden.
 
@@ -131,10 +131,11 @@ In JS, `function` declarations hoist; calling `greet()` before its textual defin
 - **3.11** — big interpreter speedups (adaptive specializing interpreter, "Faster CPython" project), exception groups (`except*`)
 - **3.12** — further perf work, more type-system refinements (`type` statement for type aliases), improved f-strings (PEP 701, arbitrary nesting)
 - **3.13** — experimental free-threaded build (no-GIL, opt-in), experimental JIT (opt-in)
+- **3.14** — the free-threaded build is officially supported but still optional (PEP 779), template strings (`t"..."`, PEP 750), annotations evaluated lazily (PEP 649/749)
 
-**Why this matters practically, unlike JS:** in JS/TS you rarely gate code on "does the runtime support this syntax" beyond broad ES-version/browser-target concerns handled transparently by Babel/tsc. In Python, if you write `match`/`case` or `X | Y` union syntax and your production environment (or a library's minimum-supported-version) is 3.9, it's a hard `SyntaxError`, not a polyfillable gap — there is no Babel-equivalent transpilation culture in mainstream Python. Checking a project's `pyproject.toml`/`setup.cfg` `python_requires` before using a "nice new feature" is a real, everyday professional habit, not paranoia.
+**Why this matters practically, unlike JS:** in JS/TS you rarely gate code on "does the runtime support this syntax" beyond broad ES-version/browser-target concerns handled transparently by Babel/tsc. In Python, if your production environment (or a library's minimum-supported-version) is 3.9, `match`/`case` is a hard `SyntaxError` and an evaluated `int | str` annotation is a `TypeError` as soon as the `def` runs, not a polyfillable gap — there is no Babel-equivalent transpilation culture in mainstream Python. Checking a project's `pyproject.toml`/`setup.cfg` `python_requires` before using a "nice new feature" is a real, everyday professional habit, not paranoia.
 
-**What to install/use today:** for a course starting now, target **Python 3.12 or 3.13** — recent enough to get all the syntax above, old enough that every major library (NumPy, pandas, Django, FastAPI) fully supports it.
+**What to install/use today:** for a course starting now, target **Python 3.13 or 3.14** — recent enough to get all the syntax above, old enough that every major library (NumPy, pandas, Django, FastAPI) fully supports it.
 
 ---
 
@@ -180,32 +181,75 @@ A teammate says: "I edited `utils.py`, but my script still runs the old version 
 
 ## 0.8 Exercise Solutions
 
-Try each exercise cold first, then check your reasoning here. Keep a short personal note on anything you got wrong — that running log is the highest-value review material as the course goes on.
+Try each exercise cold first, then open its answer to check your reasoning. Keep a short personal note on anything you got wrong — that running log is the highest-value review material as the course goes on.
 
-**Q — Predict the output:**
-```python
-print(hello())
-def hello(): return "hi"
-```
-**A:** `NameError: name 'hello' is not defined`. Python has no hoisting — `def` is an executable statement that binds the name at the point it runs, top to bottom. At the `print(hello())` line, `hello` doesn't exist in the namespace yet, since its `def` statement hasn't executed.
+- *Predict the output:* What does this print, and why?
 
-**Q — Core:** Run `dis.dis` on a function containing an `if`/`else` and identify the jump opcodes. Explain what the operand stack looks like at each step.
-**A:** An `if`/`else` compiles to a comparison opcode followed by a conditional jump (`POP_JUMP_IF_FALSE`, or the version-current equivalent). The comparison result sits briefly on the operand stack; the jump instruction pops it and, if false, redirects execution past the `if` block's bytecode straight to the `else` block's bytecode (or past both if there's no `else`). Whichever branch runs, the stack ends up in the same state — this consistency is required, since the two branches converge back to shared code afterward.
+  ```python
+  print(hello())
+  def hello(): return "hi"
+  ```
 
-**Q — Debugging:** A teammate says: "I edited `utils.py`, but my script still runs the old version even after I saved." List three hypotheses to check, in priority order.
-**A:** (1) A stale `__pycache__/*.pyc` wasn't invalidated — delete `__pycache__` and rerun. (2) They're editing a different copy of `utils.py` than the one actually being imported (wrong virtual environment, a duplicate file earlier in `sys.path`, or an installed package shadowing the local file). (3) The running process was never actually restarted — a long-lived process (REPL, a server without autoreload) holds the already-imported module object in `sys.modules` and won't re-read the file without a restart, since modules only execute once per process.
+  <details markdown="1">
+  <summary>Answer</summary>
 
-**Q — Interview (junior):** "Is Python compiled or interpreted?"
-**A:** Neither in the pop-science sense. Python source is compiled to bytecode — an intermediate representation, produced once — and that bytecode is what's interpreted, opcode by opcode, by CPython's C evaluation loop. Architecturally the same shape as the JVM: compile to an IR, then interpret the IR, with no default JIT step to native machine code.
+  `NameError: name 'hello' is not defined`. Python has no hoisting — `def` is an executable statement that binds the name at the point it runs, top to bottom. At the `print(hello())` line, `hello` doesn't exist in the namespace yet, since its `def` statement hasn't executed.
 
-**Q — Interview (mid):** "Why is CPython slow for tight numeric loops, and what's the actual production fix — not 'switch to PyPy'?"
-**A:** CPython has no JIT by default — every loop iteration re-dispatches through the bytecode interpreter loop with real per-operation overhead that never amortizes away, no matter how many times the loop runs. The real production fix is pushing the hot loop into compiled C — vectorizing with NumPy/pandas, or writing a small C extension — not switching interpreters, which brings its own compatibility risk (see the advanced question below).
+  </details>
 
-**Q — Interview (senior):** "Walk me through what happens, mechanically, from `python app.py` to your first line of business logic executing — mention code objects, `__main__`, and `sys.modules`."
-**A:** The interpreter starts and initializes core built-in types and `sys`/`builtins`. The script's source is tokenized, parsed to an AST, and compiled into a code object (bytecode plus metadata: constants, variable names). That code object executes inside the `__main__` module's namespace, top to bottom, in program order — every `def`/`class`/statement runs exactly once, at this point, with no hoisting. Any `import` encountered checks `sys.modules` first; if the module isn't cached, it's located via `sys.path`, its own top-level code executes once inside a fresh namespace, and the result is cached — so a module imported from multiple places only executes once per process. Business logic starts executing once its containing statement is reached in this pass.
+- *Core:* Run `dis.dis` on a function containing an `if`/`else` and identify the jump opcodes. Explain what the operand stack looks like at each step.
 
-**Q — Advanced:** "A junior engineer proposes rewriting a CPU-bound Python microservice in PyPy for a 5x speedup with zero code changes. What are the real risks?"
-**A:** PyPy's JIT only helps genuinely pure-Python code. If the service depends on C extensions (most real services do — DB drivers, crypto libraries, some web framework internals), those extensions may be PyPy-incompatible outright, or may run without benefiting from PyPy's JIT at all, capping or even negating the expected speedup. There's also real behavioral-compatibility risk (subtle edge-case differences between CPython and PyPy) and a warm-up cost — PyPy's JIT needs sustained "hot" execution to kick in, so short-lived request/response cycles may see little or no benefit.
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  An `if`/`else` compiles to a comparison opcode followed by a conditional jump (`POP_JUMP_IF_FALSE`, or the version-current equivalent). The comparison result sits briefly on the operand stack; the jump instruction pops it and, if false, redirects execution past the `if` block's bytecode straight to the `else` block's bytecode (or past both if there's no `else`). Whichever branch runs, the stack ends up in the same state — this consistency is required, since the two branches converge back to shared code afterward.
+
+  </details>
+
+- *Debugging:* A teammate says: "I edited `utils.py`, but my script still runs the old version even after I saved." List three hypotheses to check, in priority order.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  (1) A stale `__pycache__/*.pyc` wasn't invalidated — delete `__pycache__` and rerun. (2) They're editing a different copy of `utils.py` than the one actually being imported (wrong virtual environment, a duplicate file earlier in `sys.path`, or an installed package shadowing the local file). (3) The running process was never actually restarted — a long-lived process (REPL, a server without autoreload) holds the already-imported module object in `sys.modules` and won't re-read the file without a restart, since modules only execute once per process.
+
+  </details>
+
+- *Interview (junior):* "Is Python compiled or interpreted?"
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Neither in the pop-science sense. Python source is compiled to bytecode — an intermediate representation, produced once — and that bytecode is what's interpreted, opcode by opcode, by CPython's C evaluation loop. Architecturally the same shape as the JVM: compile to an IR, then interpret the IR, with no default JIT step to native machine code.
+
+  </details>
+
+- *Interview (mid):* "Why is CPython slow for tight numeric loops, and what's the actual production fix — not 'switch to PyPy'?"
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  CPython has no JIT by default — every loop iteration re-dispatches through the bytecode interpreter loop with real per-operation overhead that never amortizes away, no matter how many times the loop runs. The real production fix is pushing the hot loop into compiled C — vectorizing with NumPy/pandas, or writing a small C extension — not switching interpreters, which brings its own compatibility risk (see the advanced question below).
+
+  </details>
+
+- *Interview (senior):* "Walk me through what happens, mechanically, from `python app.py` to your first line of business logic executing — mention code objects, `__main__`, and `sys.modules`."
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  The interpreter starts and initializes core built-in types and `sys`/`builtins`. The script's source is tokenized, parsed to an AST, and compiled into a code object (bytecode plus metadata: constants, variable names). That code object executes inside the `__main__` module's namespace, top to bottom, in program order — every `def`/`class`/statement runs exactly once, at this point, with no hoisting. Any `import` encountered checks `sys.modules` first; if the module isn't cached, it's located via `sys.path`, its own top-level code executes once inside a fresh namespace, and the result is cached — so a module imported from multiple places only executes once per process. Business logic starts executing once its containing statement is reached in this pass.
+
+  </details>
+
+- *Advanced:* "A junior engineer proposes rewriting a CPU-bound Python microservice in PyPy for a 5x speedup with zero code changes. What are the real risks?"
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  PyPy's JIT only helps genuinely pure-Python code. If the service depends on C extensions (most real services do — DB drivers, crypto libraries, some web framework internals), those extensions may be PyPy-incompatible outright, or may run without benefiting from PyPy's JIT at all, capping or even negating the expected speedup. There's also real behavioral-compatibility risk (subtle edge-case differences between CPython and PyPy) and a warm-up cost — PyPy's JIT needs sustained "hot" execution to kick in, so short-lived request/response cycles may see little or no benefit.
+
+  </details>
 
 ---
 

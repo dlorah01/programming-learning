@@ -416,4 +416,4 @@ logged.age = "old"; // throws TypeError — custom validation
 
 ---
 
-**Next:** Chapter 5 — Classes (constructor functions vs. ES6 classes, inheritance, polymorphism, private fields, statics) — this is the payoff chapter where prototypes stop being "internal machinery" and become the syntax you use daily. Say **"next"** when ready.
+**Next:** Chapter 5 — Classes (constructor functions vs. ES6 classes, inheritance, polymorphism, private fields, statics) — this is the payoff chapter where prototypes stop being "internal machinery" and become the syntax you use daily.

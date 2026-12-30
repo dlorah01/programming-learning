@@ -32,9 +32,32 @@ f({ status: "active" });                              // top-down (contextual ty
 **Edge case.** `satisfies` (Ch. 14) is specifically designed to get contextual-type-like validation *without* losing bottom-up literal inference — a genuinely important, relatively recent addition that resolves a long-standing tension between "I want type-checking against a shape" and "I don't want to lose the precise inferred type," covered fully next chapter.
 
 ### Interview Q&A — §13.1
-**Junior:** Q: What's the difference between "bottom-up" and "top-down" type inference in plain terms? A: Bottom-up infers a type purely from an expression's own content (e.g., a literal's value); top-down uses an expected type from the surrounding context (a parameter type, a variable annotation) to help resolve the expression's type, often preserving more precision than bottom-up alone would.
-**Mid:** Q: Why does `const a = { status: "active" }` widen `status` to `string`, while `f({ status: "active" })` (where `f` expects a literal union) doesn't? A: In the first case there's no contextual type available at the point the object literal is being checked, so pure bottom-up inference applies, following Ch. 2.8's widening rules; in the second case, `f`'s declared parameter type provides a contextual type that's pushed down into the object literal, letting the checker validate/preserve the literal `"active"` against the expected union directly, rather than first widening and then checking.
-**Senior:** Q: Why is understanding contextual typing essential for correctly diagnosing "unexpectedly widened" type bugs in a real codebase? A: The overwhelming majority of "why isn't this type narrow enough" issues stem from a value being constructed or passed through a position that has no contextual type available (an untyped intermediate variable, a generic function whose parameter type doesn't pin down the specific literal shape needed) — recognizing this pattern lets you fix the *actual* cause (add an annotation, restructure the code to flow directly into a typed context, or use `as const`/`satisfies`) instead of reaching for `as` assertions as a blunt workaround.
+- *Junior:* What's the difference between "bottom-up" and "top-down" type inference in plain terms?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Bottom-up infers a type purely from an expression's own content (e.g., a literal's value); top-down uses an expected type from the surrounding context (a parameter type, a variable annotation) to help resolve the expression's type, often preserving more precision than bottom-up alone would.
+
+  </details>
+
+- *Mid:* Why does `const a = { status: "active" }` widen `status` to `string`, while `f({ status: "active" })` (where `f` expects a literal union) doesn't?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  In the first case there's no contextual type available at the point the object literal is being checked, so pure bottom-up inference applies, following Ch. 2.8's widening rules; in the second case, `f`'s declared parameter type provides a contextual type that's pushed down into the object literal, letting the checker validate/preserve the literal `"active"` against the expected union directly, rather than first widening and then checking.
+
+  </details>
+
+- *Senior:* Why is understanding contextual typing essential for correctly diagnosing "unexpectedly widened" type bugs in a real codebase?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  The overwhelming majority of "why isn't this type narrow enough" issues stem from a value being constructed or passed through a position that has no contextual type available (an untyped intermediate variable, a generic function whose parameter type doesn't pin down the specific literal shape needed) — recognizing this pattern lets you fix the *actual* cause (add an annotation, restructure the code to flow directly into a typed context, or use `as const`/`satisfies`) instead of reaching for `as` assertions as a blunt workaround.
+
+  </details>
 
 ---
 
@@ -52,25 +75,55 @@ f({ status: "active" });                              // top-down (contextual ty
 
 **Good practices.** When narrowing seems to "disappear" unexpectedly, mentally reconstruct the CFG: is there a path reaching this point where the guard *wasn't* true (e.g., a loop iteration, a closure that could run later)? If so, the checker is being correctly conservative, not buggy.
 **Bad practices.** Reaching for `as`/non-null assertions the instant narrowing doesn't behave as hoped, without first reasoning through why — often a small, correct restructuring (assigning to a new `const`, adding an explicit guard) resolves it without an unsafe assertion.
-**Common mistakes.** Expecting narrowing to survive into a **closure** defined inside the narrowed branch but invoked later (Ch. 2.9's exact gotcha) — the checker can't prove the outer variable wasn't reassigned between the closure's *creation* and its eventual *invocation* (which might happen on a totally different, unrelated execution path later), so it conservatively widens back inside the closure unless the variable is `const` (provably never reassigned) or explicitly re-narrowed inside the closure itself.
+**Common mistakes.** Expecting narrowing to survive into a **closure** defined inside the narrowed branch but invoked later (Ch. 2.9's exact gotcha) — when the variable is assigned again somewhere after the closure is created, the assignment could happen between the closure's *creation* and its *invocation*, so inside the closure the checker goes back to the declared type. It keeps the narrowing if the variable is `const`, or (since TypeScript 5.4) if it's a `let` or parameter with no assignment after that point. Hoisted `function` declarations never keep it.
 **Edge case.** Loops present a genuinely harder CFA case: the checker must account for the possibility that a loop body runs **zero or many** times, and that narrowing established in one iteration might not hold at the start of the next (if the narrowed variable could be reassigned somewhere in the loop body) — this is why narrowing behavior inside loops can feel less "sticky" than in straight-line code, and is worth testing explicitly rather than assuming.
 **Performance.** CFA cost scales with the size and branching complexity of a function (more branches, more variables tracked, more merge points to union together) — this is a real, if usually modest, contributor to overall check time, and is part of why extremely long, deeply-branching functions are a genuine (if secondary, compared to type-level generic complexity) compile-time concern, beyond the usual code-quality/readability arguments against them.
 
 ### Interview Q&A — §13.2
-**Junior:** Q: Why does a variable's narrowed type (e.g., narrowed to `string` inside an `if (typeof x === "string")` block) revert to the wider original type immediately after the `if` block ends? A: Because the narrowing guard (`typeof x === "string"`) is only provably true along the path *inside* that branch; once execution passes the branch (merging with the path that skipped it, or continues past it), the checker unions the possible types from every path that could reach that point, which includes paths where the guard wasn't true.
-**Mid:** Q: Mechanically, what is a "Control Flow Graph" and why does TS build one for type checking? A: A representation of a function/program's possible execution paths as nodes (points in the code) connected by edges (branches, loops, exception paths); TS builds one specifically so it can perform narrowing as a data-flow analysis — computing, at each point, the type of a variable based on everything provably true along every path that could reach that point, rather than relying on a single static type per declaration.
-**Senior:** Q: Why is narrowing generally weaker/less reliable inside loop bodies compared to straight-line code, and what's the underlying reason? A: A loop body can execute zero, one, or many times, and a narrowing guard checked at the top of an iteration doesn't necessarily still hold at the same point in a *later* iteration if the narrowed variable is reassigned anywhere within the loop body — the CFA must soundly account for the loop-back edge (execution returning to the top of the loop) potentially invalidating a narrowing that was true earlier in the same iteration, so the checker is more conservative about what it can assume stays true across iterations.
+- *Junior:* Why does a variable's narrowed type (e.g., narrowed to `string` inside an `if (typeof x === "string")` block) revert to the wider original type immediately after the `if` block ends?
 
-**Predict/debug — CFA trace exercise**
-```ts
-function process(x: string | number) {
-  if (typeof x === "string") {
-    x = 5; // reassignment inside the narrowed branch
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Because the narrowing guard (`typeof x === "string"`) is only provably true along the path *inside* that branch; once execution passes the branch (merging with the path that skipped it, or continues past it), the checker unions the possible types from every path that could reach that point, which includes paths where the guard wasn't true.
+
+  </details>
+
+- *Mid:* Mechanically, what is a "Control Flow Graph" and why does TS build one for type checking?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  A representation of a function/program's possible execution paths as nodes (points in the code) connected by edges (branches, loops, exception paths); TS builds one specifically so it can perform narrowing as a data-flow analysis — computing, at each point, the type of a variable based on everything provably true along every path that could reach that point, rather than relying on a single static type per declaration.
+
+  </details>
+
+- *Senior:* Why is narrowing generally weaker/less reliable inside loop bodies compared to straight-line code, and what's the underlying reason?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  A loop body can execute zero, one, or many times, and a narrowing guard checked at the top of an iteration doesn't necessarily still hold at the same point in a *later* iteration if the narrowed variable is reassigned anywhere within the loop body — the CFA must soundly account for the loop-back edge (execution returning to the top of the loop) potentially invalidating a narrowing that was true earlier in the same iteration, so the checker is more conservative about what it can assume stays true across iterations.
+
+  </details>
+
+- *CFA trace exercise:* Trace every path that reaches the `console.log`.
+
+  ```ts
+  function process(x: string | number) {
+    if (typeof x === "string") {
+      x = 5; // reassignment inside the narrowed branch
+    }
+    console.log(x); // what's x's type here?
   }
-  console.log(x); // what's x's type here?
-}
-```
-→ `number | string` — inside the `if`, `x` was narrowed to `string`, but then explicitly reassigned to `5` (type `number`); the checker updates `x`'s tracked type at that reassignment node to `number`. At the merge point after the `if` (which also has the "guard was false, `x` stayed `string | number` minus `string`" path from the implicit `else`... more precisely: the non-string branch had `x: number` already, and the string branch now also ends with `x: number` after reassignment) — walking this through carefully is exactly the kind of exercise that builds real CFA intuition; verify your own trace against an editor.
+  ```
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `number`. Two paths reach the `console.log`. In the first, the guard was true, `x` was narrowed to `string`, and the assignment then set its tracked type to `number`. In the second, the guard was false, so `x` was already narrowed to `number`. The merge point unions the two: `number | number` = `number`. The declared type is still `string | number`, so assigning a string after the `if` would be legal.
+
+  </details>
 
 ---
 
@@ -83,7 +136,9 @@ Beyond the `typeof`/`instanceof`/`in`/discriminant patterns from Ch. 2.9, the fu
 - **`assert(condition)` generic assertion**: `function assert(condition: unknown): asserts condition { if (!condition) throw new Error(); }` — narrows based on an arbitrary boolean condition rather than a specific type check, useful for general invariant assertions.
 - **Discriminant property narrowing** (Ch. 2.9): the most important pattern for real-world union modeling.
 - **`in` operator narrowing**: `if ("bark" in animal)` narrows a union to members that actually declare a `bark` property.
-- **Array/tuple length narrowing**: checking `arr.length === 2` can narrow a general array type toward a more specific tuple-like understanding in some cases (a subtler, less commonly relied-upon narrowing form).
+- **Tuple length narrowing**: checking `t.length === 2` narrows a *union of tuples* (`[number] | [number, number]`), because `length` is a literal type there and works as a discriminant. It does nothing for a plain `number[]`.
+
+**Inferred type predicates (TypeScript 5.5+).** If a function has no return annotation, a single `return`, and its result is a check on a parameter it doesn't modify, the checker infers the predicate for you: `const isString = (x: unknown) => typeof x === "string"` has type `(x: unknown) => x is string`. That's why `[1, null].filter(x => x !== null)` is now `number[]`. It's only inferred when `false` also rules the type out, so `(x: string | null) => !!x` gets no predicate (`""` is a string too).
 
 **Internal behavior — how user-defined type guards differ from automatic narrowing.** A type guard function's `x is T` annotation is a **manual override** — the checker doesn't verify that the function body actually, correctly implements that narrowing (it type-checks the body normally, but the `is` claim itself is trusted, similar in spirit to a type assertion, Ch. 3.4's discussion of `as`) — an incorrectly implemented type guard is a real, silent unsoundness hole a developer can introduce, unlike automatic `typeof`/`instanceof` narrowing which the checker verifies is sound by construction.
 
@@ -92,13 +147,36 @@ Beyond the `typeof`/`instanceof`/`in`/discriminant patterns from Ch. 2.9, the fu
 **Good practices.** Keep user-defined type guard function bodies simple and obviously correct — since the checker trusts the `is` claim without independently verifying it matches the body's actual logic, a mismatched guard is a genuine, hard-to-catch source of unsoundness; consider covering type guards with unit tests specifically because the compiler can't catch a wrong one for you.
 **Bad practices.** Writing a type guard whose body doesn't actually correspond to its claimed `is` type (e.g., `function isString(x: unknown): x is string { return x !== null; }` — compiles fine, is completely wrong) — a real, dangerous anti-pattern precisely because it looks and behaves like a normal, trusted narrowing mechanism everywhere it's used.
 **Common mistakes.** Forgetting that assertion functions narrow the *rest of the current scope's control flow* after the call, not just within a conditional block — a distinct, sometimes-surprising narrowing shape compared to `if`-based type guards.
-**Edge case.** Type guards and assertion functions **cannot** be arrow functions assigned to a `const` in all older TS versions/contexts in some subtle scenarios around `this`-typing and generic inference — always verify a specific pattern compiles as expected in your actual TS version rather than assuming full interchangeability between function-declaration and arrow-function-expression forms for guards, especially in generic contexts.
+**Edge case.** A type guard can be an arrow function in a `const`. An **assertion function** can too, but only if the variable itself has an explicit type annotation: `const assertStr: (x: unknown) => asserts x is string = x => { … }`. With the annotation only on the arrow, calling it fails with TS2775 (`Assertions require every name in the call target to be declared with an explicit type annotation`), because control flow analysis needs to know about the assertion before types are inferred. A `function` declaration has no such problem.
 **Performance.** Negligible — same cost class as ordinary narrowing.
 
 ### Interview Q&A — §13.3
-**Junior:** Q: What does `function isString(x: unknown): x is string {...}` let you do that a plain `boolean`-returning function doesn't? A: When used in a conditional, the checker narrows the checked variable's type based on the function's `true`/`false` result, exactly as if you'd written the equivalent `typeof`/`instanceof` check inline — a plain `boolean`-returning function gives no such narrowing, even if its internal logic does the same check.
-**Mid:** Q: What's the practical difference between a user-defined type guard (`x is T`) and an assertion function (`asserts x is T`) in terms of where narrowing applies? A: A type guard narrows within the branch where it's used as a condition (e.g., inside an `if`); an assertion function narrows the variable for the remainder of the *current control flow* after the call site (since the function either returns normally, meaning the assertion held, or throws, terminating that path) — no surrounding `if` is needed for the narrowing to take effect.
-**Senior/FAANG:** Q: Why are user-defined type guards considered a real, non-obvious unsoundness risk compared to built-in narrowing mechanisms like `typeof`? A: The compiler independently, structurally verifies that `typeof x === "string"` genuinely corresponds to `x` being a `string` — it's sound by construction. A user-defined type guard's `x is T` return annotation is instead a **manual claim** the developer makes; the checker type-checks the function body on its own terms but does not verify that the body's actual logic is truly equivalent to "is this an instance of `T`" — an incorrectly implemented guard (e.g., checking the wrong condition, or a condition that happens to be true for other cases too) silently introduces real unsoundness that behaves, everywhere it's used, exactly like trusted, sound narrowing, making it a particularly dangerous class of bug to have slip into a codebase.
+- *Junior:* What does `function isString(x: unknown): x is string {...}` let you do that the same function annotated as `: boolean` doesn't?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  When used in a conditional, the checker narrows the checked variable's type based on the function's `true`/`false` result, exactly as if you'd written the equivalent `typeof`/`instanceof` check inline. With an explicit `boolean` return type there's no narrowing, even if the body does the same check. (With *no* annotation, TypeScript 5.5+ can infer the predicate for simple one-expression functions.)
+
+  </details>
+
+- *Mid:* What's the practical difference between a user-defined type guard (`x is T`) and an assertion function (`asserts x is T`) in terms of where narrowing applies?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  A type guard narrows within the branch where it's used as a condition (e.g., inside an `if`); an assertion function narrows the variable for the remainder of the *current control flow* after the call site (since the function either returns normally, meaning the assertion held, or throws, terminating that path) — no surrounding `if` is needed for the narrowing to take effect.
+
+  </details>
+
+- *Senior/FAANG:* Why are user-defined type guards considered a real, non-obvious unsoundness risk compared to built-in narrowing mechanisms like `typeof`?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  The compiler independently, structurally verifies that `typeof x === "string"` genuinely corresponds to `x` being a `string` — it's sound by construction. A user-defined type guard's `x is T` return annotation is instead a **manual claim** the developer makes; the checker type-checks the function body on its own terms but does not verify that the body's actual logic is truly equivalent to "is this an instance of `T`" — an incorrectly implemented guard (e.g., checking the wrong condition, or a condition that happens to be true for other cases too) silently introduces real unsoundness that behaves, everywhere it's used, exactly like trusted, sound narrowing, making it a particularly dangerous class of bug to have slip into a codebase.
+
+  </details>
 
 ---
 
@@ -141,13 +219,36 @@ A small reusable `assertNever` helper (rather than an inline `const _exhaustive:
 **Good practices.** Apply exhaustiveness checking to **every** `switch`/`if`-chain over a discriminated union in domain-critical code — the cost (one extra `default` case) is trivial relative to the value (guaranteed detection of unhandled-variant bugs at the moment a union grows, rather than discovering the gap in production).
 **Bad practices.** Adding a "catch-all" `default` case that silently does something generic (e.g., `default: return 0;`) instead of the `never`-based exhaustiveness check — this defeats the entire purpose, since it makes an unhandled-variant bug compile silently and fail (or misbehave) only at runtime, exactly the failure mode exhaustiveness checking exists to prevent.
 **Common mistakes.** Using `if/else if` chains without a final `else` that performs the same `never` check — `switch`-based exhaustiveness checking is the most commonly demonstrated form, but the identical technique applies equally to an `if/else if/.../else` chain's final `else` branch.
-**Edge case.** Exhaustiveness checking requires the union to actually be **discriminated** (a shared, literal-typed tag property) — attempting the same pattern against a union of types with no common discriminant property doesn't narrow cleanly case-by-case in the same way, and the `never`-check technique loses most of its precision/usefulness without a clean discriminant to switch on.
+**Edge case.** The `never` check works with anything that narrows, not only a discriminant: a `string | number | Date` handled with `typeof` and `instanceof` also reaches `never`, and so does a plain literal union. For a union of *object* types, though, a discriminant is what makes it reliable. Without a tag you'd fall back to `"prop" in x`, which stops separating the variants as soon as two of them share that property.
 **Performance.** Zero runtime cost (the `never`-typed branch is provably unreachable and can even be optimized away or left as defensive dead code); the compile-time cost is the same as ordinary discriminant narrowing across a `switch`, negligible.
 
 ### Interview Q&A — §13.4
-**Junior:** Q: What does assigning a variable to a `never`-typed local variable inside a `switch`'s `default` case accomplish? A: If every case of a discriminated union has genuinely been handled, the type remaining at `default` is `never` (nothing left it could be), so the assignment compiles; if a new union variant is added and its case is forgotten, the remaining type at `default` is no longer `never`, and the assignment becomes a compile error — precisely flagging the missing case.
-**Mid:** Q: Why does exhaustiveness checking specifically require the union to be *discriminated* (have a shared literal tag property)? A: The technique relies on CFA progressively narrowing the union by eliminating already-checked discriminant values case-by-case (Ch. 2.9's discriminant narrowing) — without a common, literal-typed tag property to switch/narrow on, there's no clean mechanism for the checker to track "which variants have been ruled out so far," so the type remaining in a catch-all branch wouldn't reliably collapse to `never` even after handling every meaningfully distinct case.
-**Senior:** Q: Why is exhaustiveness checking considered a higher-leverage practice than a comprehensive runtime test suite covering every current union variant? A: A test suite only verifies behavior for variants that exist and are tested for *today* — it provides no automatic protection when the union itself changes (a new variant added, an old one renamed) unless someone remembers to write a new test for it. Exhaustiveness checking is enforced by the compiler on every build, automatically, for every future change to the union — it converts "did we remember to update every switch statement when this type changed" from a process/discipline problem (relying on developers remembering, and code review catching lapses) into a structural guarantee the type system enforces unconditionally, which is strictly stronger and doesn't degrade as a codebase grows and changes hands across a team over time.
+- *Junior:* What does assigning a variable to a `never`-typed local variable inside a `switch`'s `default` case accomplish?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  If every case of a discriminated union has genuinely been handled, the type remaining at `default` is `never` (nothing left it could be), so the assignment compiles; if a new union variant is added and its case is forgotten, the remaining type at `default` is no longer `never`, and the assignment becomes a compile error — precisely flagging the missing case.
+
+  </details>
+
+- *Mid:* Does exhaustiveness checking require a *discriminated* union (a shared literal tag property)?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  No. It needs each check to remove members from the union, so that `never` is what remains. `typeof` does that for `string | number`, `instanceof` for classes, `===` for literal unions. For unions of plain object types a tag is the practical choice: a `switch` on it removes exactly one variant per case, while `"prop" in x` checks depend on which properties the variants happen to have and break when a new variant shares one.
+
+  </details>
+
+- *Senior:* Why is exhaustiveness checking considered a higher-leverage practice than a comprehensive runtime test suite covering every current union variant?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  A test suite only verifies behavior for variants that exist and are tested for *today* — it provides no automatic protection when the union itself changes (a new variant added, an old one renamed) unless someone remembers to write a new test for it. Exhaustiveness checking is enforced by the compiler on every build, automatically, for every future change to the union — it converts "did we remember to update every switch statement when this type changed" from a process/discipline problem (relying on developers remembering, and code review catching lapses) into a structural guarantee the type system enforces unconditionally, which is strictly stronger and doesn't degrade as a codebase grows and changes hands across a team over time.
+
+  </details>
 
 **Coding challenge — capstone exercise**
 ```ts
@@ -182,4 +283,4 @@ function render<T>(response: ApiResponse<T>, renderData: (data: T) => string): s
 
 ---
 
-**Next:** Chapter 14 — Architecture & Best Practices: API design, type-safe patterns, error handling, scaling TypeScript in large codebases. Say **"next"** to continue.
+**Next:** Chapter 14 — Architecture & Best Practices: API design, type-safe patterns, error handling, scaling TypeScript in large codebases.

@@ -22,22 +22,45 @@ config.prod.timeout.toFixed(2); // OK — TS knows `prod` specifically has `time
 ```
 Compare to `const config: Config = {...}` — that annotation would widen every entry to the *general* `{ url: string; timeout?: number }` shape, and `config.prod.timeout` would be `number | undefined`, losing the fact that `prod` specifically always has a `timeout`. `satisfies` checks the object against `Config` (catching typos/missing required fields, exactly like a normal annotation would) but then **discards the annotation** for the purpose of the variable's actual resulting type, keeping the tighter, literal-preserving bottom-up-inferred type instead.
 
-**Internal behavior.** `satisfies` performs an assignability check (Ch. 3.4) between the expression and the given type — exactly like a normal annotation or type assertion would — but, unlike an annotation, doesn't change what type is actually recorded for the expression going forward; unlike a type assertion (`as`), it's a **checked**, not a blind, operation (an `as` doesn't validate anything, it just forces the type; `satisfies` genuinely errors if the expression doesn't conform).
+**Internal behavior.** `satisfies` performs an assignability check (Ch. 3.4) between the expression and the given type — exactly like a normal annotation or type assertion would — but, unlike an annotation, doesn't change what type is actually recorded for the expression going forward; unlike a type assertion (`as`), it's a **checked**, not a blind, operation (`as` only requires that the two types overlap somehow, so it lets you claim missing properties; `satisfies` genuinely errors if the expression doesn't conform).
 
-**Compiler behavior / inference.** `satisfies` is applied *after* the expression's own type has already been computed via normal (bottom-up, possibly-contextual) inference — it's a validation pass layered on top, not a different inference mode.
+**Compiler behavior / inference.** `satisfies T` does two things: it gives the expression `T` as its **contextual type** (Ch. 13.1), and then it checks the resulting type against `T`. The first part matters: `{ method: "GET" } satisfies { method: "GET" | "POST" }` keeps `method: "GET"`, while without `satisfies` it would widen to `string`. Callback parameters inside the object get their types from `T` too.
 
 **Real-world use cases.** Configuration objects (as above) where different entries legitimately have different, narrower shapes you want to keep visible; validating that an object literal correctly implements all keys of a `Record<SomeUnion, ...>` (getting `Record`'s exhaustiveness-like key-completeness checking) while keeping each entry's own specific inferred type; validating route-handler maps, theme/design-token objects, and similar heterogeneous-but-structured config data.
 
 **Good practices.** Reach for `satisfies` specifically whenever you'd otherwise use a type annotation purely for *validation* but the annotation's widening effect is throwing away information you actually want to keep — this is an extremely common, high-value pattern that became standard practice almost immediately after its introduction (TS 4.9).
-**Bad practices.** Using `as` where `satisfies` would give the same validation with actual safety (recall Ch. 3.4: `as` doesn't check anything, it's a blind assertion) — a common, easy-to-fix modernization opportunity in codebases that predate `satisfies` and still lean on `as` for validation-adjacent purposes.
-**Common mistakes.** Assuming `satisfies` changes the variable's type to the `satisfies`-clause type (like an annotation would) — it deliberately does the opposite: the variable's type remains whatever bottom-up/contextual inference already determined, satisfies is purely a compile-time check with no effect on the resulting type.
+**Bad practices.** Using `as` where `satisfies` would give the same validation with actual safety (`as` accepts any overlapping type, so `{} as User` compiles) — a common, easy-to-fix modernization opportunity in codebases that predate `satisfies` and still lean on `as` for validation-adjacent purposes.
+**Common mistakes.** Assuming `satisfies` changes the variable's type to the `satisfies`-clause type (like an annotation would) — it deliberately does the opposite: the variable keeps the type inferred from the expression. `T` can influence that inference as context (keeping literals narrow), but the result is never replaced by `T`.
 **Edge case.** `satisfies` composes naturally with `as const` (`{...} as const satisfies SomeType`) — validate the shape *and* keep it maximally literal/readonly, a common combined idiom for constant configuration data that needs both guarantees simultaneously.
 **Performance.** Negligible — one extra assignability check, same cost class as a normal annotation check.
 
 ### Interview Q&A — §14.1
-**Junior:** Q: What's the key difference between `const x: T = value` and `const x = value satisfies T`? A: Both validate `value` against `T`, but the annotation form (`: T`) makes `x`'s actual type become `T` (potentially widening/losing precision); `satisfies` validates against `T` but keeps `x`'s type as whatever was naturally inferred from `value` itself, preserving more precise literal/structural information.
-**Mid:** Q: Why is `satisfies` considered safer than `as` for validation purposes? A: `as` is an unchecked type assertion — it doesn't verify the expression actually conforms to the asserted type at all (Ch. 3.4); `satisfies` performs a real, checked assignability comparison, and produces a compile error if the expression genuinely doesn't conform to the given type — it's validation, not a blind override.
-**Senior:** Q: Give a concrete real-world scenario where `satisfies` provides meaningfully better safety than a plain type annotation, and explain precisely what's gained. A: A `Record<Environment, Config>`-style object where different environment entries have legitimately different optional fields populated — annotating with `Record<Environment, Config>` directly widens every entry to the exact same general `Config` shape, losing the fact that (say) the `prod` entry specifically always includes a `timeout` while `dev` doesn't; using `satisfies Record<Environment, Config>` instead validates that every environment key is present and every entry conforms to `Config` (catching typos/missing keys, the same safety a direct annotation would give), while still letting downstream code that specifically accesses `config.prod.timeout` see its true, narrower, always-present-for-prod inferred type rather than a needlessly widened `number | undefined`.
+- *Junior:* What's the key difference between `const x: T = value` and `const x = value satisfies T`?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Both validate `value` against `T`, but the annotation form (`: T`) makes `x`'s actual type become `T` (potentially widening/losing precision); `satisfies` validates against `T` but keeps `x`'s type as whatever was naturally inferred from `value` itself, preserving more precise literal/structural information.
+
+  </details>
+
+- *Mid:* Why is `satisfies` considered safer than `as` for validation purposes?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `as` barely checks: it only rejects types with no overlap at all (`"hi" as number` is an error, `{} as User` is not), so missing or incomplete data goes through; `satisfies` performs a real, checked assignability comparison, and produces a compile error if the expression genuinely doesn't conform to the given type — it's validation, not a blind override.
+
+  </details>
+
+- *Senior:* Give a concrete real-world scenario where `satisfies` provides meaningfully better safety than a plain type annotation, and explain precisely what's gained.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  A `Record<Environment, Config>`-style object where different environment entries have legitimately different optional fields populated — annotating with `Record<Environment, Config>` directly widens every entry to the exact same general `Config` shape, losing the fact that (say) the `prod` entry specifically always includes a `timeout` while `dev` doesn't; using `satisfies Record<Environment, Config>` instead validates that every environment key is present and every entry conforms to `Config` (catching typos/missing keys, the same safety a direct annotation would give), while still letting downstream code that specifically accesses `config.prod.timeout` see its true, narrower, always-present-for-prod inferred type rather than a needlessly widened `number | undefined`.
+
+  </details>
 
 ---
 
@@ -86,9 +109,32 @@ Using `never` as the "other side's" type parameter in `ok`/`err` (`Result<T, nev
 **Performance.** Negligible runtime overhead (a plain tagged object, no exception-throwing machinery involved for the expected-failure path) — can even be marginally faster than exception-based control flow in hot paths, since thrown exceptions carry real runtime cost (stack unwinding, stack trace capture) that a plain return value doesn't.
 
 ### Interview Q&A — §14.2
-**Junior:** Q: Why can't TypeScript's type system tell you what exceptions a function might throw? A: JS/TS has no "checked exceptions" concept — a function's type signature only describes its parameters and return type; anything it might `throw` is completely invisible to the type system, unlike, say, Java's `throws` clause.
-**Mid:** Q: What does the `Result<T, E>` pattern give you that plain `try`/`catch` doesn't? A: It makes the possibility of failure an explicit, visible part of the function's *type signature* (its return type), and forces callers to handle both branches via type narrowing before accessing the success value — `try`/`catch` provides no compile-time enforcement that a caller actually handles a given failure; it's easy to simply forget to wrap a call, or to catch too broadly/narrowly without the compiler ever noticing.
-**Senior:** Q: When would a senior engineer deliberately choose exceptions over `Result<T, E>` even in a codebase that otherwise favors the `Result` pattern? A: For genuinely exceptional, unrecoverable-at-the-call-site conditions — programming bugs (invariant violations, "this should never happen" states), infrastructure failures better handled by a централized higher-level error boundary/handler rather than individually at every call site, or conditions so rare that forcing every caller to explicitly branch on them would add pure boilerplate without meaningfully improving correctness; the `Result` pattern's value is specifically for failures that are common, expected, and meaningfully differ in how different callers should react to them.
+- *Junior:* Why can't TypeScript's type system tell you what exceptions a function might throw?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  JS/TS has no "checked exceptions" concept — a function's type signature only describes its parameters and return type; anything it might `throw` is completely invisible to the type system, unlike, say, Java's `throws` clause.
+
+  </details>
+
+- *Mid:* What does the `Result<T, E>` pattern give you that plain `try`/`catch` doesn't?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  It makes the possibility of failure an explicit, visible part of the function's *type signature* (its return type), and forces callers to handle both branches via type narrowing before accessing the success value — `try`/`catch` provides no compile-time enforcement that a caller actually handles a given failure; it's easy to simply forget to wrap a call, or to catch too broadly/narrowly without the compiler ever noticing.
+
+  </details>
+
+- *Senior:* When would a senior engineer deliberately choose exceptions over `Result<T, E>` even in a codebase that otherwise favors the `Result` pattern?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  For genuinely exceptional, unrecoverable-at-the-call-site conditions — programming bugs (invariant violations, "this should never happen" states), infrastructure failures better handled by a centralized higher-level error boundary/handler rather than individually at every call site, or conditions so rare that forcing every caller to explicitly branch on them would add pure boilerplate without meaningfully improving correctness; the `Result` pattern's value is specifically for failures that are common, expected, and meaningfully differ in how different callers should react to them.
+
+  </details>
 
 ---
 
@@ -105,8 +151,23 @@ Using `never` as the "other side's" type parameter in `ok`/`err` (`Result<T, nev
 **Principle 5 — use the compiler as a refactoring safety net deliberately.** When changing a widely-used type (adding a required field, renaming a union member), let the resulting compile errors *guide* the refactor — this is one of TS's highest real-world productivity payoffs at scale, and is worth designing for explicitly (e.g., preferring exhaustive `switch`-based handling, Ch. 13.4, specifically because it turns a union change into an actionable, precisely-located list of compile errors rather than a silent runtime gap).
 
 ### Interview Q&A — §14.3
-**Mid:** Q: Why might a senior engineer prefer a function parameter typed `readonly T[]` over `T[]`, even if the function never actually mutates the array? A: `readonly T[]` costs callers nothing (a mutable array is freely assignable to a readonly-typed parameter, Ch. 3.6/2.4) while communicating and enforcing, at the type level, a guarantee that the function won't mutate the caller's array — a small, free, real safety improvement with no downside for legitimate callers.
-**Senior:** Q: Explain the "accept broad, return narrow" principle in terms of variance (Ch. 3.5). A: Function parameters are consumed by the function, so accepting the widest safe type maximizes caller flexibility — this mirrors why consuming positions (like function parameters) are contravariant-friendly, wanting "at least this much." Return types are produced by the function and consumed by callers, so returning the narrowest honest type gives callers the most specific, most useful information — mirroring why producing positions (return types) are covariant-friendly, wanting "at most/exactly this specific." The API design heuristic is a direct, practical translation of the same variance intuition that governs safe function-type substitutability.
+- *Mid:* Why might a senior engineer prefer a function parameter typed `readonly T[]` over `T[]`, even if the function never actually mutates the array?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `readonly T[]` costs callers nothing (a mutable array is freely assignable to a readonly-typed parameter, Ch. 3.6/2.4) while communicating and enforcing, at the type level, a guarantee that the function won't mutate the caller's array — a small, free, real safety improvement with no downside for legitimate callers.
+
+  </details>
+
+- *Senior:* Explain the "accept broad, return narrow" principle in terms of variance (Ch. 3.5).
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Function parameters are consumed by the function, so accepting the widest safe type maximizes caller flexibility — this mirrors why consuming positions (like function parameters) are contravariant-friendly, wanting "at least this much." Return types are produced by the function and consumed by callers, so returning the narrowest honest type gives callers the most specific, most useful information — mirroring why producing positions (return types) are covariant-friendly, wanting "at most/exactly this specific." The API design heuristic is a direct, practical translation of the same variance intuition that governs safe function-type substitutability.
+
+  </details>
 
 ---
 
@@ -124,7 +185,14 @@ Using `never` as the "other side's" type parameter in `ok`/`err` (`Result<T, nev
 - **Periodically audit for `any` leakage** — `any` is viral (Ch. 2.1) and a single unguarded boundary can quietly erode type safety across a large surface of connected code; linting rules (`no-explicit-any`, `no-unsafe-*` from `@typescript-eslint`) are a standard, worthwhile investment at scale.
 
 ### Interview Q&A — §14.4
-**Senior/FAANG:** Q: What's the single most impactful architectural decision for keeping a large, multi-team TypeScript codebase both fast to build and correct over years of evolution? A: There isn't truly one silver bullet, but if forced to pick the highest-leverage combination: (1) generating (not hand-maintaining) types for every external contract boundary paired with real runtime validation at the actual boundary, which prevents the single most common real-world source of "types lied to us" production bugs, and (2) defaulting to exhaustiveness-checked discriminated unions for evolving domain state, which converts the single most common real-world source of "we forgot to update this one spot" bugs into compiler-enforced, precisely-located errors at the exact moment a union changes — together these address the two dominant failure modes (external-boundary drift, internal-change propagation) that erode type safety in large, long-lived, multi-team codebases specifically as they scale in size and contributor count over time.
+- *Senior/FAANG:* What's the single most impactful architectural decision for keeping a large, multi-team TypeScript codebase both fast to build and correct over years of evolution?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  There isn't truly one silver bullet, but if forced to pick the highest-leverage combination: (1) generating (not hand-maintaining) types for every external contract boundary paired with real runtime validation at the actual boundary, which prevents the single most common real-world source of "types lied to us" production bugs, and (2) defaulting to exhaustiveness-checked discriminated unions for evolving domain state, which converts the single most common real-world source of "we forgot to update this one spot" bugs into compiler-enforced, precisely-located errors at the exact moment a union changes — together these address the two dominant failure modes (external-boundary drift, internal-change propagation) that erode type safety in large, long-lived, multi-team codebases specifically as they scale in size and contributor count over time.
+
+  </details>
 
 ---
 
@@ -138,4 +206,4 @@ Using `never` as the "other side's" type parameter in `ok`/`err` (`Result<T, nev
 
 ---
 
-**Next:** Chapter 15 — Framework Integration: React, Node/Express, NestJS, Next.js, and designing generic libraries. Say **"next"** to continue.
+**Next:** Chapter 15 — Framework Integration: React, Node/Express, NestJS, Next.js, and designing generic libraries.

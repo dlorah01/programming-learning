@@ -284,4 +284,4 @@ function intersectFast(a, b) {
 
 ---
 
-**Next:** Chapter 12 — Modern JS & Interview Synthesis (ES6→present feature tour, cross-topic FAANG scenarios, debugging drills, and the final integrated roadmap). This is the capstone chapter. Say **"next"** when ready.
+**Next:** Chapter 12 — Modern JS & Interview Synthesis (ES6→present feature tour, cross-topic FAANG scenarios, debugging drills, and the final integrated roadmap). This is the capstone chapter.

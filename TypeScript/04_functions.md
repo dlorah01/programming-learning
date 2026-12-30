@@ -32,14 +32,37 @@ nums.map(n => n * 2); // `n` inferred as number — from Array<number>.map's sig
 
 **Good practices.** Prefer named function type aliases for repeated shapes (`type Middleware = (req: Request, res: Response, next: NextFunction) => void`) instead of inlining the same signature everywhere — improves error messages and refactor safety.
 **Bad practices.** Annotating callback parameter types manually when contextual typing already infers them correctly — adds noise and risks drifting out of sync if the outer signature changes.
-**Common mistakes.** Forgetting that a *standalone* function type's parameters are contravariant (Ch. 3.6) while method-shorthand call signatures are bivariant — this exact distinction applies to interface call signatures too, not just named methods.
-**Edge case.** Function types support **overload signatures** only in the interface/call-signature form, not in the arrow-type-alias form directly (a genuinely non-obvious syntactic limitation — §4.3 shows the actual overload syntax).
+**Common mistakes.** Forgetting that a *standalone* function type's parameters are contravariant (Ch. 3.6) while parameters of *named methods* are bivariant. A bare call signature in an interface (`interface F { (a: Animal): void }`) counts as a function type, so it's checked strictly.
+**Edge case.** A single arrow type can't hold several **overload signatures**; you need the call-signature form, which works in an interface or in a type alias with an object literal type: `type Parse = { (x: string): string; (x: number): number }`. An intersection of arrow types behaves the same way (Ch. 5.5).
 **Performance.** Negligible on its own.
 
 ### Interview Q&A — §4.1
-**Junior:** Q: What is contextual typing? A: When TS infers a function expression's parameter types automatically from the expected type at its usage site (e.g., a callback's expected signature), instead of requiring explicit annotations.
-**Mid:** Q: Can a value be both callable and have properties in TS? A: Yes — an object type can declare a call signature alongside regular members, matching real JS where functions are also objects (`fn.someProp = x`).
-**Senior:** Q: Why does contextual typing matter so much for developer ergonomics in callback-heavy JS APIs? A: Without it, every array method callback, every event handler, every promise `.then()` would require redundant explicit parameter annotations matching the outer API's signature — contextual typing lets the checker push the expected type "down" into the literal being written, which is what makes idiomatic functional JS patterns (`.map`, `.filter`, `.reduce`) feel type-safe without any extra syntax.
+- *Junior:* What is contextual typing?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  When TS infers a function expression's parameter types automatically from the expected type at its usage site (e.g., a callback's expected signature), instead of requiring explicit annotations.
+
+  </details>
+
+- *Mid:* Can a value be both callable and have properties in TS?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Yes — an object type can declare a call signature alongside regular members, matching real JS where functions are also objects (`fn.someProp = x`).
+
+  </details>
+
+- *Senior:* Why does contextual typing matter so much for developer ergonomics in callback-heavy JS APIs?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Without it, every array method callback, every event handler, every promise `.then()` would require redundant explicit parameter annotations matching the outer API's signature — contextual typing lets the checker push the expected type "down" into the literal being written, which is what makes idiomatic functional JS patterns (`.map`, `.filter`, `.reduce`) feel type-safe without any extra syntax.
+
+  </details>
 
 **Predict the inferred type**
 ```ts
@@ -62,7 +85,7 @@ function greet2(name: string, title: string = "Mx") { }  // title: string inside
 
 **Internal behavior.** Inside the function body, an optional parameter's type is `T | undefined` (you must narrow before using it as `T`); a default parameter's type inside the body is just `T` — the checker knows the default value guarantees a non-`undefined` value by the time the body runs, even though *callers* may omit the argument (contextually, default params behave like optional params from the caller's side, but like guaranteed values from the callee's side).
 
-**Compiler behavior / inference.** Default parameter types are inferred from the default value if not annotated: `function f(x = 5)` infers `x: number`. Optional parameters **must come after required parameters** (a hard syntactic/structural rule — `function f(a?: string, b: string)` is invalid).
+**Compiler behavior / inference.** Default parameter types are inferred from the default value if not annotated: `function f(x = 5)` infers `x: number`. Optional parameters **must come after required parameters** (`function f(a?: string, b: string)` is an error). A parameter with a *default* may come first — `function f(a = 1, b: string)` is legal — but then callers have to pass `undefined` explicitly to get the default: `f(undefined, "x")`.
 
 **Real-world use cases.** Config-object parameters with sensible defaults, optional callback arguments (`Array.prototype.map`'s `index`/`array` params).
 
@@ -73,9 +96,32 @@ function greet2(name: string, title: string = "Mx") { }  // title: string inside
 **Performance.** N/A.
 
 ### Interview Q&A — §4.2
-**Junior:** Q: What's the type of an optional parameter `x?: string` inside the function body? A: `string | undefined`.
-**Mid:** Q: Why must optional parameters come after required ones? A: Positional calling would otherwise be ambiguous — the compiler (and callers) couldn't tell whether an omitted middle argument means "skip this one" or "shift everything left," so optional/default parameters are restricted to trailing positions (rest parameters are the sole further exception, always last).
-**Senior:** Q: Inside a function body, why is a default parameter's type narrower (non-undefined) than an equivalent optional parameter's type, even though both can be omitted by the caller? A: A default parameter's initializer guarantees that by the time the function body executes, the parameter has been assigned either the caller's value or the default — so from the body's perspective, `undefined` is never actually observable, and the checker soundly narrows it; an optional parameter has no such guarantee, so `undefined` remains a real possibility the body must handle.
+- *Junior:* What's the type of an optional parameter `x?: string` inside the function body?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `string | undefined`.
+
+  </details>
+
+- *Mid:* Why must optional parameters come after required ones?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Positional calling would otherwise be ambiguous — the compiler (and callers) couldn't tell whether an omitted middle argument means "skip this one" or "shift everything left," so TS restricts `?` parameters to trailing positions (a rest parameter may follow them). Parameters with a default value are the exception: JavaScript allows them anywhere, and TS does too, but before a required parameter they aren't omittable — you pass `undefined` to trigger the default.
+
+  </details>
+
+- *Senior:* Inside a function body, why is a default parameter's type narrower (non-undefined) than an equivalent optional parameter's type, even though both can be omitted by the caller?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  A default parameter's initializer guarantees that by the time the function body executes, the parameter has been assigned either the caller's value or the default — so from the body's perspective, `undefined` is never actually observable, and the checker soundly narrows it; an optional parameter has no such guarantee, so `undefined` remains a real possibility the body must handle.
+
+  </details>
 
 **Predict/debug**
 ```ts
@@ -113,10 +159,41 @@ Callers only ever see the overload *signatures* (the ones without a body); the i
 **Performance.** Overload resolution adds a linear-in-overload-count cost per call site during checking — usually negligible unless a library declares dozens of overloads on a hot generic function.
 
 ### Interview Q&A — §4.3
-**Junior:** Q: What are function overloads used for? A: Describing multiple valid call signatures (different parameter/return type combinations) for a single function name, so each call site gets precise types based on how it's called.
-**Mid:** Q: In what order does TS try overload signatures when resolving a call? A: Top to bottom, in declaration order — it uses the first structurally matching signature, not necessarily the most specific or "best" one.
-**Senior:** Q: Why is overload order such a common source of subtle bugs in library type definitions? A: Because resolution is first-match, not best-match; if a more general overload is declared before a more specific one, any call that satisfies both will resolve to the general (often less precise, sometimes outright wrong-return-type) overload, silently — there's no error, just a worse type than intended, which can go unnoticed for a long time.
-**FAANG/tricky:** Q: Can external code ever call a function using its implementation signature directly, bypassing the declared overloads? A: No — the implementation signature is only used internally to type-check the function body against all declared overloads; it is invisible to callers. A call must match one of the explicit overload signatures or it's an error, even if the implementation would have handled it fine at runtime.
+- *Junior:* What are function overloads used for?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Describing multiple valid call signatures (different parameter/return type combinations) for a single function name, so each call site gets precise types based on how it's called.
+
+  </details>
+
+- *Mid:* In what order does TS try overload signatures when resolving a call?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Top to bottom, in declaration order — it uses the first structurally matching signature, not necessarily the most specific or "best" one.
+
+  </details>
+
+- *Senior:* Why is overload order such a common source of subtle bugs in library type definitions?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Because resolution is first-match, not best-match; if a more general overload is declared before a more specific one, any call that satisfies both will resolve to the general (often less precise, sometimes outright wrong-return-type) overload, silently — there's no error, just a worse type than intended, which can go unnoticed for a long time.
+
+  </details>
+
+- *FAANG/tricky:* Can external code ever call a function using its implementation signature directly, bypassing the declared overloads?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  No — the implementation signature is only used internally to type-check the function body against all declared overloads; it is invisible to callers. A call must match one of the explicit overload signatures or it's an error, even if the implementation would have handled it fine at runtime.
+
+  </details>
 
 **Predict/debug — overload ordering bug**
 ```ts
@@ -141,7 +218,7 @@ function log(message: string, ...args: unknown[]): void { }
 ```
 Rest parameters must be **last**, and their type is always an array (or tuple, for variadic-tuple precision — Ch. 6) type.
 
-**Internal behavior.** At the call site, the checker packs any trailing arguments beyond the fixed/named parameters into the declared array/tuple type and checks each against the element type. Combined with generics and variadic tuple types (Ch. 6), rest parameters are how TS types genuinely variadic APIs (`Function.prototype.bind`, `Promise.all`, Redux's `combineReducers`) with per-argument precision instead of collapsing everything to `any[]`.
+**Internal behavior.** At the call site, the checker packs any trailing arguments beyond the fixed/named parameters into the declared array/tuple type and checks each against the element type. Combined with generics and variadic tuple types (Ch. 6), rest parameters are how TS types genuinely variadic APIs (`Function.prototype.bind`, `setTimeout`-style `fn, ...args` helpers) with per-argument precision instead of collapsing everything to `any[]`.
 
 **Compiler behavior / inference.** `function f(...args: number[])` — calling `f(1,2,3)` infers each argument checked against `number`. With a labeled tuple rest type (`function f(...args: [string, number])`), you get exact positional typing instead of a homogeneous array — a fixed-arity function expressed via rest syntax.
 
@@ -150,13 +227,36 @@ Rest parameters must be **last**, and their type is always an array (or tuple, f
 **Good practices.** Use a rest parameter's array type as narrow as truthfully possible (`number[]`, not `any[]`); use variadic tuples (Ch. 6) when different positions truly need different types.
 **Bad practices.** Typing a rest parameter `...args: any[]` out of laziness when the actual argument shapes are well-known and finite.
 **Common mistakes.** Forgetting only one rest parameter is allowed, and it must be the last parameter — can't have named parameters after it.
-**Edge case.** Spreading a `readonly` tuple into a rest-parameter call requires the tuple's readonly-ness to be compatible; a `readonly [string, number]` array can generally be spread into `f(a: string, b: number)` fine, but spreading into a *mutable*-typed rest parameter (`...args: [string, number]`, mutable) can sometimes trip variance-related errors depending on TS version — worth testing explicitly in real code rather than assuming.
+**Edge case.** What you spread into a fixed-arity function must be a tuple. `const args = ["a", 1]; f(...args)` fails (TS2556) because `args` is `(string | number)[]`, of unknown length; add `as const` and `f(...args)` compiles. The `readonly` that `as const` adds doesn't matter here, because spreading only reads the elements.
 **Performance.** N/A meaningfully.
 
 ### Interview Q&A — §4.4
-**Junior:** Q: What type does `...args: number[]` give `args` inside the function? A: `number[]` — a real array containing all extra positional arguments.
-**Mid:** Q: Can you have a parameter after a rest parameter? A: No — a rest parameter must be the last parameter in the list.
-**Senior:** Q: How do rest parameters combine with variadic tuple types to type something like `bind`? A: Instead of a plain `T[]` rest type, you use a generic tuple type parameter (`...args: A extends unknown[]`) that captures the *exact* sequence of argument types positionally, letting TS preserve individual types per position through the rest parameter rather than collapsing them into one unioned array type — this is what lets `bind`'s type definition correctly compute "the original parameters minus the ones already bound" (fully explored in Ch. 6.6).
+- *Junior:* What type does `...args: number[]` give `args` inside the function?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `number[]` — a real array containing all extra positional arguments.
+
+  </details>
+
+- *Mid:* Can you have a parameter after a rest parameter?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  No — a rest parameter must be the last parameter in the list.
+
+  </details>
+
+- *Senior:* How do rest parameters combine with variadic tuple types to type something like `bind`?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Instead of a plain `T[]` rest type, you use a generic tuple type parameter (`<A extends unknown[]>(...args: A)`) that captures the *exact* sequence of argument types positionally, letting TS preserve individual types per position through the rest parameter rather than collapsing them into one unioned array type — this is what lets `bind`'s type definition correctly compute "the original parameters minus the ones already bound" (fully explored in Ch. 6.6).
+
+  </details>
 
 ---
 
@@ -182,14 +282,14 @@ The `this` parameter is a **fake parameter** — it's declared first in the para
 **Compiler behavior / inference.** `noImplicitThis` (part of `strict`) requires `this` to have a resolvable, non-implicit-`any` type in any function that uses it without an explicit `this` parameter or without being an obvious method of a typed object.
 
 **Real-world use cases.** Typing plugin/mixin APIs where a function is meant to be attached to and called as a method of various host objects (jQuery-plugin-style patterns, class mixins, Vue 2's `this`-based component options API — a textbook real-world use of explicit `this` typing).
-Polymorphic `this` return types (`ThisType<T>` and the `this` return pattern) enable fluent/chainable builder APIs:
+Polymorphic `this` return types enable fluent/chainable builder APIs:
 ```ts
 class Builder {
-  private parts: string[] = [];
+  protected parts: string[] = [];
   add(part: string): this { this.parts.push(part); return this; }
 }
 class SpecialBuilder extends Builder {
-  addSpecial(): this { this.parts_hack(); return this; }
+  addSpecial(): this { this.parts.push("special"); return this; }
 }
 new SpecialBuilder().add("a").addSpecial(); // `this` return type keeps subclass chaining safe
 ```
@@ -202,10 +302,41 @@ Using `this` as a return type (rather than the literal class name) is what makes
 **Performance.** Negligible for typing itself; the arrow-field-vs-prototype-method choice above is the actual runtime perf-relevant decision.
 
 ### Interview Q&A — §4.5
-**Junior:** Q: What does declaring `this: SomeType` as a function's first parameter do? A: Tells the compiler what `this` must be for calls to this function to type-check; it's erased at runtime and doesn't count as a real argument.
-**Mid:** Q: Why can't arrow functions declare a `this` parameter? A: Arrow functions don't have their own `this` binding — they lexically inherit `this` from their enclosing scope, so there's nothing for a `this` parameter to override; TS flags this as an error if attempted.
-**Senior:** Q: Why should chainable builder methods return `this` rather than the builder's own class name as the return type? A: Returning the literal class type breaks correctly for subclasses — a subclass method chained after a base class method would get back the base class's type, losing access to the subclass's own methods in the chain. Returning the special `this` type makes the return type polymorphic — it resolves to whatever the actual calling subclass is, preserving full chainability through inheritance.
-**FAANG/tricky:** Q: Given `const fn = obj.method; fn();` produces a runtime bug in plain JS due to lost `this` binding, how (if at all) can TS catch this at compile time? A: Only if `method` was declared with an explicit `this: T` parameter type — then calling the detached `fn()` without an appropriate receiver fails the `this`-compatibility check at the call site, since a bare call has an incompatible (undefined/global) `this` context. Without an explicit `this` parameter, TS has no information to catch the detachment, and the bug only surfaces at runtime — a strong argument for annotating `this` on any function designed to be used as a method.
+- *Junior:* What does declaring `this: SomeType` as a function's first parameter do?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Tells the compiler what `this` must be for calls to this function to type-check; it's erased at runtime and doesn't count as a real argument.
+
+  </details>
+
+- *Mid:* Why can't arrow functions declare a `this` parameter?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Arrow functions don't have their own `this` binding — they lexically inherit `this` from their enclosing scope, so there's nothing for a `this` parameter to override; TS flags this as an error if attempted.
+
+  </details>
+
+- *Senior:* Why should chainable builder methods return `this` rather than the builder's own class name as the return type?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Returning the literal class type breaks correctly for subclasses — a subclass method chained after a base class method would get back the base class's type, losing access to the subclass's own methods in the chain. Returning the special `this` type makes the return type polymorphic — it resolves to whatever the actual calling subclass is, preserving full chainability through inheritance.
+
+  </details>
+
+- *FAANG/tricky:* Given `const fn = obj.method; fn();` produces a runtime bug in plain JS due to lost `this` binding, how (if at all) can TS catch this at compile time?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Only if `method` was declared with an explicit `this: T` parameter type — then calling the detached `fn()` without an appropriate receiver fails the `this`-compatibility check at the call site, since a bare call has an incompatible (undefined/global) `this` context. Without an explicit `this` parameter, TS has no information to catch the detachment, and the bug only surfaces at runtime — a strong argument for annotating `this` on any function designed to be used as a method.
+
+  </details>
 
 **Predict/debug**
 ```ts
@@ -218,7 +349,7 @@ const c = new Counter();
 const inc1 = c.increment;
 const inc2 = c.incrementBad;
 inc1(); // works — this.count becomes 1, arrow field closed over instance `this`
-inc2(); // runtime error/undefined behavior — `this` is not `c` anymore when detached
+inc2(); // TypeError — `this` is undefined here (modules and classes run in strict mode)
 ```
 
 ---
@@ -232,4 +363,4 @@ inc2(); // runtime error/undefined behavior — `this` is not `c` anymore when d
 
 ---
 
-**Next:** Chapter 5 — Objects: interfaces vs type aliases, declaration merging, extension, unions & intersections. Say **"next"** to continue.
+**Next:** Chapter 5 — Objects: interfaces vs type aliases, declaration merging, extension, unions & intersections.

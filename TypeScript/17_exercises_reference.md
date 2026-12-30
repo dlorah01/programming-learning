@@ -57,7 +57,7 @@ Systematic checklist, each item a distinct mechanism from Ch. 1–3:
 - **Unchecked external data** — was the value asserted via `as` (Ch. 3.4/14.1) from `JSON.parse`/an API response without runtime validation, i.e. was the type simply a lie the developer told the compiler?
 - **`noEmitOnError` off + ignored CI failure** (Ch. 1.3) — did `tsc` actually error, but the build shipped anyway because emit isn't blocked by default and CI didn't gate on it?
 - **Wrong file set** (Ch. 1.5) — was the buggy file actually excluded from the checked program (wrong `include` glob), so it was never type-checked at all despite living in the repo?
-- **Deliberate unsoundness** (Ch. 16.1's list) — was it array covariance, bivariant methods, a numeric enum accepting an arbitrary number, or an incorrect user-defined type guard (Ch. 13.3)?
+- **Deliberate unsoundness** (Ch. 16.1's list) — was it array covariance, bivariant methods, a numeric enum accepting an arbitrary `number`, or an incorrect user-defined type guard (Ch. 13.3)?
 
 ### 3. Build-speed audit: 5-package linear-dependency monorepo
 
@@ -106,7 +106,7 @@ function handle(state: FetchState): string {
 // Before: enum OrderStatus { Pending, Shipped, Delivered }
 type OrderStatus = "pending" | "shipped" | "delivered";
 ```
-**Behavior changes to document:** (1) **Serialization** — the numeric enum serializes to JSON as `0`/`1`/`2` (opaque, order-dependent); the literal union serializes as the readable string itself, self-documenting and safe even if enum members are reordered in source later. (2) **Comparison** — `status === OrderStatus.Shipped` (numeric) vs `status === "shipped"` (string) — the string version is trivially debuggable in logs/devtools; the numeric version requires cross-referencing the enum definition. (3) **Runtime footprint** — the numeric enum emits a real bidirectional-mapping object (Ch. 2.6); the string union emits **zero bytes**, pure compile-time erasure. (4) **Openness/soundness** — the numeric enum unsoundly accepts any arbitrary `number` (Ch. 2.6's edge case); the string union strictly rejects anything not exactly one of the three literals.
+**Behavior changes to document:** (1) **Serialization** — the numeric enum serializes to JSON as `0`/`1`/`2` (opaque, order-dependent); the literal union serializes as the readable string itself, self-documenting and safe even if enum members are reordered in source later. (2) **Comparison** — `status === OrderStatus.Shipped` (numeric) vs `status === "shipped"` (string) — the string version is trivially debuggable in logs/devtools; the numeric version requires cross-referencing the enum definition. (3) **Runtime footprint** — the numeric enum emits a real bidirectional-mapping object (Ch. 2.6); the string union emits **zero bytes**, pure compile-time erasure. (4) **Openness/soundness** — the numeric enum unsoundly accepts any value typed `number` (Ch. 2.6's edge case); the string union strictly rejects anything not exactly one of the three literals.
 
 ### 4. Debug: why doesn't TS catch `nums[10]` being out of bounds?
 ```ts
@@ -232,19 +232,21 @@ Rule applied: plain object shape *intended as an extension point* → `interface
 ### 2. Module augmentation drill
 ```ts
 // types/express-augment.d.ts
-import "express";
-declare module "express" {
-  interface Request { requestId: string; }
+export {};
+declare global {
+  namespace Express {
+    interface Request { requestId?: string; }
+  }
 }
 ```
-Verify: any file importing `Request` from `"express"` anywhere in the program now sees `requestId` — including inside Express's own middleware type signatures (Ch. 5.2/11.5). If it doesn't appear, the likely cause is the augmenting file not being included in the compiled program (Ch. 1.5) or a module-path resolution mismatch (Ch. 11.5).
+Verify both an imported `Request` *and* the `req` of an inline `app.get(...)` callback: both now have `requestId`, because Express's own `Request` extends this global interface (Ch. 5.2/11.5). If it doesn't appear, the likely cause is the augmenting file not being included in the compiled program (Ch. 1.5). If it appears only on the imported `Request`, you augmented the module `"express"` instead.
 
 ### 3. Extends vs. intersect trap
 ```ts
 type Base = { status: "active" };
 type Override = { status: "inactive" };
-type Broken = Base & Override; // status: never — silent collapse
-const x: Broken = { status: "active" }; // Error, confusingly deep inside a `never` member
+type Broken = Base & Override; // no error here; Broken is `never` (conflicting literal types)
+const x: Broken = { status: "active" }; // Error: not assignable to type 'never'
 
 // Refactored with extends — fails IMMEDIATELY at declaration:
 interface BaseI { status: "active"; }
@@ -369,7 +371,7 @@ type A = { kind: "a"; val: number };
 type B = { kind: "b"; val: string };
 type AllVals = (A | B)["val"]; // number | string
 ```
-**Why:** indexed access with a fixed key on a union computes the type at that key for *each* member and unions results (Ch. 7.4) — distinct from `keyof (A|B)`'s intersection behavior (Ch. 7.1), since the two operations have different safety requirements.
+**Why:** indexed access with a fixed key on a union computes the type at that key for *each* member and unions results (Ch. 7.4) — distinct from `keyof (A|B)`'s intersection behavior (Ch. 7.1). It only works because `val` exists on every member.
 
 ---
 
@@ -409,12 +411,13 @@ type Json = string | number | boolean | null | Json[] | { [key: string]: Json };
 
 ### 5. Trigger and fix `TS2589`
 ```ts
-type Broken<T> = Broken<T>; // TS2589
+type Grow<T extends string> = T extends string ? Grow<`${T}a`> : never;
+type Boom = Grow<"a">; // TS2589: excessively deep and possibly infinite
 
 type CountDown<N extends number, Acc extends unknown[] = []> =
   Acc["length"] extends N ? Acc : CountDown<N, [...Acc, unknown]>;
 ```
-**Why the fix works:** each recursive call makes real, checkable progress toward termination (`Acc["length"]` growing); `Broken<T>` re-invokes itself with an unchanged argument forever, correctly triggering the recursion-depth guard (Ch. 8.5).
+**Why the fix works:** each recursive call makes real, checkable progress toward termination (`Acc["length"]` growing); `Grow` always takes the recursive branch, with an ever longer string, until it hits the depth limit (Ch. 8.5). Note that a plain `type Broken<T> = Broken<T>` gives a different error, TS2456 (`circularly references itself`): it's rejected at the declaration, before any instantiation.
 
 ---
 
@@ -466,17 +469,19 @@ type MyAwaited<T> = T extends Promise<infer U> ? MyAwaited<U> : T;
 ### 2. The `Omit`-on-unions trap
 ```ts
 type Shape = { kind: "circle"; radius: number } | { kind: "square"; side: number };
-type Broken = Omit<Shape, "kind">; // { radius: number; side: number } — WRONG
+type Broken = Omit<Shape, "kind">; // {} — radius and side are both lost
 type DistributiveOmit<T, K extends keyof any> = T extends unknown ? Omit<T, K> : never;
 type Fixed = DistributiveOmit<Shape, "kind">; // { radius: number } | { side: number }
 ```
-**Why:** `Omit` relies on `keyof T`, and `keyof` on a union is an *intersection* of keys (Ch. 7.1/10.2) — forcing distribution first processes each member independently before `Omit` runs.
+**Why:** `Omit` relies on `keyof T`, and `keyof` on a union is an *intersection* of keys (Ch. 7.1/10.2); here that's only `"kind"`, and removing it leaves nothing — forcing distribution first processes each member independently before `Omit` runs.
 
 ### 3. Generic `logged` decorator
 ```ts
 function logged<F extends (...args: any[]) => any>(fn: F): (...args: Parameters<F>) => ReturnType<F> {
   return (...args: Parameters<F>): ReturnType<F> => {
+    console.log("call", args);
     const result = fn(...args);
+    console.log("return", result);
     return result;
   };
 }
@@ -507,10 +512,10 @@ declare module "*.svg" { const content: string; export default content; }
 
 ### 2. Express augmentation, verified
 ```ts
-import "express";
-declare module "express" { interface Request { user?: { id: string }; } }
+export {};
+declare global { namespace Express { interface Request { user?: { id: string } } } }
 ```
-Confirmed globally without re-importing the augmentation file anywhere, because merging happens at the binder level program-wide (Ch. 5.2/11.5).
+It applies globally without re-importing the augmentation file anywhere, because merging happens at the binder level program-wide (Ch. 5.2/11.5).
 
 ### 3. Module resolution audit
 - Pure ESM Node 20 backend: `NodeNext`/`NodeNext`.
@@ -518,7 +523,7 @@ Confirmed globally without re-importing the augmentation file anywhere, because 
 - Vite frontend: `Bundler`/`ESNext`, `noEmit: true`.
 
 ### 4. Diagnose a broken augmentation
-Omit the anchoring `import "express";` and mistarget the module string — compiles cleanly, `req.user` never appears anywhere (Ch. 11.5). Fix: match the library's own internal module specifier exactly, add the anchoring import.
+Write `import "express"; declare module "express" { interface Request { user?: … } }`. It compiles cleanly, and `req.user` works on a `Request` you import, but not on the `req` of `app.get("/", (req, res) => …)` (Ch. 11.5). Fix: augment the interface the callbacks really use, through `declare global { namespace Express { … } }`.
 
 ---
 
@@ -533,7 +538,9 @@ A shared closure variable (e.g., `callCount`) incremented across multiple instan
 ### 3. Mixin composition, `instanceof` verified
 ```ts
 type Constructor<T = {}> = new (...args: any[]) => T;
-class Full extends Disposable(Timestamped(Serializable(Base))) {}
+// Timestamped and Serializable as in Ch. 12.3; Cleanable adds a dispose() method
+// ("Disposable" is already the name of a built-in type)
+class Full extends Cleanable(Timestamped(Serializable(Base))) {}
 ```
 `instanceof Base` succeeds because each mixin genuinely `extends` its input at runtime (Ch. 12.3), forming a real prototype chain.
 
@@ -549,10 +556,10 @@ Tracking a variable's type at each labeled point in nested `if`/`typeof` checks 
 
 ### 2. Closure-narrowing bug, fixed two ways
 ```ts
-const narrowed = x; // Fix 1: copy to const
+const narrowed = x; // Fix 1: copy to a const (inside the narrowed branch) and use it in the closure
 setTimeout(() => { if (x !== null) x.toString(); }, 1000); // Fix 2: re-narrow inside
 ```
-**Why the original fails:** the checker can't prove `x` wasn't reassigned between closure creation and invocation (Ch. 13.2).
+**Why the original fails:** `x` is assigned again after the closure is created, so it may have changed by the time the closure runs (Ch. 13.2). Without that later assignment, TypeScript 5.4+ keeps the narrowing and there's no error to reproduce.
 
 ### 3. Reusable `assertNever`
 ```ts
@@ -608,7 +615,10 @@ Scoped `AuthenticatedRequest extends Request` when only some routes are authenti
 ### 3. NestJS injection token
 ```ts
 const NOTIFICATION_SERVICE = Symbol("NOTIFICATION_SERVICE");
-constructor(@Inject(NOTIFICATION_SERVICE) private notifier: NotificationService) {}
+@Injectable()
+class OrderService {
+  constructor(@Inject(NOTIFICATION_SERVICE) private notifier: NotificationService) {}
+}
 ```
 Required because `NotificationService` is an erased interface with nothing for `reflect-metadata` to capture (Ch. 1.2/12.2).
 

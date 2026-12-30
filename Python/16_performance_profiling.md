@@ -1,6 +1,6 @@
 ---
 layout: default
-title: "Module 14: Module 15: Performance & Profiling"
+title: "Module 15: Performance & Profiling"
 ---
 
 # Python Mastery Course — Module 15: Performance & Profiling
@@ -96,7 +96,9 @@ def sum_squares_fast(n):
     return np.sum(arr * arr)
 ```
 
-For large `n`, this is routinely a 10-100x speedup, purely from moving the iteration out of the CPython interpreter loop and into compiled, typed, contiguous-memory C code (Module 14.4's boxed-vs-unboxed distinction is exactly why this works — NumPy operates on raw unboxed doubles in a contiguous buffer, with no per-element `PyObject` overhead or bytecode dispatch at all). This is the real-world, professional answer to "how do you make Python fast" for numeric workloads — not switching languages, not hand-optimizing bytecode, but recognizing when a problem is expressible as array operations and delegating the actual loop to C.
+One caveat the speedup hides: NumPy integers have a fixed width. With `int64`, this sum silently overflows once `n` passes roughly 3 million, while the pure-Python version stays exact because `int` is arbitrary-precision (Module 2). Use `dtype=np.float64` if an approximate result is fine.
+
+For large `n`, this is routinely a 10-100x speedup, purely from moving the iteration out of the CPython interpreter loop and into compiled, typed, contiguous-memory C code (Module 14.4's boxed-vs-unboxed distinction is exactly why this works — NumPy operates on raw unboxed numbers in a contiguous buffer, with no per-element `PyObject` overhead or bytecode dispatch at all). This is the real-world, professional answer to "how do you make Python fast" for numeric workloads — not switching languages, not hand-optimizing bytecode, but recognizing when a problem is expressible as array operations and delegating the actual loop to C.
 
 **When vectorization doesn't apply — worth being honest about:** genuinely branchy, stateful, or non-array-shaped logic (complex business rules, string processing, graph traversal) often can't be cleanly vectorized — for those cases, the realistic options are algorithmic improvement (better Big-O, per §15.4), `functools.lru_cache` (Module 11.3) if there's repeated work, or, for a genuinely hot, tight, unavoidable pure-Python loop, considering Cython or a small compiled extension (Module 0.2) as a last resort after profiling has confirmed it's actually worth the engineering cost.
 
@@ -140,35 +142,76 @@ Already covered in depth (Module 11.3's `lru_cache`) — worth restating here sp
 
 ## 15.9 Exercise Solutions
 
-Try each exercise cold first, then check your reasoning here. Keep a short personal note on anything you got wrong — that running log is the highest-value review material as the course goes on.
+Try each exercise cold first, then open its answer to check your reasoning. Keep a short personal note on anything you got wrong — that running log is the highest-value review material as the course goes on.
 
-**Q — Predict/reason:** Given a nested loop checking `if x in results_list:`, state its precise time complexity and identify the one-line fix.
-**A:** `x in results_list` on a plain `list` is O(n) per check; done inside a loop running n times, the total is **O(n²)**. One-line fix: `results_set = set(results_list)` before the loop, then check `x in results_set` — reduces the membership check to O(1) average, bringing the whole loop back down to O(n).
+- *Predict/reason:* Given a nested loop checking `if x in results_list:`, state its precise time complexity and identify the one-line fix.
 
-**Q — Core:** Rewrite a pairwise-distance nested loop using NumPy broadcasting and measure the speedup with `timeit`.
-**A:**
-```python
-import numpy as np
-def pairwise_distances(a, b):
-    diff = a[:, None, :] - b[None, :, :]
-    return np.linalg.norm(diff, axis=-1)
-```
-This replaces an O(n·m) pure-Python nested loop with a single vectorized operation running inside NumPy's compiled C code — expect a large, measurable speedup as `n`/`m` grow, benchmarked properly with `timeit.timeit(...)` at a realistic array size rather than a single manual `time.time()` sample.
+  <details markdown="1">
+  <summary>Answer</summary>
 
-**Q — Debugging:** A teammate profiles with `cProfile` and concludes a small helper function is the bottleneck because it has the highest "total calls" count — but its "cumulative time" is tiny. What should they have looked at instead?
-**A:** "Total calls" only counts how many times a function was invoked — a small, fast helper called a million times can have a very high call count while contributing negligibly to total runtime. "Cumulative time" (`cumtime`) — time spent inside that function *and everything it calls* — is the far more useful signal for locating the actual bottleneck, since a function with high cumulative time (even called only once) is genuinely where the real time is being spent. The teammate should have sorted by `cumtime`, not call count.
+  `x in results_list` on a plain `list` is O(n) per check; done inside a loop running n times, the total is **O(n²)**. One-line fix: `results_set = set(results_list)` before the loop, then check `x in results_set` — reduces the membership check to O(1) average, bringing the whole loop back down to O(n).
 
-**Q — Interview (junior):** "Why shouldn't you use `time.time()` before/after a single run to benchmark a fast function? What would you use instead?"
-**A:** A single `time.time()` delta captures exactly one noisy sample — susceptible to OS scheduling jitter, whether the CPU cache happened to be warm, and whether a GC pause happened to land during that specific run — any of which can make one measurement misleading, especially for a fast function where the actual work time is small relative to this noise. `timeit` runs many iterations and reports statistically reliable aggregate timing, purpose-built for micro-benchmarking.
+  </details>
 
-**Q — Interview (mid):** A function checking `x in another_list` inside a loop over large data is slow at scale. Diagnose and fix, stating the before/after Big-O.
-**A:** Diagnosis: the membership check is O(n) on a `list`, performed inside a loop of size n, making the total O(n²). Fix: convert `another_list` to a `set` once before the loop; membership checks become O(1) average. Before: O(n²). After: O(n).
+- *Core:* Rewrite a pairwise-distance nested loop using NumPy broadcasting and measure the speedup with `timeit`.
 
-**Q — Interview (senior):** Walk through the full diagnostic and optimization process for a slow CPU-bound Python service in production.
-**A:** Profile first, always — with `cProfile` (or a sampling profiler for lower overhead in production), to find the actual hot function(s) rather than guessing. Once located, check for an algorithmic/Big-O issue first (an accidental O(n²) pattern per Module 9/15.4) — this is usually the highest-leverage fix, and free of any new dependency or architectural change. If the hot code is genuinely numeric/array-shaped, vectorize with NumPy. If it's expensive-but-repeatable pure computation over a small, recurring input space, consider `functools.lru_cache`. If none of those apply and the work is embarrassingly parallel CPU-bound computation, consider `multiprocessing`. After each individual change, re-profile to confirm the fix actually helped before moving to the next candidate — never stack multiple untested changes at once.
+  <details markdown="1">
+  <summary>Answer</summary>
 
-**Q — Advanced:** "Explain, connecting back to Modules 0 and 14, why a hand-written pure-Python loop summing a NumPy array's elements one at a time is dramatically slower than `np.sum()` on the same array."
-**A:** Two compounding costs. Bytecode-dispatch overhead (Module 0.2): the hand-written loop executes real Python bytecode instructions per element (`LOAD_FAST`, `BINARY_OP`, etc.), each going through CPython's interpreter evaluation loop — genuine, unavoidable per-element dispatch cost, with no default JIT to eliminate it. Boxed-vs-unboxed memory layout (Module 14.1/14.4): each element pulled out of the NumPy array this way still has to be converted into a full, individually-boxed Python `int`/`float` object (with its own type pointer and refcount) purely to do Python-level arithmetic on it — real allocation/refcounting overhead per element that `np.sum()`, operating entirely inside compiled C code directly on the array's raw, contiguous, unboxed C buffer, never incurs at all.
+  ```python
+  import numpy as np
+  def pairwise_distances(a, b):
+      diff = a[:, None, :] - b[None, :, :]
+      return np.linalg.norm(diff, axis=-1)
+  ```
+  This replaces an O(n·m) pure-Python nested loop with a single vectorized operation running inside NumPy's compiled C code — expect a large, measurable speedup as `n`/`m` grow, benchmarked properly with `timeit.timeit(...)` at a realistic array size rather than a single manual `time.time()` sample.
+
+  </details>
+
+- *Debugging:* A teammate profiles with `cProfile` and concludes a small helper function is the bottleneck because it has the highest "total calls" count — but its "cumulative time" is tiny. What should they have looked at instead?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  "Total calls" only counts how many times a function was invoked — a small, fast helper called a million times can have a very high call count while contributing negligibly to total runtime. "Cumulative time" (`cumtime`) — time spent inside that function *and everything it calls* — is the far more useful signal for locating the actual bottleneck, since a function with high cumulative time (even called only once) is genuinely where the real time is being spent. The teammate should have sorted by `cumtime`, not call count.
+
+  </details>
+
+- *Interview (junior):* "Why shouldn't you use `time.time()` before/after a single run to benchmark a fast function? What would you use instead?"
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  A single `time.time()` delta captures exactly one noisy sample — susceptible to OS scheduling jitter, whether the CPU cache happened to be warm, and whether a GC pause happened to land during that specific run — any of which can make one measurement misleading, especially for a fast function where the actual work time is small relative to this noise. `timeit` runs many iterations and reports statistically reliable aggregate timing, purpose-built for micro-benchmarking.
+
+  </details>
+
+- *Interview (mid):* A function checking `x in another_list` inside a loop over large data is slow at scale. Diagnose and fix, stating the before/after Big-O.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Diagnosis: the membership check is O(n) on a `list`, performed inside a loop of size n, making the total O(n²). Fix: convert `another_list` to a `set` once before the loop; membership checks become O(1) average. Before: O(n²). After: O(n).
+
+  </details>
+
+- *Interview (senior):* Walk through the full diagnostic and optimization process for a slow CPU-bound Python service in production.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Profile first, always — with `cProfile` (or a sampling profiler for lower overhead in production), to find the actual hot function(s) rather than guessing. Once located, check for an algorithmic/Big-O issue first (an accidental O(n²) pattern per Module 9/15.4) — this is usually the highest-leverage fix, and free of any new dependency or architectural change. If the hot code is genuinely numeric/array-shaped, vectorize with NumPy. If it's expensive-but-repeatable pure computation over a small, recurring input space, consider `functools.lru_cache`. If none of those apply and the work is embarrassingly parallel CPU-bound computation, consider `multiprocessing`. After each individual change, re-profile to confirm the fix actually helped before moving to the next candidate — never stack multiple untested changes at once.
+
+  </details>
+
+- *Advanced:* "Explain, connecting back to Modules 0 and 14, why a hand-written pure-Python loop summing a NumPy array's elements one at a time is dramatically slower than `np.sum()` on the same array."
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Two compounding costs. Bytecode-dispatch overhead (Module 0.2): the hand-written loop executes real Python bytecode instructions per element (`LOAD_FAST`, `BINARY_OP`, etc.), each going through CPython's interpreter evaluation loop — genuine, unavoidable per-element dispatch cost, with no default JIT to eliminate it. Boxed-vs-unboxed memory layout (Module 14.1/14.4): each element pulled out of the NumPy array this way still has to be converted into a full, individually-boxed Python `int`/`float` object (with its own type pointer and refcount) purely to do Python-level arithmetic on it — real allocation/refcounting overhead per element that `np.sum()`, operating entirely inside compiled C code directly on the array's raw, contiguous, unboxed C buffer, never incurs at all.
+
+  </details>
 
 ---
 

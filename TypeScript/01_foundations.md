@@ -16,7 +16,7 @@ title: "Chapter 1 — Foundations"
 Source (.ts) → Scanner (tokens) → Parser (AST) → Binder (symbols/scopes)
             → Checker (type analysis) → Emitter (.js output)
 ```
-The **Checker** is where "TypeScript-ness" lives — it's ~40k+ lines of code that walks the AST built by the parser and computes/validates types. Critically: **the emitter does not need the checker to succeed.** Type errors are *diagnostics*, not blockers, by default — TS will still emit JS even with type errors (unless you set `noEmitOnError`).
+The **Checker** is where "TypeScript-ness" lives — it's tens of thousands of lines of code that walks the AST built by the parser and computes/validates types. Critically: **the emitter does not need the checker to succeed.** Type errors are *diagnostics*, not blockers, by default — TS will still emit JS even with type errors (unless you set `noEmitOnError`).
 
 **Compiler behavior.** `tsc` performs two largely independent jobs:
 1. Type-check (structural analysis, produces diagnostics)
@@ -31,7 +31,7 @@ This split is why TS type errors don't stop your app from running in dev tools l
 **Good practices.** Treat TS as a design tool, not just a linter — model your domain with types first, then implement.
 **Bad practices.** Sprinkling `any` to silence errors instead of modeling the actual shape.
 **Common mistake.** Believing TS types exist at runtime. They don't — see erasure below.
-**Edge case.** TS *can* affect runtime semantics minimally (e.g., `enum` emits real JS objects, parameter property shorthand in classes emits assignments) — these are the few non-erased constructs, covered in Ch. 4/5.
+**Edge case.** TS *can* affect runtime semantics minimally (e.g., `enum` emits real JS objects, parameter property shorthand in classes emits assignments) — these are the few non-erased constructs, covered in Ch. 2.6, 11.2 and 12.
 **Performance implication.** Type-checking large codebases is CPU/memory heavy; project references (`composite`, `incremental`) exist specifically to cache and parallelize this (covered §1.5).
 
 ---
@@ -60,7 +60,7 @@ Nothing else changed. This is the single most important mental model in TS: **TS
 - You **cannot** do `typeof T === 'string'` inside a generic function — `T` is gone by runtime.
 - Runtime type checks must use JS-native mechanisms: `typeof`, `instanceof` (real classes), `in`, custom type guards, or runtime validation libraries (Zod, io-ts) that TS can *infer types from* but that do the actual runtime work themselves.
 
-**Compiler behavior.** `tsc` (or Babel's TS plugin, or `esbuild`/`swc`) strips type-only syntax as a **syntactic** transform. Babel's TS plugin, notably, does *no type-checking at all* — it just deletes anything that looks like a type. This is why Babel can't catch type errors and can't understand some TS features requiring type info (e.g., `const enum` inlining, which needs the checker).
+**Compiler behavior.** `tsc` (or Babel's TS plugin, or `esbuild`/`swc`) strips type-only syntax as a **syntactic** transform. Babel's TS plugin, notably, does *no type-checking at all* — it just deletes anything that looks like a type. This is why Babel can't catch type errors and can't understand some TS features requiring type info (e.g., inlining a `const enum` declared in another file, which needs the checker).
 
 **Type inference:** JS gives TS its raw material — TS infers types by watching JS values flow (literals, initializers, return statements) rather than requiring you to write Java-style declarations everywhere.
 
@@ -76,38 +76,101 @@ Nothing else changed. This is the single most important mental model in TS: **TS
 
 ### Interview Q&A — §1.1/1.2
 
-**Junior**
-- Q: What is TypeScript? A: A statically-typed superset of JavaScript that compiles to plain JS, adding compile-time type checking.
-- Q: Does TypeScript run in the browser? A: No — browsers run JS. TS is compiled/transpiled to JS first.
+- *Junior:* What is TypeScript?
 
-**Mid**
-- Q: If TS has a type error, will it still produce JS output? A: Yes, by default (`noEmitOnError: false`). Type-checking and emitting are separate phases.
-- Q: Can you use `instanceof` with a TS `interface`? A: No — interfaces are erased; only real runtime constructs (classes, functions) work with `instanceof`.
+  <details markdown="1">
+  <summary>Answer</summary>
 
-**Senior**
-- Q: Why can tools like esbuild/swc compile TS so much faster than `tsc`? A: They perform only syntactic type-stripping (erasure) with no semantic analysis — no symbol resolution, no type checking. `tsc` runs the full checker (binding, control-flow analysis, structural comparison), which is algorithmically far more expensive.
-- Q: Explain why `const enum` cannot be used with `isolatedModules: true` or Babel. A: `const enum` requires the compiler to know all enum member values at compile time to inline them — a whole-program, type-aware transform. Single-file transpilers (Babel, isolatedModules-compatible tools) process files independently without cross-file type info, so they can't safely inline it.
+  A statically-typed superset of JavaScript that compiles to plain JS, adding compile-time type checking.
 
-**FAANG-style / tricky**
-- Q: "TypeScript's type system is Turing-complete." Is this actually true, and why would an interviewer ask this? A: Yes, via conditional types + recursive type aliases you can compute (people have implemented JSON parsers, regex engines in TS types). It matters because it explains *why* type-level infinite loops/`Excessive stack depth` errors are possible, and why the checker imposes recursion depth limits.
-- Q: Two modules both declare `interface Window { foo: string }`. What happens, and why is this *not* a TS bug? A: Declaration merging — TS interfaces support merging by design (unlike `type`), so both declarations combine into one interface. This is intentional (used heavily for ambient global augmentation, e.g. extending `window`).
+  </details>
+
+- *Junior:* Does TypeScript run in the browser?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  No — browsers run JS. TS is compiled/transpiled to JS first.
+
+  </details>
+
+- *Mid:* If TS has a type error, will it still produce JS output?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Yes, by default (`noEmitOnError: false`). Type-checking and emitting are separate phases.
+
+  </details>
+
+- *Mid:* Can you use `instanceof` with a TS `interface`?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  No — interfaces are erased; only real runtime constructs (classes, functions) work with `instanceof`.
+
+  </details>
+
+- *Senior:* Why can tools like esbuild/swc compile TS so much faster than `tsc`?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  They perform only syntactic type-stripping (erasure) with no semantic analysis — no symbol resolution, no type checking. `tsc` runs the full checker (binding, control-flow analysis, structural comparison), which is algorithmically far more expensive.
+
+  </details>
+
+- *Senior:* Why is `const enum` a problem under `isolatedModules: true` or with single-file transpilers?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Inlining a member that comes from another file requires knowing that file's enum values — a whole-program, type-aware transform. Single-file transpilers see one file at a time, so they can't do it. That's why, under `isolatedModules`, `tsc` emits a non-ambient `const enum` as a regular runtime enum instead of erasing it, and reports an error (TS2748) if you use an *ambient* one (`declare const enum`, e.g. from a library's `.d.ts`), because no runtime object exists to fall back on.
+
+  </details>
+
+- *FAANG-style / tricky:* "TypeScript's type system is Turing-complete." Is this actually true, and why would an interviewer ask this?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Yes, via conditional types + recursive type aliases you can compute (people have implemented JSON parsers, regex engines in TS types). It matters because it explains *why* type-level infinite loops are possible (reported as `Type instantiation is excessively deep and possibly infinite`), and why the checker imposes recursion depth limits.
+
+  </details>
+
+- *FAANG-style / tricky:* Two modules both declare `interface Window { foo: string }`. What happens, and why is this *not* a TS bug?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Declaration merging — TS interfaces support merging by design (unlike `type`), so both declarations combine into one interface. This is intentional (used heavily for ambient global augmentation, e.g. extending `window`).
+
+  </details>
 
 **Predict the inferred type**
 ```ts
 const a = "hello";       // type: "hello" (literal), not string — const + no annotation
 let b = "hello";         // type: string — let widens
-const c = { x: 1 };      // type: { x: number } — object literal props widen number literals but not the shape
+const c = { x: 1 };      // type: { x: number } — the property is mutable, so its literal type widens
 function f(x = 5) { return x; } // param x: number, return type: number
 ```
 
-**Debugging challenge**
-```ts
-interface User { id: number; }
-const raw: any = JSON.parse('{"id": "not-a-number"}');
-const u = raw as User;
-console.log(u.id.toFixed(2)); // crashes at runtime — why does TS not catch this?
-```
-*Answer:* `as` is a type **assertion**, not a conversion or validation — you're telling the compiler "trust me," bypassing structural checking. `any` also disables checking on `raw` entirely. Fix: validate with a runtime schema (Zod/io-ts) before trusting the shape.
+- *Debugging challenge:* This crashes at runtime. Why doesn't TypeScript catch it?
+
+  ```ts
+  interface User { id: number; }
+  const raw: any = JSON.parse('{"id": "not-a-number"}');
+  const u = raw as User;
+  console.log(u.id.toFixed(2));
+  ```
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `as` is a type **assertion**, not a conversion or validation — you're telling the compiler "trust me," bypassing structural checking. `any` also disables checking on `raw` entirely. Fix: validate with a runtime schema (Zod/io-ts) before trusting the shape.
+
+  </details>
 
 ---
 
@@ -138,17 +201,55 @@ console.log(u.id.toFixed(2)); // crashes at runtime — why does TS not catch th
 **Good practices.** In production toolchains, separate *type-checking* (`tsc --noEmit`, can run in parallel/CI) from *bundling/transpiling* (esbuild/swc/babel, fast, no type awareness) — get both speed and safety without serializing them.
 **Bad practices.** Relying on a bundler's TS integration alone and never running `tsc --noEmit` — many fast bundlers silently ignore type errors.
 **Common mistake.** Assuming `tsc` won't produce output if there are errors — it will, unless configured not to.
-**Edge case.** Circular type references are legal and common (e.g., recursive types, mutually-referencing interfaces) — the checker handles this via lazy resolution + internal recursion depth guards, but *circular imports* combined with `isolatedModules` + certain const-enum/type-only patterns can break single-file transpilers even though `tsc` handles them fine (because `tsc` sees the whole program graph).
+**Edge case.** Circular type references are legal and common (e.g., recursive types, mutually-referencing interfaces) — the checker handles this via lazy resolution + internal recursion depth guards. Type-only circular *imports* are harmless too, as long as they are really erased: mark them `import type` so a single-file transpiler doesn't leave behind a runtime import cycle.
 **Performance implications.** Whole-program checking is inherently `O(files × types-touched)`-ish and non-linear with generic complexity; mitigations: `incremental`, `composite` project references, `skipLibCheck` (skip re-checking `.d.ts` of dependencies), isolating hot generic utility types.
 
 ### Interview Q&A — §1.3
 
-**Junior:** Q: What does `tsc` do? A: Type-checks TS code and compiles it to JavaScript.
-**Mid:** Q: What's the difference between `tsc` and `tsc --noEmit`? A: `--noEmit` runs parsing/binding/checking only, producing diagnostics but no `.js` output — used as a pure verification step.
-**Senior:** Q: Why is TS type-checking described as "lazy"? What's the practical consequence? A: The checker resolves types on demand as they're referenced rather than eagerly precomputing everything, so pathological cost shows up at *usage sites* of complex generic/conditional types (e.g., a deeply nested conditional type used in a hot function signature can slow the whole build even if the type is "declared" cheaply).
-**FAANG/tricky:** Q: Two files import each other and both declare interfaces referencing each other recursively. Why does `tsc` compile this fine but a single-file transpiler might error on "cannot find name"? A: `tsc` builds the whole-program symbol/module graph before checking (binder sees all files), so forward/circular references resolve; single-file tools (Babel, isolatedModules mode) process files independently and can't see across the circular import boundary for type-only info, so they require you to avoid patterns that need cross-file type resolution (this is exactly what `isolatedModules` flags).
+- *Junior:* What does `tsc` do?
 
-**Predict/Debug:** "Why does my editor show an error instantly but running `node dist/index.js` after `tsc` still executes the buggy code path?" → Because emit happened despite errors (no `noEmitOnError`), and Node just runs plain JS with no awareness that TS ever objected.
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Type-checks TS code and compiles it to JavaScript.
+
+  </details>
+
+- *Mid:* What's the difference between `tsc` and `tsc --noEmit`?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `--noEmit` runs parsing/binding/checking only, producing diagnostics but no `.js` output — used as a pure verification step.
+
+  </details>
+
+- *Senior:* Why is TS type-checking described as "lazy"? What's the practical consequence?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  The checker resolves types on demand as they're referenced rather than eagerly precomputing everything, so pathological cost shows up at *usage sites* of complex generic/conditional types (e.g., a deeply nested conditional type used in a hot function signature can slow the whole build even if the type is "declared" cheaply).
+
+  </details>
+
+- *FAANG/tricky:* Two files import interfaces from each other. Why is this fine for `tsc`, and what can go wrong with a single-file transpiler?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `tsc` binds the whole program before checking, so circular type references resolve, and it knows the imported names are only types, so it drops the imports. A single-file transpiler never resolves types at all; it can't look into the other file to learn that a name is a type. For an ordinary unused-as-value import it can guess and drop it, but for a re-export (`export { User } from "./user"`) it can't tell, and leaves a runtime export of something that doesn't exist. `isolatedModules` makes `tsc` flag that case, and `import type`/`export type` resolves it.
+
+  </details>
+
+- *Predict/Debug:* "Why does my editor show an error instantly but running `node dist/index.js` after `tsc` still executes the buggy code path?"
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Because emit happened despite errors (no `noEmitOnError`), and Node just runs plain JS with no awareness that TS ever objected.
+
+  </details>
 
 ---
 
@@ -157,7 +258,7 @@ console.log(u.id.toFixed(2)); // crashes at runtime — why does TS not catch th
 **Intuition.** "Transpiling" = translating source-to-source (TS syntax → JS syntax, or modern JS → older JS). It's a *syntax* operation. "Type-checking" is a *semantic* operation asking "is this program logically consistent." People conflate them because `tsc` happens to do both, but they are independent capabilities.
 
 **Technical explanation.**
-- **Transpilation / Downleveling**: controlled by `target` (e.g., `ES2022` → `ES5`) and `lib`. TS rewrites newer JS syntax into older equivalents (e.g., `async/await` → generator+state-machine polyfill pattern for old targets, optional chaining `?.` → conditional expressions, class fields → `Object.defineProperty`/constructor assignments).
+- **Transpilation / Downleveling**: controlled by `target` (e.g., `ES2022` syntax → `ES2017`). `lib` is related but only changes type knowledge. TS rewrites newer JS syntax into older equivalents (e.g., `async/await` → a generator-based helper for targets below ES2017, optional chaining `?.` → conditional expressions, class fields → `Object.defineProperty`/constructor assignments).
 - **Type erasure**: removes TS-only syntax (types, interfaces, generics params) — not really "downleveling," just deletion.
 
 **Internal behavior.** These happen in the **same emit pass** in `tsc`, but are conceptually separable — which is exactly what `isolatedModules` enforces: it requires every file to be independently transpilable without needing whole-program type info, because tools like Babel/esbuild/swc only transpile (erase + downlevel), they never type-check.
@@ -172,7 +273,7 @@ lib: which ambient global APIs (DOM, ES2022, etc.) are assumed to exist for type
 
 **Type inference angle.** `lib` files are literally `.d.ts` declaration files shipped with TS (`lib.es2022.d.ts`, `lib.dom.d.ts`) — the checker treats them as ambient truth. Inference for `document.querySelector(...)` comes entirely from `lib.dom.d.ts`, not from any real analysis of a browser.
 
-**Real-world use cases.** Targeting `ES2020` for modern evergreen browsers vs `ES5` for legacy IE11 support; using `NodeNext`/`Node16` module mode to correctly model Node's dual ESM/CJS resolution; excluding `dom` from `lib` in a Node-only project so accidental use of `window`/`document` is a compile error.
+**Real-world use cases.** Targeting `ES2020` for evergreen browsers (`ES5`, for IE11, only exists up to TypeScript 6; version 7 removed it); using `NodeNext`/`Node16` module mode to correctly model Node's dual ESM/CJS resolution; excluding `dom` from `lib` in a Node-only project so accidental use of `window`/`document` is a compile error.
 
 **Good practices.** Set `target` to the actual runtime you support (don't default to `ES5` if you only ship to modern Node/evergreen browsers — you pay bundle-size and performance cost downleveling `async/await`, classes, etc. for nothing). Match `lib` to your actual runtime capabilities, not just "whatever compiles."
 **Bad practices.** Using `lib: ["ESNext", "DOM"]` in a Node backend project — you'll get false green lights on `fetch`/`localStorage` usage that doesn't exist in your actual runtime (unless it genuinely does, e.g. modern Node has `fetch`).
@@ -184,17 +285,55 @@ lib: which ambient global APIs (DOM, ES2022, etc.) are assumed to exist for type
 
 ### Interview Q&A — §1.4
 
-**Junior:** Q: Does setting `target: "ES5"` make `Promise` work in IE11? A: No — you'd still need a `Promise` polyfill; `target` only changes *syntax*, `lib` only changes *type knowledge*, neither adds runtime behavior.
-**Mid:** Q: What's the difference between `target` and `lib`? A: `target` controls output JS syntax version; `lib` controls which ambient API type declarations the checker assumes are available.
-**Senior:** Q: Why does `isolatedModules: true` exist, and what does it forbid? A: It ensures every `.ts` file can be transpiled in isolation (needed for Babel/esbuild/swc pipelines), so it forbids constructs that require whole-program type info to emit correctly — e.g., re-exporting a type without `export type`, or non-const `enum` merging across files in ways that need cross-file resolution, or `const enum` inlining.
-**FAANG/tricky:** Q: A team upgrades `target` from `ES5` to `ES2020` and a subtle bug appears in class field initialization order relative to a parent's overridden accessor. Explain. A: This is the `useDefineForClassFields` semantic change — `ES2022`+ class fields use `[[Define]]` (spec-accurate) which can bypass a parent's setter/accessor, whereas the ES5-emulation used `[[Set]]` and would trigger it — a genuine behavior change from raising `target`, not just a cosmetic syntax change.
+- *Junior:* Does setting `target: "ES5"` make `Promise` work in IE11?
 
-**Predict the output.**
-```ts
-// target: ES5
-const greet = (name: string) => `Hi ${name}`;
-```
-→ Arrow function downlevels to a regular `function` expression (no `this`-binding needed here, but TS still downlevels syntax); template literal downlevels to string concatenation on ES5 target.
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  No — you'd still need a `Promise` polyfill; `target` only changes *syntax*, `lib` only changes *type knowledge*, neither adds runtime behavior.
+
+  </details>
+
+- *Mid:* What's the difference between `target` and `lib`?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `target` controls output JS syntax version; `lib` controls which ambient API type declarations the checker assumes are available.
+
+  </details>
+
+- *Senior:* Why does `isolatedModules: true` exist, and what does it forbid?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  It ensures every `.ts` file can be transpiled in isolation (needed for Babel/esbuild/swc pipelines), so it forbids constructs that require whole-program type info to emit correctly — mainly re-exporting a type without `export type`, and using an ambient `const enum` (there's no runtime object to read, and inlining it needs the other file).
+
+  </details>
+
+- *FAANG/tricky:* A team upgrades `target` from `ES2020` to `ES2022` and a subtle bug appears in class field initialization order relative to a parent's overridden accessor. Explain.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  This is the `useDefineForClassFields` semantic change, whose default flips to `true` at `target: ES2022` (raising the target to anything below that would not trigger it). `ES2022`+ class fields use `[[Define]]` (spec-accurate) which can bypass a parent's setter/accessor, whereas the older emulation used `[[Set]]` and would trigger it — a genuine behavior change from raising `target`, not just a cosmetic syntax change.
+
+  </details>
+
+- *Predict the output:* What does this line compile to?
+
+  ```ts
+  // target: ES5 (TypeScript 6 or earlier)
+  const greet = (name: string) => `Hi ${name}`;
+  ```
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Arrow function downlevels to a regular `function` expression (no `this`-binding needed here, but TS still downlevels syntax); template literal downlevels to string concatenation on ES5 target.
+
+  </details>
 
 ---
 
@@ -207,7 +346,7 @@ const greet = (name: string) => `Hi ${name}`;
 {
   "compilerOptions": { /* §1.6 */ },
   "include": ["src/**/*"],       // glob patterns to include
-  "exclude": ["node_modules"],   // glob patterns to exclude (default already excludes node_modules)
+  "exclude": ["node_modules"],   // glob patterns to exclude (if omitted, node_modules and outDir are excluded by default)
   "files": ["src/main.ts"],      // explicit file list (rare; for small/precise sets)
   "extends": "./tsconfig.base.json", // inherit from another config (monorepos)
   "references": [{ "path": "../shared" }] // project references (composite builds)
@@ -216,7 +355,7 @@ const greet = (name: string) => `Hi ${name}`;
 
 **Internal behavior.** `tsc` resolves the "program" — the exact set of files to check — by combining `files`/`include`/`exclude` and then **transitively following all imports** from those root files (even files not matched by `include` get pulled in and checked if they're imported — a common surprise). Presence of a `tsconfig.json` also implicitly signals "this directory is a TS project root" to editors (VS Code's TS server looks for the nearest `tsconfig.json` upward from an open file).
 
-**Compiler behavior — resolution order.** When you run bare `tsc`, it looks for `tsconfig.json` in the current directory, then walks up parent directories. `extends` performs a deep merge (child overrides parent) — this enables a monorepo pattern: one `tsconfig.base.json` with shared strictness settings, each package extending it with its own `outDir`/`rootDir`.
+**Compiler behavior — resolution order.** When you run bare `tsc`, it looks for `tsconfig.json` in the current directory, then walks up parent directories. `extends` merges `compilerOptions` **key by key**: the child's value replaces the parent's, so an object or array option such as `paths` or `lib` is replaced whole, not combined. `files`, `include` and `exclude` are inherited but likewise replaced if the child sets them, and `references` is not inherited at all. This enables a monorepo pattern: one `tsconfig.base.json` with shared strictness settings, each package extending it with its own `outDir`/`rootDir`.
 
 **Project references (`composite: true` + `references`)** let `tsc --build` treat a monorepo as a DAG of projects, type-checking/emitting each once and caching (`.tsbuildinfo`), only rechecking what changed — this is the main lever for keeping large-codebase compile times sane.
 
@@ -241,24 +380,75 @@ const greet = (name: string) => `Hi ${name}`;
 
 ### Interview Q&A — §1.5
 
-**Junior:** Q: What's the purpose of `tsconfig.json`? A: Configures which files TS compiles/checks and how (target, strictness, module system, etc.).
-**Mid:** Q: If a file is in `exclude`, is it guaranteed never to be type-checked? A: No — if a non-excluded file imports it, it's pulled into the program and checked anyway. `exclude` only affects the initial include-glob resolution.
-**Senior:** Q: How do project references (`composite`) improve build performance in a monorepo, mechanically? A: Each referenced project is built independently with `.tsbuildinfo` emitted, recording file/type dependency state; `tsc --build` only rebuilds a project if its own files or *its declared dependencies'* outputs changed, turning an O(whole repo) recheck into O(changed subgraph).
-**FAANG/tricky:** Q: You have `strict: true` in `tsconfig.base.json` but a package extends it and still reports no errors on obviously unsafe code. What's a likely cause? A: The child config's `include`/`files` might not actually be picking up those source files (wrong `rootDir`, wrong glob), so `tsc` is silently checking an empty/wrong file set — always verify with `tsc --listFiles` or `--showConfig`.
+- *Junior:* What's the purpose of `tsconfig.json`?
 
-**Debugging exercise.** Given this config, predict what happens:
-```jsonc
-{
-  "compilerOptions": { "strict": true },
-  "include": ["src"],
-  "exclude": ["src/**/*.test.ts"]
-}
-```
-`src/index.ts` imports `./helpers.ts`, and `helpers.ts` imports a type from `src/legacy.test.ts` (a mistake). Will `legacy.test.ts` be checked? → **Yes** — even though excluded by glob, being imported by an included file pulls it into the program.
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Configures which files TS compiles/checks and how (target, strictness, module system, etc.).
+
+  </details>
+
+- *Mid:* If a file is in `exclude`, is it guaranteed never to be type-checked?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  No — if a non-excluded file imports it, it's pulled into the program and checked anyway. `exclude` only affects the initial include-glob resolution.
+
+  </details>
+
+- *Senior:* How do project references (`composite`) improve build performance in a monorepo, mechanically?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Each referenced project is built independently with `.tsbuildinfo` emitted, recording file/type dependency state; `tsc --build` only rebuilds a project if its own files or *its declared dependencies'* outputs changed, turning an O(whole repo) recheck into O(changed subgraph).
+
+  </details>
+
+- *FAANG/tricky:* You have `strict: true` in `tsconfig.base.json` but a package extends it and still reports no errors on obviously unsafe code. What's a likely cause?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  The child config's `include`/`files` might not actually be picking up those source files (wrong glob), or the child overrides `strict` (or one of its flags) back to `false`. In the first case `tsc` is silently checking an empty/wrong file set — always verify with `tsc --listFiles` and `tsc --showConfig`.
+
+  </details>
+
+- *Debugging exercise:* Given this config, predict what happens:
+
+  ```jsonc
+  {
+    "compilerOptions": { "strict": true },
+    "include": ["src"],
+    "exclude": ["src/**/*.test.ts"]
+  }
+  ```
+  `src/index.ts` imports `./helpers.ts`, and `helpers.ts` imports a type from `src/legacy.test.ts` (a mistake). Will `legacy.test.ts` be checked?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  **Yes** — even though excluded by glob, being imported by an included file pulls it into the program.
+
+  </details>
 
 ---
 
 ## 1.6 Compiler Options — Deep Dive
+
+**Which version are you on?** TypeScript 7 is the compiler rewritten in Go: same type system, much faster checks, and different defaults. If a config or tutorial predates it, check these first (verified with 7.1):
+
+| | TypeScript 5.x | TypeScript 7 |
+|---|---|---|
+| `strict` | `false` by default | `true` by default |
+| `target` | `ES5` by default | `ES2026` by default; `ES5` removed |
+| `moduleResolution` | `node10` still accepted | `node10` and `classic` removed; `bundler` is the default unless `module` is a Node mode |
+| `esModuleInterop` | `false` by default | always on; setting it to `false` is an error |
+| `baseUrl`, `outFile`, `module: AMD` | accepted | removed |
+
+Set the options you depend on explicitly instead of relying on defaults, and the config reads the same in every version.
 
 Group by purpose rather than alphabetically (this is how you should reason about them in interviews/config decisions):
 
@@ -284,7 +474,7 @@ Group by purpose rather than alphabetically (this is how you should reason about
 
 ### C. Modules & interop
 - `module`: output module format (`CommonJS`, `ESNext`, `NodeNext`...).
-- `moduleResolution`: algorithm for resolving `import` specifiers to files (`Node10`(legacy `node`), `Bundler`, `NodeNext`). Must generally match `module`.
+- `moduleResolution`: algorithm for resolving `import` specifiers to files (`Bundler`, `NodeNext`, and the legacy `Node10`/`node`, removed in TypeScript 7). Must generally match `module`.
 - `esModuleInterop`: makes `import x from 'cjs-module'` work sanely against CommonJS packages that don't have a real default export, by synthesizing one — turns off a lot of confusing `import * as x` requirements.
 - `allowSyntheticDefaultImports`: type-checking-only version of the above (no runtime change) — usually implied by `esModuleInterop`.
 - `resolveJsonModule`: allows `import data from './data.json'` with inferred types.
@@ -312,24 +502,69 @@ Group by purpose rather than alphabetically (this is how you should reason about
 
 ### Interview Q&A — §1.6
 
-**Junior:** Q: What does `strictNullChecks` do? A: Makes `null`/`undefined` explicit, non-implicit members of a type, so you must handle them intentionally rather than TS silently allowing them everywhere.
-**Mid:** Q: What's the difference between `target` and `module`? A: `target` = ECMAScript syntax version of the emitted JS; `module` = the module system syntax (`import/export` vs `require`) of the emitted JS.
-**Senior:** Q: Why would you enable `noUncheckedIndexedAccess` even under `strict: true`? A: `strict` doesn't make array/object index access account for out-of-bounds/missing keys — `arr[i]` is typed `T`, not `T | undefined`, which is unsound (arrays can be shorter than assumed). This flag closes that soundness gap at the cost of extra narrowing/assertions at call sites.
-**FAANG/tricky:** Q: Your team enables `exactOptionalPropertyTypes` and CI suddenly fails on previously "fine" code doing `const obj: { a?: string } = { a: undefined }`. Explain precisely what changed semantically. A: Without the flag, `a?: string` is treated (unsoundly) as if it also permits explicit `undefined` assignment, conflating "key absent" with "key present with value undefined." With the flag, TS distinguishes them precisely (matching real JS semantics like `'a' in obj` vs `obj.a === undefined`), so explicitly assigning `undefined` to an optional property is now correctly rejected unless the type explicitly says `a?: string | undefined`.
+- *Junior:* What does `strictNullChecks` do?
 
-**Predict-the-error exercise.**
-```ts
-// strict: true, noUncheckedIndexedAccess: true
-const arr: string[] = ["a", "b"];
-const first: string = arr[0]; // error?
-```
-→ **Error.** With `noUncheckedIndexedAccess`, `arr[0]` has type `string | undefined`, not assignable to `string` without a check/assertion (`arr[0]!` or a guard).
+  <details markdown="1">
+  <summary>Answer</summary>
 
-**Refactoring exercise.** Take this loose config and make it senior-grade:
-```jsonc
-{ "compilerOptions": { "target": "ES5", "noImplicitAny": false } }
-```
-→ Discuss: raise `target` to match real runtime, enable full `strict`, add `noUncheckedIndexedAccess`, `skipLibCheck`, set explicit `include`/`exclude`, decide `module`/`moduleResolution` based on Node/bundler target.
+  Makes `null`/`undefined` explicit, non-implicit members of a type, so you must handle them intentionally rather than TS silently allowing them everywhere.
+
+  </details>
+
+- *Mid:* What's the difference between `target` and `module`?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `target` = ECMAScript syntax version of the emitted JS; `module` = the module system syntax (`import/export` vs `require`) of the emitted JS.
+
+  </details>
+
+- *Senior:* Why would you enable `noUncheckedIndexedAccess` even under `strict: true`?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `strict` doesn't make array/object index access account for out-of-bounds/missing keys — `arr[i]` is typed `T`, not `T | undefined`, which is unsound (arrays can be shorter than assumed). This flag closes that soundness gap at the cost of extra narrowing/assertions at call sites.
+
+  </details>
+
+- *FAANG/tricky:* Your team enables `exactOptionalPropertyTypes` and CI suddenly fails on previously "fine" code doing `const obj: { a?: string } = { a: undefined }`. Explain precisely what changed semantically.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Without the flag, `a?: string` is treated (unsoundly) as if it also permits explicit `undefined` assignment, conflating "key absent" with "key present with value undefined." With the flag, TS distinguishes them precisely (matching real JS semantics like `'a' in obj` vs `obj.a === undefined`), so explicitly assigning `undefined` to an optional property is now correctly rejected unless the type explicitly says `a?: string | undefined`.
+
+  </details>
+
+- *Predict the error:* Does this compile?
+
+  ```ts
+  // strict: true, noUncheckedIndexedAccess: true
+  const arr: string[] = ["a", "b"];
+  const first: string = arr[0]; // error?
+  ```
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  **Error.** With `noUncheckedIndexedAccess`, `arr[0]` has type `string | undefined`, not assignable to `string` without a check/assertion (`arr[0]!` or a guard).
+
+  </details>
+
+- *Refactoring exercise:* Take this loose config and make it senior-grade:
+
+  ```jsonc
+  { "compilerOptions": { "target": "ES2015", "noImplicitAny": false } }
+  ```
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Discuss: raise `target` to match real runtime, enable full `strict`, add `noUncheckedIndexedAccess`, `skipLibCheck`, set explicit `include`/`exclude`, decide `module`/`moduleResolution` based on Node/bundler target.
+
+  </details>
 
 ---
 
@@ -367,4 +602,4 @@ Everything in this course is really about **one thing**: what the Checker consid
 
 ---
 
-**Next:** Chapter 2 — Types: primitives, literals, objects, arrays, tuples, enums, const assertions, widening & narrowing. Say **"next"** to continue.
+**Next:** Chapter 2 — Types: primitives, literals, objects, arrays, tuples, enums, const assertions, widening & narrowing.

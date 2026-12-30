@@ -46,7 +46,7 @@ def test_division_by_zero():
 
 **Why `pytest` won out, concretely — real, substantive advantages over `unittest`, not just fashion:**
 
-1. **Plain `assert` with rich failure introspection.** `pytest` rewrites the `assert` statement at import time (via bytecode manipulation) to capture and display the actual values of subexpressions on failure — `assert result == [1,2,3]` failing shows you the *actual* list contents in a diff-style output, without needing `self.assertEqual` or any special assertion method at all. This is a genuine, significant ergonomics win — no memorizing/looking-up a dozen `assertX` method names.
+1. **Plain `assert` with rich failure introspection.** `pytest` rewrites the `assert` statement at import time (it transforms the module's AST before compiling it) to capture and display the actual values of subexpressions on failure — `assert result == [1,2,3]` failing shows you the *actual* list contents in a diff-style output, without needing `self.assertEqual` or any special assertion method at all. This is a genuine, significant ergonomics win — no memorizing/looking-up a dozen `assertX` method names.
 2. **No mandatory class-based structure** — plain functions work fine, reducing boilerplate for simple tests (classes remain available and useful for grouping/sharing setup, just not required).
 3. **Fixtures (§17.3)** — a genuinely more powerful, more composable dependency-injection-style setup/teardown system than `unittest`'s `setUp`/`tearDown`.
 4. **A vast, high-quality plugin ecosystem** (`pytest-cov` for coverage, `pytest-mock`, `pytest-asyncio` for testing async code, `pytest-xdist` for parallel test runs) — genuinely comparable in spirit to the Jest/Vitest plugin ecosystems JS developers already expect.
@@ -93,7 +93,7 @@ def database_connection():
 ```python
 from unittest.mock import Mock, patch
 
-def test_sends_email(mocker=None):
+def test_sends_email():
     email_service = Mock()
     user_service = UserService(email_service)
     user_service.register("ada@example.com")
@@ -182,51 +182,92 @@ Genuinely eliminates copy-paste test duplication (direct analog to Jest's `test.
 
 ## 17.8 Exercise Solutions
 
-Try each exercise cold first, then check your reasoning here. Keep a short personal note on anything you got wrong — that running log is the highest-value review material as the course goes on.
+Try each exercise cold first, then open its answer to check your reasoning. Keep a short personal note on anything you got wrong — that running log is the highest-value review material as the course goes on.
 
-**Q — Predict:** Given a `Mock()` with no spec, does `mock.nonexistent_method()` raise? What about `create_autospec(RealClass)` calling a method `RealClass` doesn't actually have?
-**A:** A bare `Mock()` does **not** raise — any attribute or method access on it succeeds automatically, silently creating and returning yet another `Mock` object on demand, since it accepts any interaction by design. `create_autospec(RealClass)` calling a method that doesn't genuinely exist on `RealClass` **does raise `AttributeError`**, because the autospec explicitly constrains the mock's allowed interface to match the real class's actual, real attributes and methods.
+- *Predict:* Given a `Mock()` with no spec, does `mock.nonexistent_method()` raise? What about `create_autospec(RealClass)` calling a method `RealClass` doesn't actually have?
 
-**Q — Core:** Write a `pytest` fixture providing a fresh `ShoppingCart` per test, and three parametrized tests covering adding, removing, and totals.
-**A:**
-```python
-import pytest
+  <details markdown="1">
+  <summary>Answer</summary>
 
-@pytest.fixture
-def cart():
-    return ShoppingCart()
+  A bare `Mock()` does **not** raise — any attribute or method access on it succeeds automatically, silently creating and returning yet another `Mock` object on demand, since it accepts any interaction by design. `create_autospec(RealClass)` calling a method that doesn't genuinely exist on `RealClass` **does raise `AttributeError`**, because the autospec explicitly constrains the mock's allowed interface to match the real class's actual, real attributes and methods.
 
-@pytest.mark.parametrize("item, price, expected_total", [
-    ("apple", 1.0, 1.0),
-    ("banana", 0.5, 0.5),
-])
-def test_add_item(cart, item, price, expected_total):
-    cart.add(item, price)
-    assert cart.total() == expected_total
+  </details>
 
-def test_remove_item(cart):
-    cart.add("apple", 1.0)
-    cart.remove("apple")
-    assert cart.total() == 0
+- *Core:* Write a `pytest` fixture providing a fresh `ShoppingCart` per test, and three parametrized tests covering adding, removing, and totals.
 
-def test_empty_cart_total(cart):
-    assert cart.total() == 0
-```
+  <details markdown="1">
+  <summary>Answer</summary>
 
-**Q — Debugging:** A test suite mocks `PaymentGateway`, and after a refactor genuinely breaks the real payment integration, every relevant test still passes. Diagnose, and describe what would have caught the real bug.
-**A:** The tests mocked `PaymentGateway` broadly (most likely a bare `Mock()`, not spec-constrained), so they never actually exercised or verified the real interaction contract between the code under test and `PaymentGateway`'s genuine interface — the mock happily accepted whatever method calls were made against it, matching or not, since a bare `Mock` never validates call shape against the real object. A refactor that changed how `PaymentGateway` genuinely needed to be called (a renamed method, a changed parameter) wouldn't be caught, because nothing in the test suite ever checked the mock's calls against the real class's actual signature. Fix: use `create_autospec(PaymentGateway)` (or `patch(..., autospec=True)`) so the mock's allowed interface is verified against the real class, and add at least a small number of genuine integration tests against a real (sandboxed/test-environment) payment gateway to catch this class of contract drift that pure mocking structurally can't.
+  ```python
+  import pytest
 
-**Q — Interview (junior):** "What's the difference between `unittest` and `pytest`? Name at least two concrete advantages of `pytest`."
-**A:** `unittest` requires class-based `TestCase` subclasses and a set of `assertX` methods (`assertEqual`, `assertTrue`, etc.). `pytest` allows plain functions with plain `assert` statements, which it rewrites at import time to produce rich, detailed failure output automatically. Two concrete advantages: (1) fixtures — a more composable, explicit dependency-injection-style setup/teardown system than `setUp`/`tearDown`; (2) `pytest` can discover and run existing `unittest`-based test suites unmodified, so adopting it doesn't require rewriting existing tests.
+  @pytest.fixture
+  def cart():
+      return ShoppingCart()
 
-**Q — Interview (mid):** "Explain `pytest` fixtures and fixture scopes. When would you use `scope='session'` vs. the default `scope='function'`, and what risk does the broader scope introduce?"
-**A:** Fixtures are reusable setup/teardown functions that `pytest` injects into a test by matching the test function's parameter names to registered fixture names; a `yield` inside a fixture splits it into setup (before `yield`) and teardown (after, typically wrapped in `finally`). `scope="function"` (the default) creates a fresh instance per test — appropriate whenever tests need full isolation from one another. `scope="session"` creates the fixture exactly once for the entire test run — appropriate for something genuinely expensive to set up (a real database connection, a heavyweight external service client) where sharing across many tests is an acceptable, desired tradeoff. Risk of the broader scope: shared mutable state can leak between tests that share the fixture, producing order-dependent test failures (tests that pass or fail depending on what ran before them) that are notoriously hard to diagnose.
+  @pytest.mark.parametrize("item, price, expected_total", [
+      ("apple", 1.0, 1.0),
+      ("banana", 0.5, 0.5),
+  ])
+  def test_add_item(cart, item, price, expected_total):
+      cart.add(item, price)
+      assert cart.total() == expected_total
 
-**Q — Interview (senior):** Design a test strategy for a service calling an external payment API and writing to a database — what's mocked, what's tested for real, and why.
-**A:** Mock the external payment API entirely — it's a genuine external boundary; real calls in tests would be slow, flaky, potentially cost real money, and dependent on third-party availability, none of which belong in a fast, reliable test suite. Test against a real (dedicated test-environment) database rather than mocking it — database interaction (queries, transactions, schema behavior) is exactly the kind of internal-but-I/O-adjacent logic where mocking risks hiding real bugs (a mocked query might not reflect actual constraint violations, transaction rollback behavior, or query correctness), and a test database is cheap, fast, and fully within the team's control, so the cost-benefit clearly favors testing it for real.
+  def test_remove_item(cart):
+      cart.add("apple", 1.0)
+      cart.remove("apple")
+      assert cart.total() == 0
 
-**Q — Advanced:** A team's test suite is fast and green, but the service still ships regressions regularly. Diagnose likely root causes and propose changes.
-**A:** Likely causes: over-mocking internal collaborators (tests verify that code called a mock correctly, not that real end-to-end behavior is correct — passing tests don't guarantee correct behavior), brittle assertions checking implementation details rather than observable outcomes (masking whether the actual output/behavior is right), and/or a missing integration-testing layer entirely — a suite that's 100% unit tests with heavy internal mocking can stay green while real, broken behavior slips through every seam between components that were individually tested in isolation but never verified together. Proposed changes: add a thin but genuine layer of integration tests covering the actual seams between major components; audit existing mocks specifically for whether each one is mocking a true external boundary (appropriate) or an internal collaborator that should instead be tested for real (a smell); shift some assertions from implementation-detail checks toward observable-behavior checks.
+  def test_empty_cart_total(cart):
+      assert cart.total() == 0
+  ```
+
+  </details>
+
+- *Debugging:* A test suite mocks `PaymentGateway`, and after a refactor genuinely breaks the real payment integration, every relevant test still passes. Diagnose, and describe what would have caught the real bug.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  The tests mocked `PaymentGateway` broadly (most likely a bare `Mock()`, not spec-constrained), so they never actually exercised or verified the real interaction contract between the code under test and `PaymentGateway`'s genuine interface — the mock happily accepted whatever method calls were made against it, matching or not, since a bare `Mock` never validates call shape against the real object. A refactor that changed how `PaymentGateway` genuinely needed to be called (a renamed method, a changed parameter) wouldn't be caught, because nothing in the test suite ever checked the mock's calls against the real class's actual signature. Fix: use `create_autospec(PaymentGateway)` (or `patch(..., autospec=True)`) so the mock's allowed interface is verified against the real class, and add at least a small number of genuine integration tests against a real (sandboxed/test-environment) payment gateway to catch this class of contract drift that pure mocking structurally can't.
+
+  </details>
+
+- *Interview (junior):* "What's the difference between `unittest` and `pytest`? Name at least two concrete advantages of `pytest`."
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `unittest` requires class-based `TestCase` subclasses and a set of `assertX` methods (`assertEqual`, `assertTrue`, etc.). `pytest` allows plain functions with plain `assert` statements, which it rewrites at import time to produce rich, detailed failure output automatically. Two concrete advantages: (1) fixtures — a more composable, explicit dependency-injection-style setup/teardown system than `setUp`/`tearDown`; (2) `pytest` can discover and run existing `unittest`-based test suites unmodified, so adopting it doesn't require rewriting existing tests.
+
+  </details>
+
+- *Interview (mid):* "Explain `pytest` fixtures and fixture scopes. When would you use `scope='session'` vs. the default `scope='function'`, and what risk does the broader scope introduce?"
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Fixtures are reusable setup/teardown functions that `pytest` injects into a test by matching the test function's parameter names to registered fixture names; a `yield` inside a fixture splits it into setup (before `yield`) and teardown (after). The teardown runs even if the test fails, so no `try/finally` is needed around the `yield` — unlike in `@contextmanager`. `scope="function"` (the default) creates a fresh instance per test — appropriate whenever tests need full isolation from one another. `scope="session"` creates the fixture exactly once for the entire test run — appropriate for something genuinely expensive to set up (a real database connection, a heavyweight external service client) where sharing across many tests is an acceptable, desired tradeoff. Risk of the broader scope: shared mutable state can leak between tests that share the fixture, producing order-dependent test failures (tests that pass or fail depending on what ran before them) that are notoriously hard to diagnose.
+
+  </details>
+
+- *Interview (senior):* Design a test strategy for a service calling an external payment API and writing to a database — what's mocked, what's tested for real, and why.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Mock the external payment API entirely — it's a genuine external boundary; real calls in tests would be slow, flaky, potentially cost real money, and dependent on third-party availability, none of which belong in a fast, reliable test suite. Test against a real (dedicated test-environment) database rather than mocking it — database interaction (queries, transactions, schema behavior) is exactly the kind of internal-but-I/O-adjacent logic where mocking risks hiding real bugs (a mocked query might not reflect actual constraint violations, transaction rollback behavior, or query correctness), and a test database is cheap, fast, and fully within the team's control, so the cost-benefit clearly favors testing it for real.
+
+  </details>
+
+- *Advanced:* A team's test suite is fast and green, but the service still ships regressions regularly. Diagnose likely root causes and propose changes.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Likely causes: over-mocking internal collaborators (tests verify that code called a mock correctly, not that real end-to-end behavior is correct — passing tests don't guarantee correct behavior), brittle assertions checking implementation details rather than observable outcomes (masking whether the actual output/behavior is right), and/or a missing integration-testing layer entirely — a suite that's 100% unit tests with heavy internal mocking can stay green while real, broken behavior slips through every seam between components that were individually tested in isolation but never verified together. Proposed changes: add a thin but genuine layer of integration tests covering the actual seams between major components; audit existing mocks specifically for whether each one is mocking a true external boundary (appropriate) or an internal collaborator that should instead be tested for real (a smell); shift some assertions from implementation-detail checks toward observable-behavior checks.
+
+  </details>
 
 ---
 

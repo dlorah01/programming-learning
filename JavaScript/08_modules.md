@@ -235,4 +235,4 @@ import "./patch-array-prototype"; // a side-effecting import with no named expor
 
 ---
 
-**Next:** Chapter 9 — Error Handling (try/catch/finally, custom error types, async error propagation). Say **"next"** when ready.
+**Next:** Chapter 9 — Error Handling (try/catch/finally, custom error types, async error propagation).

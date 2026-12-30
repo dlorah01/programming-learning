@@ -43,10 +43,41 @@ For plain object shapes, these are structurally identical and interchangeable. T
 **Performance.** For pure object shapes, no meaningful difference. Very large union/mapped/conditional `type` aliases can be more expensive to check than an equivalent flat `interface`, purely because of what they're expressing (a union/computed type), not because `type` itself is inherently slower.
 
 ### Interview Q&A — §5.1
-**Junior:** Q: Give one concrete thing `interface` can do that `type` can't. A: Declaration merging — multiple `interface` declarations with the same name automatically combine into one; redeclaring a `type` alias with the same name is an error.
-**Mid:** Q: Give one concrete thing `type` can do that `interface` can't. A: Alias a union, a tuple, a primitive, or a mapped/conditional type — `interface` can only describe object/callable/constructable shapes.
-**Senior:** Q: Why do most public library type definitions (e.g., DOM types, Express's `Request`) use `interface` rather than `type` for their core objects? A: So consumers can **augment** them via declaration merging (module augmentation, Ch. 12) — e.g., adding custom properties to `Express.Request` or `Window` in your own app without modifying the library's source — a capability that's structurally impossible with `type` aliases, which have no merging mechanism at all.
-**FAANG/tricky:** Q: If interfaces and type aliases are "mostly interchangeable" for object shapes, why does this distinction matter enough to be a recurring interview topic? A: Because the difference isn't really about expressive power for simple cases — it's about **extensibility as a design decision**. Choosing `interface` for a public type is an implicit promise "consumers may merge into this"; choosing `type` is an implicit promise "this is closed, compose around it with `&` instead." Getting this wrong in a public API either accidentally invites fragile external augmentation or accidentally blocks a legitimate, commonly-needed extension pattern.
+- *Junior:* Give one concrete thing `interface` can do that `type` can't.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Declaration merging — multiple `interface` declarations with the same name automatically combine into one; redeclaring a `type` alias with the same name is an error.
+
+  </details>
+
+- *Mid:* Give one concrete thing `type` can do that `interface` can't.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Alias a union, a tuple, a primitive, or a mapped/conditional type — `interface` can only describe object/callable/constructable shapes.
+
+  </details>
+
+- *Senior:* Why do most public library type definitions (e.g., DOM types, Express's `Request`) use `interface` rather than `type` for their core objects?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  So consumers can **augment** them via declaration merging (module augmentation, Ch. 11.5) — e.g., adding custom properties to `Express.Request` or `Window` in your own app without modifying the library's source — a capability that's structurally impossible with `type` aliases, which have no merging mechanism at all.
+
+  </details>
+
+- *FAANG/tricky:* If interfaces and type aliases are "mostly interchangeable" for object shapes, why does this distinction matter enough to be a recurring interview topic?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Because the difference isn't really about expressive power for simple cases — it's about **extensibility as a design decision**. Choosing `interface` for a public type is an implicit promise "consumers may merge into this"; choosing `type` is an implicit promise "this is closed, compose around it with `&` instead." Getting this wrong in a public API either accidentally invites fragile external augmentation or accidentally blocks a legitimate, commonly-needed extension pattern.
+
+  </details>
 
 **Predict/debug**
 ```ts
@@ -70,24 +101,47 @@ type Config2 = { retries: number; }; // Error: Duplicate identifier 'Config2'
 - **Namespace + class** → the namespace's exports become static-like members alongside the class (a pattern historically used before ES module statics were idiomatic).
 - **Namespace + function** → adds properties to a function (models real JS patterns like `myFunc.defaultOptions = {...}`).
 - **Namespace + enum** → adds extra static-like members to an enum.
-- **Interface + class is NOT direct merging** — but a class's *instance shape* can be structurally described/extended by a same-named interface in some ambient scenarios (an edge case, not a primary pattern).
+- **Interface + class** → the interface's members are added to the class's *instance* type. This is how mixin typings add members that are attached at runtime. It's unsafe by design: the checker doesn't verify that anything actually initializes those members.
 
 **Internal behavior.** The binder, while processing the whole program's files, collects every declaration sharing a name+kind into one Symbol with multiple "declaration" entries; the checker then computes the *effective* type/members by combining all of them. This is why merge order across files doesn't matter (unlike JS's runtime execution order) — it's a purely declarative combination.
 
-**Compiler behavior / conflict rules.** Merged interface members with the same property name must have **identical types** (not just compatible/assignable — identical) or it's an error. Call/construct signatures instead accumulate as overloads (later-declared, in general, take priority for overload resolution ordering, mirroring §4.3's first-match rule, though exact ordering across merged declarations has version-specific nuance worth verifying against current docs for anything load-bearing).
+**Compiler behavior / conflict rules.** Merged interface members with the same property name must have **identical types** (not just compatible/assignable — identical) or it's an error. Call/construct signatures instead accumulate as overloads (signatures from *later* declarations come first, so they win under §4.3's first-match rule; within one declaration the written order is kept, and signatures whose parameter is a single string literal type are moved to the top).
 
-**Real-world use cases.** Extending global types (`declare global { interface Window { myGlobal: string } }`), augmenting a third-party library's types (`declare module "express" { interface Request { user?: User } }` — the standard way to add `req.user` typing for auth middleware), plugin systems.
+**Real-world use cases.** Extending global types (`declare global { interface Window { myGlobal: string } }`), augmenting a third-party library's types (for Express, `declare global { namespace Express { interface Request { user?: User } } }` — the hook its types provide for adding `req.user`), plugin systems.
 
 **Good practices.** Use declaration merging deliberately and sparingly for genuine augmentation needs (library extension points), not as a general-purpose "add more stuff later" habit within your own first-party code (there, just edit the original interface).
 **Bad practices.** Relying on merge-based global augmentation for values that should really be passed explicitly (implicit global state hiding as "just extend the Window type" is a code smell, not just a typing pattern).
 **Common mistakes.** Declaring a merged interface member with a slightly different (not identical) type than an existing declaration and being confused by the resulting error — remember: identical types required for property merges.
-**Edge case.** Module augmentation (`declare module "some-lib" {...}`) only works correctly if it's structured to actually merge with the *same* underlying Symbol the library itself created — getting the module path/import structure subtly wrong creates a *new*, unrelated global-scope declaration instead of actually augmenting the library (a real, hard-to-diagnose gotcha covered fully in Ch. 12).
+**Edge case.** Module augmentation (`declare module "some-lib" {...}`) only works correctly if it's structured to actually merge with the *same* underlying Symbol the library itself created — getting the module path wrong, or augmenting a module that only *re-exports* the interface, leaves the library's own types untouched (a real, hard-to-diagnose gotcha covered fully in Ch. 11.5).
 **Performance.** Merged interfaces with very large combined member counts hit the same structural-comparison cost profile as any large interface (Ch. 3) — no special extra cost from the merging mechanism itself.
 
 ### Interview Q&A — §5.2
-**Junior:** Q: What is declaration merging? A: TS combining multiple declarations that share the same name (interfaces, namespaces, certain namespace+function/class/enum pairs) into one logical entity with unified members.
-**Mid:** Q: What happens if two merged interfaces declare the same property with two different types? A: A compile error — merged property types must be identical, not just assignable/compatible.
-**Senior:** Q: Walk through, mechanically, how adding `req.user` typing to Express's `Request` via module augmentation actually works. A: You write `declare module "express" { interface Request { user?: MyUser; } }` in an ambient `.d.ts` file included in your program; because Express's own types declare `Request` as an `interface` inside that same module's declared shape, your declaration merges with theirs at the binder level — every place `Request` is used throughout your program (including inside Express's own middleware types) sees the combined shape, without ever touching Express's source.
+- *Junior:* What is declaration merging?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  TS combining multiple declarations that share the same name (interfaces, interface+class, namespaces, and namespace+function/class/enum pairs) into one logical entity with unified members.
+
+  </details>
+
+- *Mid:* What happens if two merged interfaces declare the same property with two different types?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  A compile error — merged property types must be identical, not just assignable/compatible.
+
+  </details>
+
+- *Senior:* Walk through, mechanically, how adding `req.user` typing to Express's `Request` via module augmentation actually works.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Express's types declare an empty global interface, `Express.Request`, and make their own `Request` extend it, precisely so you can add to it. In a `.d.ts` that is a module (`export {}`) and is included in your program, you write `declare global { namespace Express { interface Request { user?: MyUser } } }`. Your declaration merges with theirs into one Symbol, so every type that extends it sees `user`, including the `req` of `app.get("/", (req, res) => …)`. The tempting `declare module "express" { interface Request { … } }` only changes the `Request` you import from `"express"`: handler callbacks are typed from `express-serve-static-core`, so their `req.user` still fails.
+
+  </details>
 
 ---
 
@@ -103,7 +157,7 @@ interface Dog extends Animal { breed: string; }              // extension
 type AnimalT = { name: string };
 type DogT = AnimalT & { breed: string };                       // intersection
 ```
-For this simple case, `Dog` and `DogT` end up structurally identical. Differences emerge with conflicting members: `extends` on an interface with an incompatible override is a **compile-time error at the declaration site** (you're told immediately that your extension is invalid); an intersection of two conflicting types instead **computes** the combination, and if a property's types are incompatible primitives, the result silently becomes `never` for that property (no immediate error at the type's declaration — the surprise shows up later, when you try to actually use/construct a value of that type and can't).
+For this simple case, `Dog` and `DogT` end up structurally identical. Differences emerge with conflicting members: `extends` on an interface with an incompatible override is a **compile-time error at the declaration site** (you're told immediately that your extension is invalid); an intersection of two conflicting types instead **computes** the combination, and if a property's types are incompatible primitives, the result silently becomes `never` for that property (no immediate error at the type's declaration — the surprise shows up later, when you try to actually use/construct a value of that type and can't). If the conflicting property is a discriminant, i.e. both sides have different *literal* types (`{ kind: "a" } & { kind: "b" }`), the **whole** intersection becomes `never`, not just the property.
 
 **Internal behavior.** `extends` triggers the checker to explicitly verify that each new/overridden member in the child interface is assignable-compatible with the corresponding member in the parent (or that a totally new member doesn't conflict) — a proactive check. `&` is lazier: it just computes a new type whose members are the union of both types' member names, with each member's type being the **intersection** of the corresponding types from each side — including intersecting to `never` silently if they're fundamentally incompatible (`string & number` → `never`).
 
@@ -127,18 +181,48 @@ b.x; // type: never — usable nowhere, but the error was deferred, not upfront
 **Performance.** Intersections of many large types can be genuinely expensive to fully resolve/display (the checker sometimes needs to flatten/normalize the combination), and IDE tooltips showing a deeply intersected type can become unreadable "type soup" — a real, common senior complaint that's a strong argument for extracting named intermediate `type`/`interface` layers instead of nesting raw `&` chains.
 
 ### Interview Q&A — §5.3
-**Junior:** Q: What's the basic difference between `interface B extends A` and `type B = A & {...}`? A: `extends` is a declared relationship the compiler checks upfront for compatibility; `&` computes a combined type after the fact, which can silently produce `never` for conflicting members instead of erroring immediately.
-**Mid:** Q: What happens if you intersect two types with a conflicting property of incompatible primitive types? A: The property's resulting type becomes `never` (the intersection of two incompatible types) — no immediate error, but the overall type becomes impossible to construct validly for that member.
-**Senior:** Q: Why might a senior engineer deliberately choose `extends` over `&` even when both would type-check the "happy path" identically? A: `extends` gives fail-fast feedback exactly where an incompatible override is introduced, which is much more useful in a large, evolving codebase than discovering a silent `never` collapse deep inside a composed type much later, often far from the actual point where the conflicting declarations were combined — better locality of error for maintainability.
+- *Junior:* What's the basic difference between `interface B extends A` and `type B = A & {...}`?
 
-**Debugging exercise**
-```ts
-type WithId = { id: string };
-type WithNumericId = { id: number };
-type Broken = WithId & WithNumericId;
-const x: Broken = { id: "abc" }; // Error — id: never, nothing satisfies it
-```
-→ Diagnose: intersection of incompatible `id` types collapsed to `never`; fix by resolving which `id` type is actually correct, or renaming one before combining.
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `extends` is a declared relationship the compiler checks upfront for compatibility; `&` computes a combined type after the fact, which can silently produce `never` for conflicting members instead of erroring immediately.
+
+  </details>
+
+- *Mid:* What happens if you intersect two types with a conflicting property of incompatible primitive types?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  The property's resulting type becomes `never` (the intersection of two incompatible types) — no immediate error, but the overall type becomes impossible to construct validly for that member.
+
+  </details>
+
+- *Senior:* Why might a senior engineer deliberately choose `extends` over `&` even when both would type-check the "happy path" identically?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `extends` gives fail-fast feedback exactly where an incompatible override is introduced, which is much more useful in a large, evolving codebase than discovering a silent `never` collapse deep inside a composed type much later, often far from the actual point where the conflicting declarations were combined — better locality of error for maintainability.
+
+  </details>
+
+- *Debugging exercise:* Why does the last line fail, and how would you fix it?
+
+  ```ts
+  type WithId = { id: string };
+  type WithNumericId = { id: number };
+  type Broken = WithId & WithNumericId;
+  const x: Broken = { id: "abc" }; // Error
+  ```
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Diagnose: intersection of incompatible `id` types collapsed to `never`; fix by resolving which `id` type is actually correct, or renaming one before combining.
+
+  </details>
 
 ---
 
@@ -167,15 +251,39 @@ function f(x: boolean) {
 **Performance.** Very large unions (hundreds/thousands of literal members, especially from generated types or template literal type combinations, Ch. 9) can meaningfully slow the checker — assignability against a huge union effectively needs to check against many members.
 
 ### Interview Q&A — §5.4
-**Junior:** Q: If `x: string | number`, can you call `x.toUpperCase()` directly? A: No — that method only exists on `string`, not `number`; you must narrow `x` (e.g. `typeof x === "string"`) first.
-**Mid:** Q: Why does TS only allow operations valid on *every* member of a union without narrowing, rather than *any* member? A: Because the actual runtime value could be any one of the constituents — allowing an operation that's only valid on some members would be unsound, since you can't statically guarantee which member you actually have without narrowing.
-**Senior:** Q: Why is "make invalid states unrepresentable" via discriminated unions considered a higher-leverage practice than validating invariants at runtime with lots of `if` checks? A: A well-designed discriminated union structurally prevents the invalid combination from ever being constructed in the first place — there's no code path, no test case, no runtime check needed for "what if status is success but error is also set," because that shape simply cannot be built and passed the type checker. Runtime validation only catches invalid states *after* the fact, at each individual check site, and can be forgotten in some code paths; the type system enforces it everywhere, always, for free.
+- *Junior:* If `x: string | number`, can you call `x.toUpperCase()` directly?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  No — that method only exists on `string`, not `number`; you must narrow `x` (e.g. `typeof x === "string"`) first.
+
+  </details>
+
+- *Mid:* Why does TS only allow operations valid on *every* member of a union without narrowing, rather than *any* member?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Because the actual runtime value could be any one of the constituents — allowing an operation that's only valid on some members would be unsound, since you can't statically guarantee which member you actually have without narrowing.
+
+  </details>
+
+- *Senior:* Why is "make invalid states unrepresentable" via discriminated unions considered a higher-leverage practice than validating invariants at runtime with lots of `if` checks?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  A well-designed discriminated union structurally prevents the invalid combination from ever being constructed in the first place — there's no code path, no test case, no runtime check needed for "what if status is success but error is also set," because that shape simply cannot be built and passed the type checker. Runtime validation only catches invalid states *after* the fact, at each individual check site, and can be forgotten in some code paths; the type system enforces it everywhere, always, for free.
+
+  </details>
 
 **Predict the inferred type**
 ```ts
 const val = Math.random() > 0.5 ? { kind: "a" as const, x: 1 } : { kind: "b" as const, y: 2 };
-// val: { kind: "a"; x: number } | { kind: "b"; y: number }  — a clean discriminated union
+// val: { kind: "a"; x: number; y?: undefined } | { kind: "b"; y: number; x?: undefined }
 ```
+It works as a discriminated union. The extra `y?: undefined` and `x?: undefined` appear because TS normalizes object literals that meet in the same expression, so you can read `val.x` without narrowing (as `number | undefined`). Annotate with your own union type if you don't want that.
 
 ---
 
@@ -202,8 +310,23 @@ type User = Entity<{ id: string; name: string }>;
 **Performance.** Same considerations as §5.3 — deep/wide intersections can produce hard-to-read, costly-to-normalize composite types; prefer named intermediate aliases.
 
 ### Interview Q&A — §5.5
-**Junior:** Q: What's a practical use for `&` beyond building an object hierarchy? A: Mixing independent trait-like types together (e.g., adding audit fields like `createdAt`/`updatedAt` onto multiple unrelated entity types) without needing inheritance.
-**Senior/FAANG:** Q: What does `((x: string) => void) & ((x: number) => void)` actually mean as a type, and how is that different from what you might intuitively guess? A: It's *not* "a function that needs both a string and a number simultaneously" — intersecting function types produces something callable in **either** way, behaving like an overloaded function accepting a `string` OR a `number` (whichever matches at the call site), because a value satisfying an intersection of callable types must satisfy each call signature independently, and a real function value can indeed be called either way; this is a common surprise since object-type intersections behave completely differently (merged single shape) from function-type intersections (overload-like alternation).
+- *Junior:* What's a practical use for `&` beyond building an object hierarchy?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Mixing independent trait-like types together (e.g., adding audit fields like `createdAt`/`updatedAt` onto multiple unrelated entity types) without needing inheritance.
+
+  </details>
+
+- *Senior/FAANG:* What does `((x: string) => void) & ((x: number) => void)` actually mean as a type, and how is that different from what you might intuitively guess?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  It's *not* "a function that needs both a string and a number simultaneously" — intersecting function types produces something callable in **either** way, behaving like an overloaded function accepting a `string` OR a `number` (whichever matches at the call site), because a value satisfying an intersection of callable types must satisfy each call signature independently, and a real function value can indeed be called either way; this is a common surprise since object-type intersections behave completely differently (merged single shape) from function-type intersections (overload-like alternation).
+
+  </details>
 
 ---
 
@@ -232,7 +355,6 @@ type User = Entity<{ id: string; name: string }>;
     interface+interface,
     namespace+{class,function,enum})
 
-
               COMBINING TYPES
                         │
         ┌────────────────────────────────┐
@@ -242,7 +364,6 @@ type User = Entity<{ id: string; name: string }>;
                                      on conflicting object members;
                                      ALTERNATES (overload-like) for
                                      function-type intersections
-
 
               ALTERNATIVES
                         │
@@ -257,4 +378,4 @@ type User = Entity<{ id: string; name: string }>;
 
 ---
 
-**Next:** Chapter 6 — Generics: generic functions/interfaces/classes, constraints, defaults, variadic tuples. Say **"next"** to continue.
+**Next:** Chapter 6 — Generics: generic functions/interfaces/classes, constraints, defaults, variadic tuples.

@@ -37,9 +37,32 @@ Builds an object type with a specific key set, all mapped to the same value type
 **Gotcha:** `Record<string, T>` is *not* the same safety level as `Record<SpecificUnion, T>` — with a plain `string` key, TS won't enforce that all "expected" keys are present (there's no finite key set to check against), and won't catch typos in key lookups the way a literal-union-keyed `Record` will.
 
 ### Interview Q&A — §10.1
-**Junior:** Q: What does `Partial<T>` do? A: Makes every property of `T` optional.
-**Mid:** Q: Why is `Record<Status, string>` (with `Status` a literal union) often preferred over a plain object literal for status-label maps? A: TS enforces that **every** member of the `Status` union has a corresponding key in the object — if a new status is added to the union later and the map isn't updated, it's a compile error, giving the same exhaustiveness safety as a `switch` with a `never` check (Ch. 2.9), but for a lookup table instead of branching logic.
-**Senior:** Q: Why is there no built-in `DeepReadonly`/`DeepPartial`? A: The "right" recursion behavior is domain-specific (should it recurse into arrays? `Map`/`Set`? class instances? functions?), and the TS team has deliberately kept the standard library's utility types shallow and unopinionated, leaving deep variants to userland libraries (e.g., `type-fest`) or hand-rolled recursive types (Ch. 8.5) tailored to the actual data shapes involved.
+- *Junior:* What does `Partial<T>` do?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Makes every property of `T` optional.
+
+  </details>
+
+- *Mid:* Why is `Record<Status, string>` (with `Status` a literal union) often preferred over a plain object literal for status-label maps?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  TS enforces that **every** member of the `Status` union has a corresponding key in the object — if a new status is added to the union later and the map isn't updated, it's a compile error, giving the same exhaustiveness safety as a `switch` with a `never` check (Ch. 2.9), but for a lookup table instead of branching logic.
+
+  </details>
+
+- *Senior:* Why is there no built-in `DeepReadonly`/`DeepPartial`?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  The "right" recursion behavior is domain-specific (should it recurse into arrays? `Map`/`Set`? class instances? functions?), and the TS team has deliberately kept the standard library's utility types shallow and unopinionated, leaving deep variants to userland libraries (e.g., `type-fest`) or hand-rolled recursive types (Ch. 8.5) tailored to the actual data shapes involved.
+
+  </details>
 
 ---
 
@@ -56,25 +79,48 @@ Selects a subset of `T`'s properties by key. **Use case:** deriving a narrow vie
 type Omit<T, K extends keyof any> = Pick<T, Exclude<keyof T, K>>;
 ```
 The inverse — everything *except* the given keys. Implemented in terms of `Pick` + `Exclude` (Ch. 8.3/8.4), a good concrete example of utility-type composition. **Use case:** deriving a "create" DTO type from a full entity type by removing server-generated fields (`Omit<User, "id" | "createdAt">`).
-**Gotcha — the most-cited real limitation of `Omit`:** it's **not distributive over unions** in the way you might expect. `Omit<A | B, "x">` does *not* correctly omit `"x"` from each union member individually if `A` and `B` have different additional keys — because `keyof (A | B)` is the *intersection* of keys (Ch. 7.1), `Omit` applied directly to a union can silently produce a type wider/different than intended, dropping member-specific keys unexpectedly. The well-known workaround is a **distributive Omit**:
+**Gotcha — the most-cited real limitation of `Omit`:** it's **not distributive over unions**. `Omit<A | B, "x">` does *not* remove `"x"` from each member separately. `keyof (A | B)` contains only the keys *common* to all members (Ch. 7.1), so `Omit` starts from those, and every member-specific property is lost. The well-known workaround is a **distributive Omit**:
 ```ts
 type DistributiveOmit<T, K extends keyof any> = T extends unknown ? Omit<T, K> : never;
 ```
 using the naked-type-parameter distribution trick from Ch. 8.3 to force per-member processing. This exact gotcha is one of the highest-value "do you actually understand the type system" senior interview questions involving utility types.
 
 ### Interview Q&A — §10.2
-**Junior:** Q: What's the difference between `Pick` and `Omit`? A: `Pick<T, K>` keeps only the listed keys; `Omit<T, K>` keeps everything except the listed keys.
-**Mid:** Q: How is `Omit` actually implemented, in terms of other utility types? A: `Omit<T, K> = Pick<T, Exclude<keyof T, K>>` — it computes the keys to keep (`keyof T` minus `K`, via `Exclude`) and then `Pick`s exactly those.
-**Senior/FAANG:** Q: Why can `Omit<T, K>` behave incorrectly when `T` is a union of object types with different key sets, and how do you fix it? A: `Omit`'s definition uses `keyof T` internally, and `keyof` on a union computes the **intersection** of each member's keys (Ch. 7.1), not the union of all keys across members — so `Omit` applied to a union effectively only "sees" keys common to every member, and can produce surprising results (either an error if the omitted key isn't in that intersection, or an incorrectly merged/simplified type) rather than per-member omission. The fix is a `DistributiveOmit<T, K> = T extends unknown ? Omit<T, K> : never`, which forces the conditional to distribute over each union member (Ch. 8.3) before applying `Omit` individually to each, correctly preserving member-specific keys.
+- *Junior:* What's the difference between `Pick` and `Omit`?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `Pick<T, K>` keeps only the listed keys; `Omit<T, K>` keeps everything except the listed keys.
+
+  </details>
+
+- *Mid:* How is `Omit` actually implemented, in terms of other utility types?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `Omit<T, K> = Pick<T, Exclude<keyof T, K>>` — it computes the keys to keep (`keyof T` minus `K`, via `Exclude`) and then `Pick`s exactly those.
+
+  </details>
+
+- *Senior/FAANG:* Why can `Omit<T, K>` behave incorrectly when `T` is a union of object types with different key sets, and how do you fix it?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `Omit`'s definition uses `keyof T` internally, and `keyof` on a union computes the **intersection** of each member's keys (Ch. 7.1), not the union of all keys across members — so `Omit` applied to a union only "sees" the keys common to every member. The result is a single object type with those common keys minus `K`; every property that belongs to only some members disappears, and there's no error to warn you. The fix is a `DistributiveOmit<T, K> = T extends unknown ? Omit<T, K> : never`, which forces the conditional to distribute over each union member (Ch. 8.3) before applying `Omit` individually to each, correctly preserving member-specific keys.
+
+  </details>
 
 **Debugging exercise**
 ```ts
 type Shape = { kind: "circle"; radius: number } | { kind: "square"; side: number };
 type WithoutKind = Omit<Shape, "kind">;
 // Expected (naive intuition): { radius: number } | { side: number }
-// Actual: { radius: number; side: number } — WRONG, both fields merged because
-// keyof Shape only sees "kind" (the only common key), so Omit couldn't
-// distinguish the members at all; the discriminant is now gone AND fields merged.
+// Actual: {} — keyof Shape is just "kind" (the only common key), so after
+// removing it nothing is left: radius and side are both gone. And since {}
+// accepts any non-nullish value, wrong code compiles silently.
 type FixedWithoutKind = DistributiveOmit<Shape, "kind">;
 // Correct: { radius: number } | { side: number }
 ```
@@ -83,15 +129,23 @@ type FixedWithoutKind = DistributiveOmit<Shape, "kind">;
 
 ## 10.3 Union Filtering: `Exclude`, `Extract`, `NonNullable`
 
-Already implemented from scratch in Ch. 8.3/8.4 — quick reference + the real definitions:
+Already implemented from scratch in Ch. 8.3/8.4 — quick reference with the real definitions:
 ```ts
 type Exclude<T, U> = T extends U ? never : T;
 type Extract<T, U> = T extends U ? T : never;
-type NonNullable<T> = T extends null | undefined ? never : T;
+type NonNullable<T> = T & {}; // since TS 4.8; before: T extends null | undefined ? never : T
 ```
+`T & {}` works because `{}` means "any non-nullish value" (Ch. 3.1): intersecting with it leaves other types alone and turns `null` and `undefined` into `never`.
 **Use cases:** `Exclude` to remove specific variants from a union (`Exclude<Status, "deleted">` for "active statuses only"); `Extract` to pull out a specific shape from a union (`Extract<Action, { type: "ADD" }>` to get just the `ADD` action's shape from a larger action union — a very common Redux-adjacent pattern); `NonNullable` to strip `null`/`undefined` after a check the compiler couldn't itself narrow from (e.g., after an external validation call).
 
-**Interview Q&A (senior/FAANG-level, building on Ch. 8):** Q: Why is `NonNullable<T>` just a specific case of `Exclude`, and could you write it as `Exclude<T, null | undefined>` directly instead of having a separate utility? A: Yes — `NonNullable<T>` is functionally identical to `Exclude<T, null | undefined>`; it exists as a separate, dedicated utility purely for readability/intent-signaling at call sites (self-documenting that you're specifically stripping nullish values, a very common operation, rather than an arbitrary `Exclude` filter) — a good example of API ergonomics driving the existence of a utility type beyond raw necessity.
+- *Senior/FAANG:* Could you write `Exclude<T, null | undefined>` instead of `NonNullable<T>`? Is there any difference?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  For concrete types the result is the same, and `NonNullable` mainly states the intent. The difference shows inside generic code: `Exclude<T, …>` is a conditional type, which stays deferred while `T` is unresolved, so the checker can do little with a value of that type. Since TypeScript 4.8, `NonNullable<T>` is defined as `T & {}`, a plain intersection the checker can reason about immediately: after `if (x != null)`, a value of type `T` narrows to `T & {}`, which *is* `NonNullable<T>`.
+
+  </details>
 
 ---
 
@@ -114,20 +168,42 @@ All four are direct applications of `infer` inside a conditional type (Ch. 8.2) 
 **Edge case.** `abstract new (...)` (rather than plain `new (...)`) in the built-in definitions specifically allows these utilities to also work on **abstract classes**, which cannot be directly instantiated with `new` but still have a valid construct signature for typing purposes — a deliberate, non-obvious refinement worth recognizing when reading `lib.es5.d.ts` source.
 
 ### Interview Q&A — §10.4
-**Junior:** Q: What does `ReturnType<typeof someFunction>` give you? A: The return type of `someFunction`, extracted automatically rather than hand-written — stays in sync if the function's implementation/signature changes.
-**Mid:** Q: Why do you need `typeof` when using `ReturnType`/`Parameters` with a function declared via `function foo() {}` but not always with an arrow function stored in a variable? A: `ReturnType<T>` expects `T` to already be a function *type* (a call signature) — `foo` as a bare identifier in a type position refers to its *value*, not its type, so you need `typeof foo` to get the type of that value first; this is the same `typeof`-type-position mechanic from Ch. 7.2, applied specifically to functions.
-**Senior:** Q: Implement a generic, fully-typed `memoize` wrapper using `Parameters` and `ReturnType`. A:
-```ts
-function memoize<F extends (...args: any[]) => any>(fn: F): F {
-  const cache = new Map<string, ReturnType<F>>();
-  return ((...args: Parameters<F>): ReturnType<F> => {
-    const key = JSON.stringify(args);
-    if (!cache.has(key)) cache.set(key, fn(...args));
-    return cache.get(key)!;
-  }) as F;
-}
-```
-This preserves the exact call signature of whatever function is passed in, for any function shape, without needing separate overloads per arity.
+- *Junior:* What does `ReturnType<typeof someFunction>` give you?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  The return type of `someFunction`, extracted automatically rather than hand-written — stays in sync if the function's implementation/signature changes.
+
+  </details>
+
+- *Mid:* Why do you write `ReturnType<typeof foo>` for a function `foo`, but `ReturnType<Handler>` for a type alias `Handler`?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `ReturnType<T>` expects a function *type*. `foo` names a *value* — it makes no difference whether it's a `function` declaration or an arrow function in a `const` — so you need `typeof foo` to get that value's type first (Ch. 7.2). `Handler` is already a type, so it's passed directly.
+
+  </details>
+
+- *Senior:* Implement a generic, fully-typed `memoize` wrapper using `Parameters` and `ReturnType`.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  ```ts
+  function memoize<F extends (...args: any[]) => any>(fn: F): F {
+    const cache = new Map<string, ReturnType<F>>();
+    return ((...args: Parameters<F>): ReturnType<F> => {
+      const key = JSON.stringify(args);
+      if (!cache.has(key)) cache.set(key, fn(...args));
+      return cache.get(key)!;
+    }) as F;
+  }
+  ```
+  This preserves the exact call signature of whatever function is passed in, for any function shape, without needing separate overloads per arity.
+
+  </details>
 
 ---
 
@@ -146,7 +222,14 @@ interface ThisType<T> { } // compiler-recognized marker, no members — special-
 **Good practices.** These four are rarely hand-used in everyday application code — they're primarily relevant when writing library-grade typings for `this`-context-sensitive APIs (options-object patterns, `bind`-style utilities). Recognizing them when reading library source is the realistic skill; writing fresh `ThisType`-based APIs is a rarer, more specialized need.
 
 ### Interview Q&A — §10.5
-**Senior/FAANG:** Q: What's genuinely special about `ThisType<T>` compared to every other utility type in this chapter? A: Every other utility type is a normal, structurally-meaningful type produced by mapped/conditional type computation; `ThisType<T>` has zero members and produces no structural type on its own — the checker specifically recognizes its *presence* as a marker within certain contextual-typing scenarios (object literal method typing) and uses `T` purely as a signal for what `this` should resolve to inside those methods, a unique "metadata, not structure" role unlike anything else covered in this chapter.
+- *Senior/FAANG:* What's genuinely special about `ThisType<T>` compared to every other utility type in this chapter?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Every other utility type is a normal, structurally-meaningful type produced by mapped/conditional type computation; `ThisType<T>` has zero members and produces no structural type on its own — the checker specifically recognizes its *presence* as a marker within certain contextual-typing scenarios (object literal method typing) and uses `T` purely as a signal for what `this` should resolve to inside those methods, a unique "metadata, not structure" role unlike anything else covered in this chapter.
+
+  </details>
 
 ---
 
@@ -158,7 +241,7 @@ type Awaited<T> = T extends null | undefined ? T :
     F extends ((value: infer V, ...args: any) => any) ? Awaited<V> : never :
   T;
 ```
-(Simplified — the real `lib.es5.d.ts` definition is more defensive about thenable edge cases, but this captures the essence.) This is the fully recursive version previewed in Ch. 8.4/8.5, correctly unwrapping arbitrarily-nested `Promise<Promise<Promise<T>>>` down to `T`, matching real `await` semantics exactly.
+(Lightly simplified from `lib.es5.d.ts`.) This is the fully recursive version previewed in Ch. 8.4/8.5, correctly unwrapping arbitrarily-nested `Promise<Promise<Promise<T>>>` down to `T`, matching real `await` semantics exactly.
 
 **Real-world use cases.** Typing generic async utility functions (`async function retry<F extends () => Promise<any>>(fn: F): Promise<Awaited<ReturnType<F>>>` — combining `Awaited` with `ReturnType` from §10.4 is an extremely common real-world composition), typing `Promise.all`-based utilities.
 
@@ -173,9 +256,10 @@ type Awaited<T> = T extends null | undefined ? T :
 ## 10.8 `NoInfer<T>` (modern addition)
 
 ```ts
-type NoInfer<T> = [T][T extends any ? 0 : never];
+type NoInfer<T> = intrinsic; // since TS 5.4
+// the userland trick it replaced: [T][T extends any ? 0 : never]
 ```
-A utility (added natively in TS 5.4, previously a well-known userland trick using exactly this tuple-indexing form) that **blocks a type parameter from being inferred from a particular argument position**, forcing TS to infer `T` only from other (non-`NoInfer`-wrapped) positions.
+A utility (added natively in TS 5.4, as a compiler intrinsic) that **blocks a type parameter from being inferred from a particular argument position**, forcing TS to infer `T` only from other (non-`NoInfer`-wrapped) positions.
 ```ts
 function createStreetLight<C extends string>(colors: C[], defaultColor?: NoInfer<C>) {}
 createStreetLight(["red", "yellow", "green"], "blue");
@@ -186,7 +270,14 @@ createStreetLight(["red", "yellow", "green"], "blue");
 **Real-world use cases.** Any generic API with a "candidates" parameter and a separate "selection from those candidates" parameter, where the selection shouldn't be allowed to silently *expand* the inferred type — a genuinely common, previously-annoying gap that `NoInfer` closes cleanly.
 
 ### Interview Q&A — §10.8
-**Senior/FAANG:** Q: Without `NoInfer`, why does `createStreetLight(["red","yellow","green"], "blue")` compile at all, and what problem does `NoInfer` solve? A: TS's generic inference (Ch. 6.1) considers *every* argument position that references the type parameter when solving for it — both the `colors: C[]` array and the `defaultColor?: C` parameter contribute candidates to `C`'s inference, so TS simply widens `C` to `"red" | "yellow" | "green" | "blue"` to make both arguments fit, defeating the intended "default must be one of the given colors" constraint; `NoInfer<C>` explicitly excludes that parameter from contributing to `C`'s inference, so `C` is solved only from `colors`, and `defaultColor` is then checked *against* that already-solved `C` rather than being allowed to influence it.
+- *Senior/FAANG:* Without `NoInfer`, why does `createStreetLight(["red","yellow","green"], "blue")` compile at all, and what problem does `NoInfer` solve?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  TS's generic inference (Ch. 6.1) considers *every* argument position that references the type parameter when solving for it — both the `colors: C[]` array and the `defaultColor?: C` parameter contribute candidates to `C`'s inference, so TS simply widens `C` to `"red" | "yellow" | "green" | "blue"` to make both arguments fit, defeating the intended "default must be one of the given colors" constraint; `NoInfer<C>` explicitly excludes that parameter from contributing to `C`'s inference, so `C` is solved only from `colors`, and `defaultColor` is then checked *against* that already-solved `C` rather than being allowed to influence it.
+
+  </details>
 
 ---
 
@@ -200,4 +291,4 @@ createStreetLight(["red", "yellow", "green"], "blue");
 
 ---
 
-**Next:** Chapter 11 — Modules & Declarations: ES Modules, namespaces, `.d.ts` files, ambient declarations, module augmentation. Say **"next"** to continue.
+**Next:** Chapter 11 — Modules & Declarations: ES Modules, namespaces, `.d.ts` files, ambient declarations, module augmentation.

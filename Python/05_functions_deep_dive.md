@@ -142,7 +142,7 @@ def countdown(n):
 countdown(2000)   # RecursionError: maximum recursion depth exceeded
 ```
 
-**Why the limit exists and why it's low:** CPython has **no tail-call optimization**, deliberately — Guido has stated this is intentional, because TCO makes tracebacks harder to read (a tail-call-optimized stack frame vanishes, so a crash inside deep "optimized" recursion loses the call chain that would otherwise explain how you got there) — another direct expression of the Zen of Python's "explicit/readable" values, traded off deliberately against a real performance/capability cost. Every recursive call genuinely consumes a real C stack frame plus a real Python frame object, and CPython caps the count (`sys.getrecursionlimit()`, adjustable via `sys.setrecursionlimit()`, though raising it risks a genuine C-level stack overflow/segfault, not just a clean Python exception, past a point) — this is architecturally different from JS engines, which also generally lack guaranteed TCO in practice (despite it being in the ES6 spec, no major engine ships it) but don't impose an explicit, catchable, documented recursion-count ceiling the way CPython does.
+**Why the limit exists and why it's low:** CPython has **no tail-call optimization**, deliberately — Guido has stated this is intentional, because TCO makes tracebacks harder to read (a tail-call-optimized stack frame vanishes, so a crash inside deep "optimized" recursion loses the call chain that would otherwise explain how you got there) — another direct expression of the Zen of Python's "explicit/readable" values, traded off deliberately against a real performance/capability cost. Every recursive call needs its own Python frame, and CPython caps the count (`sys.getrecursionlimit()`, adjustable via `sys.setrecursionlimit()`). Up to 3.10 each Python-to-Python call also consumed C stack, so raising the limit too far could crash the process. Since 3.11 pure-Python calls no longer do, so a raised limit mostly costs memory; recursion that passes through C code (a `__repr__` or `__eq__` called by a builtin, for example) still uses the C stack. JS engines mostly lack TCO too (it's in the ES6 spec, but only Safari's JavaScriptCore ships it), but they don't impose an explicit, catchable, documented recursion-count ceiling the way CPython does.
 
 **Practical consequence — idiomatic Python actively avoids deep recursion for this reason,** where a JS/functional-leaning developer might reach for it more readily: converting deep recursion to an explicit loop with your own stack (a list used as a stack, Module 9) is a completely standard, expected refactor in Python, not a "giving up on elegance" compromise.
 
@@ -210,60 +210,100 @@ print(f(3, c=4))     # does this share state with the call above? why?
 
 ## 4.8 Exercise Solutions
 
-Try each exercise cold first, then check your reasoning here. Keep a short personal note on anything you got wrong — that running log is the highest-value review material as the course goes on.
+Try each exercise cold first, then open its answer to check your reasoning. Keep a short personal note on anything you got wrong — that running log is the highest-value review material as the course goes on.
 
-**Q — Predict the output:**
-```python
-def f(a, b=[], *args, c, **kwargs):
-    b.append(a)
-    return b, args, c, kwargs
+- *Predict the output:* What does this print, and why?
 
-print(f(1, c=2))
-print(f(3, c=4))
-```
-**A:** `([1], (), 2, {})`, then `([1, 3], (), 4, {})`. Both calls omit `b`, so both use the same shared default list object — the second call's `b.append(3)` appends onto the list already holding `[1]` from the first call.
+  ```python
+  def f(a, b=[], *args, c, **kwargs):
+      b.append(a)
+      return b, args, c, kwargs
 
-**Q — Core:** Write a function `make_request(url, /, *, method="GET", **headers)` and demonstrate three legal call sites and two calls that raise `TypeError`, explaining each error precisely.
-**A:**
-Legal: `make_request("http://x")` (positional `url`, defaults used); `make_request("http://x", method="POST")`; `make_request("http://x", method="POST", Authorization="Bearer x")` (extra keyword goes into `**headers`).
-Illegal: `make_request(url="http://x")` → `TypeError`, because `url` sits before the `/` marker, making it positional-only — it can never be supplied by keyword. `make_request("http://x", "POST")` → `TypeError`, because `method` sits after the bare `*`, making it keyword-only — it can never be supplied positionally, even though it visually "looks like" the second argument.
+  print(f(1, c=2))
+  print(f(3, c=4))
+  ```
 
-**Q — Debugging:** A teammate's function signature is `def process(data, options={}):` and users report that options set by one caller "leak" into calls made by a completely unrelated caller elsewhere in the codebase. Diagnose and fix.
-**A:** Same mechanism as Module 1's mutable-default bug: `options={}` creates one dict object, once, at `def` time, shared and potentially mutated across every call that doesn't pass its own `options`. Fix: `def process(data, options=None): if options is None: options = {}`.
+  <details markdown="1">
+  <summary>Answer</summary>
 
-**Q — Interview (junior):** "What's the difference between `*args` and `**kwargs`? Write a function that accepts both and forwards them to another function unchanged."
-**A:** `*args` collects extra positional arguments into a `tuple`; `**kwargs` collects extra keyword arguments into a `dict`.
-```python
-def forward(target, *args, **kwargs):
-    return target(*args, **kwargs)
-```
+  `([1], (), 2, {})`, then `([1, 3], (), 4, {})`. Both calls omit `b`, so both use the same shared default list object — the second call's `b.append(3)` appends onto the list already holding `[1]` from the first call.
 
-**Q — Interview (mid):** "Design a function signature for a `create_widget` API that (a) requires `name` to always be passed as `name=...` for clarity at call sites, and (b) never allows a caller to accidentally pass a stray extra positional argument that gets silently absorbed. Use `/`, `*`, and explain your choices."
-**A:**
-```python
-def create_widget(*, name, color="blue", size=1):
-    ...
-```
-The bare `*` makes every parameter keyword-only, satisfying (a) directly — `name` must be written as `name=...` at every call site. Because there are no positional parameters at all here, there's no `*args` catch-all either, so any stray positional argument a caller mistakenly supplies (`create_widget("red")`) raises `TypeError` immediately rather than being silently absorbed — satisfying (b).
+  </details>
 
-**Q — Interview (senior):** "Why does CPython impose a recursion limit instead of supporting proper tail-call optimization, and what design value does that trade off against? Given a function that recurses over user-supplied JSON of unknown depth, how would you make it production-safe?"
-**A:** No TCO because it would make crash tracebacks harder to read — an optimized-away stack frame vanishes, erasing the call chain that would otherwise show how a deep failure was actually reached, which conflicts with Python's stated preference for explicitness/readability over this specific performance capability. Production-safe fix for unknown-depth recursion over untrusted input: convert to an iterative traversal using an explicit stack (a Python list acting as a stack) rather than the call stack, which has no depth limit tied to `sys.getrecursionlimit()` and can't trigger a `RecursionError` (or, in worse cases, a real C-level stack overflow if the limit is raised carelessly).
+- *Core:* Write a function `make_request(url, /, *, method="GET", **headers)` and demonstrate three legal call sites and two calls that raise `TypeError`, explaining each error precisely.
 
-**Q — Advanced:** "Implement a generic `retry(func, *args, retries=3, **kwargs)` wrapper that calls `func(*args, **kwargs)`, retrying on exception up to `retries` times, and explain why the `*args, **kwargs` forwarding pattern makes this generic — and what its limits are."
-**A:**
-```python
-def retry(func, *args, retries=3, **kwargs):
-    last_exc = None
-    for _ in range(retries):
-        try:
-            return func(*args, **kwargs)
-        except Exception as e:
-            last_exc = e
-    raise last_exc
-```
-Note the counting convention: `for _ in range(retries)` makes `retries` the total number of *attempts* (so `retries=3` calls `func` at most 3 times). If you want "one initial try plus N retries" instead, loop over `range(retries + 1)`.
+  <details markdown="1">
+  <summary>Answer</summary>
 
-It's generic because `*args, **kwargs` transparently forwards whatever arguments the caller actually supplies, regardless of `func`'s specific signature — `retry` never needs to know or care what `func` expects. Its real limit: it can't distinguish exceptions worth retrying (e.g. a transient `ConnectionError`) from ones that will simply fail identically every time (e.g. a `ValueError` from malformed input) — a caller would need to pass an explicit exception type or predicate to retry selectively, otherwise every retry attempt is wasted on a guaranteed-to-fail-again call.
+  Legal: `make_request("http://x")` (positional `url`, defaults used); `make_request("http://x", method="POST")`; `make_request("http://x", method="POST", Authorization="Bearer x")` (extra keyword goes into `**headers`).
+  Illegal: `make_request(url="http://x")` → `TypeError`, because `url` sits before the `/` marker, making it positional-only — it can never be supplied by keyword. `make_request("http://x", "POST")` → `TypeError`, because `method` sits after the bare `*`, making it keyword-only — it can never be supplied positionally, even though it visually "looks like" the second argument.
+
+  </details>
+
+- *Debugging:* A teammate's function signature is `def process(data, options={}):` and users report that options set by one caller "leak" into calls made by a completely unrelated caller elsewhere in the codebase. Diagnose and fix.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Same mechanism as Module 1's mutable-default bug: `options={}` creates one dict object, once, at `def` time, shared and potentially mutated across every call that doesn't pass its own `options`. Fix: `def process(data, options=None): if options is None: options = {}`.
+
+  </details>
+
+- *Interview (junior):* "What's the difference between `*args` and `**kwargs`? Write a function that accepts both and forwards them to another function unchanged."
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `*args` collects extra positional arguments into a `tuple`; `**kwargs` collects extra keyword arguments into a `dict`.
+  ```python
+  def forward(target, *args, **kwargs):
+      return target(*args, **kwargs)
+  ```
+
+  </details>
+
+- *Interview (mid):* "Design a function signature for a `create_widget` API that (a) requires `name` to always be passed as `name=...` for clarity at call sites, and (b) never allows a caller to accidentally pass a stray extra positional argument that gets silently absorbed. Use `/`, `*`, and explain your choices."
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  ```python
+  def create_widget(*, name, color="blue", size=1):
+      ...
+  ```
+  The bare `*` makes every parameter keyword-only, satisfying (a) directly — `name` must be written as `name=...` at every call site. Because there are no positional parameters at all here, there's no `*args` catch-all either, so any stray positional argument a caller mistakenly supplies (`create_widget("red")`) raises `TypeError` immediately rather than being silently absorbed — satisfying (b).
+
+  </details>
+
+- *Interview (senior):* "Why does CPython impose a recursion limit instead of supporting proper tail-call optimization, and what design value does that trade off against? Given a function that recurses over user-supplied JSON of unknown depth, how would you make it production-safe?"
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  No TCO because it would make crash tracebacks harder to read — an optimized-away stack frame vanishes, erasing the call chain that would otherwise show how a deep failure was actually reached, which conflicts with Python's stated preference for explicitness/readability over this specific performance capability. Production-safe fix for unknown-depth recursion over untrusted input: convert to an iterative traversal using an explicit stack (a Python list acting as a stack) rather than the call stack, which has no depth limit tied to `sys.getrecursionlimit()` and can't trigger a `RecursionError`. Raising the limit instead only moves the ceiling: the input still decides how deep you go. Note that `json.loads` is itself recursive, so catch `RecursionError` around the parsing step too, or limit the payload's size and depth first.
+
+  </details>
+
+- *Advanced:* "Implement a generic `retry(func, *args, retries=3, **kwargs)` wrapper that calls `func(*args, **kwargs)`, retrying on exception up to `retries` times, and explain why the `*args, **kwargs` forwarding pattern makes this generic — and what its limits are."
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  ```python
+  def retry(func, *args, retries=3, **kwargs):
+      last_exc = None
+      for _ in range(retries):
+          try:
+              return func(*args, **kwargs)
+          except Exception as e:
+              last_exc = e
+      raise last_exc
+  ```
+  Note the counting convention: `for _ in range(retries)` makes `retries` the total number of *attempts* (so `retries=3` calls `func` at most 3 times). If you want "one initial try plus N retries" instead, loop over `range(retries + 1)`.
+
+  It's generic because `*args, **kwargs` transparently forwards whatever arguments the caller actually supplies, regardless of `func`'s specific signature — `retry` never needs to know or care what `func` expects. Its real limit: it can't distinguish exceptions worth retrying (e.g. a transient `ConnectionError`) from ones that will simply fail identically every time (e.g. a `ValueError` from malformed input) — a caller would need to pass an explicit exception type or predicate to retry selectively, otherwise every retry attempt is wasted on a guaranteed-to-fail-again call.
+
+  </details>
 
 ---
 

@@ -330,4 +330,4 @@ m.square; // undefined — NOT inherited by instances, only by the class/subclas
 
 ---
 
-**Next:** Chapter 6 — Asynchronous JavaScript (event loop, microtasks vs. macrotasks, Promises, async/await, generators). This is the chapter most FAANG interviews spend the most time on — and it all traces back to the single-threaded execution model from Ch.1 §1.7. Say **"next"** when ready.
+**Next:** Chapter 6 — Asynchronous JavaScript (event loop, microtasks vs. macrotasks, Promises, async/await, generators). This is the chapter most FAANG interviews spend the most time on — and it all traces back to the single-threaded execution model from Ch.1 §1.7.

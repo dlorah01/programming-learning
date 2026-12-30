@@ -11,7 +11,7 @@ title: "Chapter 12 — Compiler-Level Features: Decorators, Metadata, Mixins, Me
 
 **Critical framing — there are genuinely two different decorator systems in the TS/JS ecosystem, and conflating them is the single biggest source of confusion on this topic:**
 
-1. **Legacy/"experimental" decorators** (`experimentalDecorators: true`) — TS's original, pre-standard implementation, still what Angular and older NestJS/TypeORM codebases use.
+1. **Legacy/"experimental" decorators** (`experimentalDecorators: true`) — TS's original, pre-standard implementation, still what Angular, NestJS and TypeORM use.
 2. **TC39 Stage 3 decorators** (the actual, now-standardized ECMAScript decorators proposal, supported natively by TS without the `experimentalDecorators` flag in modern versions) — a genuinely different runtime semantic and API shape from the legacy version, not just a syntax cleanup.
 
 These are **not interchangeable** — code written for one doesn't run correctly under the other, and a huge portion of real-world "decorator" tutorials/library code predates the TC39 standardization and targets the legacy system specifically.
@@ -51,20 +51,43 @@ The new system passes `(originalMethod, context)` — a richer, purpose-built `c
 
 **Internal/compiler behavior.** Both systems compile decorator application into real function calls executed at class-definition time (not per-instance) — decorators run **once**, when the class itself is defined/evaluated, not once per `new`. This is a frequently-tested distinction: a decorator wraps the *method/class definition*, and any state it closes over is shared across all instances unless the decorator itself specifically sets up per-instance behavior.
 
-**Compiler behavior — metadata.** Legacy decorators pair with `emitDecoratorMetadata: true` plus the `reflect-metadata` runtime polyfill package to enable **runtime type reflection** — the compiler emits extra calls that record parameter/property types as runtime-accessible metadata, which frameworks like NestJS/TypeORM/InversifyJS rely on heavily for dependency injection (inspecting a constructor's parameter types at runtime to know what to inject). This only works with legacy decorators; TC39 Stage 3 decorators have **no built-in equivalent** for this reflection-based metadata pattern (a genuinely significant practical migration blocker for DI-heavy frameworks moving to the new standard).
+**Compiler behavior — metadata.** Legacy decorators pair with `emitDecoratorMetadata: true` plus the `reflect-metadata` runtime polyfill package to enable **runtime type reflection** — the compiler emits extra calls that record parameter/property types as runtime-accessible metadata, which frameworks like NestJS/TypeORM/InversifyJS rely on heavily for dependency injection (inspecting a constructor's parameter types at runtime to know what to inject). This only works with legacy decorators; TC39 Stage 3 decorators have **no built-in equivalent** for the compiler-emitted *types*. (There is a related proposal, supported since TS 5.2, where decorators share a `context.metadata` object, but it only holds what your decorators put there.) This is a significant migration blocker for DI-heavy frameworks. The new standard also has no *parameter* decorators, so `@Inject(TOKEN)` on a constructor parameter can't be written with it.
 
 **Real-world use cases.** Angular (legacy decorators throughout — `@Component`, `@Injectable`), NestJS (legacy decorators + `reflect-metadata` for its DI container), TypeORM/MikroORM (legacy decorators for entity/column mapping), MobX (state observability decorators, has migrated to support both systems), Lit/custom-element libraries (increasingly TC39 Stage 3).
 
 **Good practices.** Know which decorator system a given library/codebase actually targets before writing custom decorators for it — check `tsconfig`'s `experimentalDecorators` setting and the library's own documentation; don't assume decorator code is portable between the two systems. For new, framework-independent code, prefer TC39 Stage 3 decorators where your toolchain supports them (it's the real, standardized future).
 **Bad practices.** Mixing legacy-decorator-authored utility decorators into a codebase configured for TC39 Stage 3 (or vice versa) — they have incompatible parameter shapes and will fail or behave incorrectly.
 **Common mistakes.** Assuming a decorator runs per-instance (once per `new SomeClass()`) rather than once at class-definition time — a decorator that sets up a closure variable expecting per-instance isolation will actually share that state across every instance, a genuine, subtle bug source.
-**Edge case.** Decorator **evaluation and application order** for multiple stacked decorators on the same declaration: expressions are evaluated top-to-bottom, but the actual decorator *application* (calling) happens bottom-to-top (closest-to-the-declaration first) — a classic, precisely-specified ordering detail worth knowing exactly for both systems (verify current-version specifics, as this is exactly the kind of subtle behavior worth confirming against current docs before relying on it in intricate multi-decorator scenarios).
+**Edge case.** Decorator **evaluation and application order** for multiple stacked decorators on the same declaration: expressions are evaluated top-to-bottom, but the actual decorator *application* (calling) happens bottom-to-top (closest-to-the-declaration first) — a classic, precisely-specified ordering detail that is the same in both systems: `@a() @b() method() {}` calls `a()`, then `b()`, then applies `b`'s decorator, then `a`'s, like `a(b(method))`.
 **Performance.** Decorator application itself is a one-time, class-definition-time cost (negligible); `reflect-metadata`-based reflection patterns used heavily by DI frameworks add real (usually small but non-zero) runtime overhead per-injection/per-lookup, a known and generally-accepted tradeoff in frameworks that rely on it.
 
 ### Interview Q&A — §12.1
-**Junior:** Q: When does a class method decorator actually run — once per class definition, or once per instance created? A: Once, at class-definition time (when the class declaration itself is evaluated) — not once per `new` call.
-**Mid:** Q: What are the two distinct decorator systems in the TS ecosystem, and why does the distinction matter? A: "Legacy/experimental" decorators (`experimentalDecorators: true`, TS's original pre-standard implementation, still used by Angular/NestJS/TypeORM) and TC39 Stage 3 decorators (the now-standardized ECMAScript proposal, with a different parameter shape and richer `context` object) — they are not interchangeable; code written for one won't run correctly under the other, so it's essential to know which system a given project/library targets.
-**Senior:** Q: Why is `emitDecoratorMetadata` + `reflect-metadata` such a significant practical blocker for frameworks migrating from legacy to TC39 Stage 3 decorators? A: Legacy decorators, combined with `emitDecoratorMetadata`, let the compiler emit runtime-accessible type metadata (e.g., a constructor's parameter types), which dependency-injection-heavy frameworks (NestJS, InversifyJS, TypeORM) rely on to automatically resolve/inject dependencies purely from type information at runtime; TC39 Stage 3 decorators have no equivalent built-in reflection mechanism, so frameworks built around this pattern either need an entirely different DI strategy (e.g., requiring explicit injection tokens instead of relying on reflected types) or must continue supporting legacy decorators indefinitely for this specific capability.
+- *Junior:* When does a class method decorator actually run — once per class definition, or once per instance created?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Once, at class-definition time (when the class declaration itself is evaluated) — not once per `new` call.
+
+  </details>
+
+- *Mid:* What are the two distinct decorator systems in the TS ecosystem, and why does the distinction matter?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  "Legacy/experimental" decorators (`experimentalDecorators: true`, TS's original pre-standard implementation, still used by Angular/NestJS/TypeORM) and TC39 Stage 3 decorators (the now-standardized ECMAScript proposal, with a different parameter shape and richer `context` object) — they are not interchangeable; code written for one won't run correctly under the other, so it's essential to know which system a given project/library targets.
+
+  </details>
+
+- *Senior:* Why is `emitDecoratorMetadata` + `reflect-metadata` such a significant practical blocker for frameworks migrating from legacy to TC39 Stage 3 decorators?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Legacy decorators, combined with `emitDecoratorMetadata`, let the compiler emit runtime-accessible type metadata (e.g., a constructor's parameter types), which dependency-injection-heavy frameworks (NestJS, InversifyJS, TypeORM) rely on to automatically resolve/inject dependencies purely from type information at runtime; TC39 Stage 3 decorators have no equivalent built-in reflection mechanism, so frameworks built around this pattern either need an entirely different DI strategy (e.g., requiring explicit injection tokens instead of relying on reflected types) or must continue supporting legacy decorators indefinitely for this specific capability.
+
+  </details>
 
 ---
 
@@ -102,8 +125,23 @@ The compiler, seeing `emitDecoratorMetadata: true` and a decorated class, emits 
 **Performance.** Reflection-based metadata lookup adds real (small, per-call) runtime overhead compared to a hand-written, explicit registration approach — an accepted tradeoff in frameworks prioritizing DX over raw performance in this specific area.
 
 ### Interview Q&A — §12.2
-**Mid:** Q: What does `emitDecoratorMetadata` actually let you do at runtime? A: Recover a constructor or method's parameter types as real runtime values (for class-typed parameters), via `Reflect.getMetadata`, which DI frameworks use to automatically determine what to inject — it's a narrow, special-cased exception to TS's normal complete type erasure.
-**Senior/FAANG:** Q: Why does a constructor parameter typed as an `interface` not work with reflection-based DI, and what's the standard workaround? A: Interfaces (Ch. 1.2/3.1) have no runtime representation at all — they're pure compile-time structural contracts, fully erased — so there's nothing for `emitDecoratorMetadata` to actually record as metadata for such a parameter (it typically degrades to the generic `Object` constructor). The standard workaround is an explicit **injection token** (often a unique `Symbol` or string constant associated with the interface) passed via a parameter decorator (e.g., `@Inject(USER_REPOSITORY_TOKEN)`), giving the DI container an explicit, runtime-real key to resolve against instead of relying on (impossible-for-interfaces) implicit type reflection.
+- *Mid:* What does `emitDecoratorMetadata` actually let you do at runtime?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Recover a constructor or method's parameter types as real runtime values (for class-typed parameters), via `Reflect.getMetadata`, which DI frameworks use to automatically determine what to inject — it's a narrow, special-cased exception to TS's normal complete type erasure.
+
+  </details>
+
+- *Senior/FAANG:* Why does a constructor parameter typed as an `interface` not work with reflection-based DI, and what's the standard workaround?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Interfaces (Ch. 1.2/3.1) have no runtime representation at all — they're pure compile-time structural contracts, fully erased — so there's nothing for `emitDecoratorMetadata` to actually record as metadata for such a parameter (it typically degrades to the generic `Object` constructor). The standard workaround is an explicit **injection token** (often a unique `Symbol` or string constant associated with the interface) passed via a parameter decorator (e.g., `@Inject(USER_REPOSITORY_TOKEN)`), giving the DI container an explicit, runtime-real key to resolve against instead of relying on (impossible-for-interfaces) implicit type reflection.
+
+  </details>
 
 ---
 
@@ -147,9 +185,32 @@ Each mixin function takes a base class (constrained via the `Constructor<T>` gen
 **Performance.** Each mixin application creates one real additional link in the prototype chain — for a reasonable number of mixins (a handful), this is negligible; extremely deep mixin chains (dozens of layers) would add real, if usually still small, prototype-lookup overhead, though this is a rare practical concern.
 
 ### Interview Q&A — §12.3
-**Junior:** Q: What problem do mixins solve that plain single-class `extends` inheritance can't? A: Composing multiple independent, reusable behaviors onto a class when you only get one `extends` base class — mixins let you layer several capabilities (e.g., timestamping, serialization) onto any base class without needing a single rigid inheritance hierarchy that tries to encode all of them.
-**Mid:** Q: What is the `Constructor<T = {}>` helper type typically used for in mixin code, and why is it written that way? A: It types "any class constructor that produces at least a `T`-shaped instance," used to constrain a mixin function's base-class parameter so the mixin can be applied generically to *any* compatible base class, not just one hardcoded class — the default `T = {}` allows it to also work as a completely unconstrained base in the common case where no particular base shape is required.
-**Senior:** Q: Are mixins in TS a purely compile-time/type-level construct, or do they have real runtime behavior? A: Fully real runtime behavior — each mixin function genuinely creates a new class (extending the passed-in base) at runtime, becoming a real link in the resulting class's actual prototype chain; this is standard JS `class extends` composition, with TS's generic `Constructor<T>` typing layered on top purely to keep the whole composition type-safe, not a type-only illusion.
+- *Junior:* What problem do mixins solve that plain single-class `extends` inheritance can't?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Composing multiple independent, reusable behaviors onto a class when you only get one `extends` base class — mixins let you layer several capabilities (e.g., timestamping, serialization) onto any base class without needing a single rigid inheritance hierarchy that tries to encode all of them.
+
+  </details>
+
+- *Mid:* What is the `Constructor<T = {}>` helper type typically used for in mixin code, and why is it written that way?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  It types "any class constructor that produces at least a `T`-shaped instance," used to constrain a mixin function's base-class parameter so the mixin can be applied generically to *any* compatible base class, not just one hardcoded class — the default `T = {}` allows it to also work as a completely unconstrained base in the common case where no particular base shape is required.
+
+  </details>
+
+- *Senior:* Are mixins in TS a purely compile-time/type-level construct, or do they have real runtime behavior?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Fully real runtime behavior — each mixin function genuinely creates a new class (extending the passed-in base) at runtime, becoming a real link in the resulting class's actual prototype chain; this is standard JS `class extends` composition, with TS's generic `Constructor<T>` typing layered on top purely to keep the whole composition type-safe, not a type-only illusion.
+
+  </details>
 
 ---
 
@@ -185,6 +246,7 @@ namespace Color {
 Color.mix(Color.Red, Color.Blue);
 ```
 **Interface + Interface** (Ch. 5.2 recap): combines members; conflicting property types must be identical.
+**Interface + Class** (Ch. 5.2 recap): the interface's members are added to the class's instance type, with no check that they are initialized.
 
 **Why this all works — the unifying mechanism.** In every case, the **binder** (Ch. 1.3) is combining multiple declarations that share a name into one Symbol, and the checker computes the effective combined type/value from all of them together. Namespace-with-class/function/enum merging specifically models a very common real JS pattern — "this callable/constructable thing also has extra properties/methods hanging off it" — giving it clean, checked TS syntax rather than requiring an unsafe `(Album as any).create = ...` workaround.
 
@@ -193,13 +255,36 @@ Color.mix(Color.Red, Color.Blue);
 **Good practices.** For genuinely new code, prefer real `static` class members over namespace+class merging where possible (simpler, more idiomatic modern TS) — reserve this merging pattern for legacy-code-compatible scenarios or cases where you're specifically extending something (a function, an enum) that itself has no `static`-equivalent concept.
 **Bad practices.** Introducing namespace-merging patterns in new code purely out of unfamiliarity with more modern, simpler alternatives (real static members, plain module-level exports).
 **Common mistakes.** Forgetting that all merged declarations must be visible to the checker in the same program (Ch. 1.5) — merging silently "doesn't happen" if one of the declarations isn't actually included in the compiled program's file set.
-**Edge case.** Merge conflicts across *different* declaration kinds (e.g., a `type` alias and a `class` sharing a name) are generally **errors**, not merges — only the specific combinations listed above (interface+interface, namespace+{class,function,enum,namespace}) are legal merge pairs; TS does not have a general "merge anything with anything" mechanism.
+**Edge case.** Merge conflicts across *different* declaration kinds (e.g., a `type` alias and a `class` sharing a name) are generally **errors**, not merges — only specific combinations (interface+interface, interface+class, enum+enum, namespace+{class,function,enum,namespace}) are legal merge pairs. A namespace that merges with a class or function must also come after it in the same file; TS does not have a general "merge anything with anything" mechanism.
 **Performance.** No special cost beyond what's already been covered for interface merging (Ch. 5.2) — namespace-based merges add a small, one-time binder/checker bookkeeping cost, negligible in practice.
 
 ### Interview Q&A — §12.4
-**Junior:** Q: Name one pair of declaration kinds (besides interface+interface) that can merge in TypeScript. A: Namespace + class (or namespace + function, or namespace + enum) — a namespace's exported members become additional properties on the class/function/enum value.
-**Mid:** Q: Can a `type` alias merge with a `class` sharing the same name? A: No — declaration merging only applies to a specific, fixed set of legal combinations (interface+interface, and namespace merging with class/function/enum/another namespace); a `type` alias and a `class` sharing a name is simply a duplicate-identifier error, not a merge.
-**Senior:** Q: What's the underlying compiler mechanism that makes all these different merge combinations possible, and why doesn't it work for arbitrary declaration pairs? A: The binder (Ch. 1.3) associates multiple declarations sharing a name into a single Symbol when they occupy compatible declaration-kind combinations that the compiler specifically recognizes and knows how to combine (e.g., a namespace's export table can be merged onto a class's static side, or a function value's callable signature); it's not a fully generic "combine any two things" mechanism — each legal pair has specific, deliberately-implemented merging logic in the checker, which is exactly why only a fixed, documented set of combinations is actually supported.
+- *Junior:* Name one pair of declaration kinds (besides interface+interface) that can merge in TypeScript.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Namespace + class (or namespace + function, or namespace + enum) — a namespace's exported members become additional properties on the class/function/enum value.
+
+  </details>
+
+- *Mid:* Can a `type` alias merge with a `class` sharing the same name?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  No — declaration merging only applies to a specific, fixed set of legal combinations (interface with interface or class, enum with enum, and namespace with class/function/enum/another namespace); a `type` alias and a `class` sharing a name is simply a duplicate-identifier error, not a merge.
+
+  </details>
+
+- *Senior:* What's the underlying compiler mechanism that makes all these different merge combinations possible, and why doesn't it work for arbitrary declaration pairs?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  The binder (Ch. 1.3) associates multiple declarations sharing a name into a single Symbol when they occupy compatible declaration-kind combinations that the compiler specifically recognizes and knows how to combine (e.g., a namespace's export table can be merged onto a class's static side, or a function value's callable signature); it's not a fully generic "combine any two things" mechanism — each legal pair has specific, deliberately-implemented merging logic in the checker, which is exactly why only a fixed, documented set of combinations is actually supported.
+
+  </details>
 
 ---
 
@@ -212,4 +297,4 @@ Color.mix(Color.Red, Color.Blue);
 
 ---
 
-**Next:** Chapter 13 — Type Inference & Control Flow: how inference actually works, control flow analysis internals, and exhaustiveness checking in depth. Say **"next"** to continue.
+**Next:** Chapter 13 — Type Inference & Control Flow: how inference actually works, control flow analysis internals, and exhaustiveness checking in depth.

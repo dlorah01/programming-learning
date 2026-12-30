@@ -9,7 +9,7 @@ title: "Module 16: Type Hints & Static Analysis"
 
 ## 16.1 The Fundamental Framing: Gradual, Optional, Erased Typing
 
-**The single most important fact to get right, and a genuine, common point of confusion for TS developers:** Python type hints are **entirely optional, unenforced at runtime by default, and erased/ignored by the interpreter** — `def f(x: int) -> str:` does **not** raise an error if you call `f("not an int")`; CPython simply doesn't check. Type hints exist purely for **static analysis tools** (`mypy`, `pyright`), IDEs (autocomplete, inline errors), and human readers — they're documentation with tooling superpowers, not language-enforced contracts.
+**The single most important fact to get right, and a genuine, common point of confusion for TS developers:** Python type hints are **entirely optional and never enforced by the interpreter** — `def f(x: int) -> str:` does **not** raise an error if you call `f("not an int")`; CPython simply doesn't check. Type hints exist purely for **static analysis tools** (`mypy`, `pyright`), IDEs (autocomplete, inline errors), and human readers — they're documentation with tooling superpowers, not language-enforced contracts. Unlike TypeScript's types, though, they aren't deleted: Python keeps them in `__annotations__`, which is how `dataclasses` finds your fields and how Pydantic and FastAPI validate real data at runtime.
 
 ```python
 def add(a: int, b: int) -> int:
@@ -18,7 +18,7 @@ def add(a: int, b: int) -> int:
 print(add("hello", "world"))   # runs FINE at runtime — "helloworld" — no TypeError, hints ignored
 ```
 
-**JS/TS comparison, precisely — this is the core divergence:** TypeScript is *also* erased at runtime (compiles away entirely, `tsc` produces plain JS with zero runtime type checks) — so in that specific sense, Python's hints and TS's types are architecturally similar: both are purely compile-time/static-analysis constructs with zero runtime cost or enforcement by default. The real difference is *cultural and tooling maturity*: TS's type system is mandatory-by-convention in nearly all serious codebases and its compiler (`tsc`) is a required build step that blocks bad code from shipping; Python's type hints remain genuinely optional in practice — huge amounts of production Python code have partial or no type coverage, `mypy`/`pyright` are opt-in tools you must deliberately wire into CI, and Python code runs identically whether or not it passes type checking. If you're coming from a TS-disciplined team, expect Python type coverage to be culturally patchier by default, even on serious production codebases.
+**JS/TS comparison, precisely — this is the core divergence:** TypeScript is erased at runtime (compiles away entirely, `tsc` produces plain JS with zero runtime type checks) — so in terms of enforcement, Python's hints and TS's types are similar: neither checks anything while the program runs. The real difference is *cultural and tooling maturity*: TS's type system is mandatory-by-convention in nearly all serious codebases and its compiler (`tsc`) is a required build step that blocks bad code from shipping; Python's type hints remain genuinely optional in practice — huge amounts of production Python code have partial or no type coverage, `mypy`/`pyright` are opt-in tools you must deliberately wire into CI, and Python code runs identically whether or not it passes type checking. If you're coming from a TS-disciplined team, expect Python type coverage to be culturally patchier by default, even on serious production codebases.
 
 ---
 
@@ -180,63 +180,104 @@ Directly equivalent to TS's `type Mode = "read" | "write" | "append"` — genuin
 
 ## 16.11 Exercise Solutions
 
-Try each exercise cold first, then check your reasoning here. Keep a short personal note on anything you got wrong — that running log is the highest-value review material as the course goes on.
+Try each exercise cold first, then open its answer to check your reasoning. Keep a short personal note on anything you got wrong — that running log is the highest-value review material as the course goes on.
 
-**Q — Predict the output:**
-```python
-def f(x: int) -> int:
-    return x
-f("hello")
-```
-**A:** At runtime, this executes completely fine and returns `"hello"` unchanged — Python ignores type hints entirely during execution; there is no built-in check enforcing that `x` is actually an `int`. Running `mypy` (or `pyright`) on this file, by contrast, flags the call: something like `error: Argument 1 to "f" has incompatible type "str"; expected "int"` — the checker catches it statically, but nothing about running the program itself does.
+- *Predict the output:* What does this print, and why?
 
-**Q — Core:** Define a `Protocol` called `Drawable` requiring `draw() -> str`, and write two unrelated classes that both structurally satisfy it.
-**A:**
-```python
-from typing import Protocol
+  ```python
+  def f(x: int) -> int:
+      return x
+  f("hello")
+  ```
 
-class Drawable(Protocol):
-    def draw(self) -> str: ...
+  <details markdown="1">
+  <summary>Answer</summary>
 
-class Circle:
-    def draw(self) -> str:
-        return "○"
+  At runtime, this executes completely fine and returns `"hello"` unchanged — Python ignores type hints entirely during execution; there is no built-in check enforcing that `x` is actually an `int`. Running `mypy` (or `pyright`) on this file, by contrast, flags the call: something like `error: Argument 1 to "f" has incompatible type "str"; expected "int"` — the checker catches it statically, but nothing about running the program itself does.
 
-class Square:
-    def draw(self) -> str:
-        return "□"
+  </details>
 
-def render(shape: Drawable) -> None:
-    print(shape.draw())
+- *Core:* Define a `Protocol` called `Drawable` requiring `draw() -> str`, and write two unrelated classes that both structurally satisfy it.
 
-render(Circle())
-render(Square())
-```
-Neither `Circle` nor `Square` inherits from `Drawable` or from each other — both satisfy the protocol purely by having a matching `draw() -> str` method, which is exactly the structural-typing point.
+  <details markdown="1">
+  <summary>Answer</summary>
 
-**Q — Debugging:** A codebase has `mypy --strict` configured, but a specific module full of `# type: ignore` comments still ships a runtime `AttributeError` a correct type hint would have caught. What went wrong, and what would you change?
-**A:** Likely, `# type: ignore` was used to silence a real, unresolved type error under time pressure (or because a dependency lacked type stubs and the whole call chain effectively degraded to `Any`), which disabled checking for exactly the code path that later broke. Change: require a specific, reviewed justification for every `# type: ignore` (many linters can enforce requiring a specific error code alongside it, rather than a blanket suppression), and audit/add proper type stubs for untyped third-party dependencies rather than letting `Any` silently propagate through them unchecked.
+  ```python
+  from typing import Protocol
 
-**Q — Interview (junior):** "Do Python type hints get checked at runtime? What actually enforces them, if anything?"
-**A:** No — never, by default. CPython simply ignores type hints during execution; nothing about `def f(x: int):` restricts what's actually passed at runtime. Enforcement, such as it is, comes entirely from separate, opt-in static analysis tools (`mypy`, `pyright`) run outside normal program execution — and even then, only for whatever code those tools actually check.
+  class Drawable(Protocol):
+      def draw(self) -> str: ...
 
-**Q — Interview (mid):** "Explain the difference between `Generic`/class-based typing and `Protocol`-based structural typing, and connect `Protocol` to Python's existing duck-typing philosophy."
-**A:** `Generic`/class-based typing is **nominal** — a type is only considered to satisfy an interface through an explicit, declared inheritance relationship. `Protocol` is **structural** — any object whose methods/attributes match the required shape satisfies it, with zero required inheritance at all. This maps directly onto how Python's runtime has always behaved: `for x in obj` works on anything implementing `__iter__`, `len(obj)` works on anything implementing `__len__`, regardless of what that object actually inherits from (duck typing). `Protocol` lets the *static type checker* verify this same "if it has the right shape, it qualifies" philosophy ahead of time, rather than only discovering a shape mismatch at runtime.
+  class Circle:
+      def draw(self) -> str:
+          return "○"
 
-**Q — Interview (senior):** A team from a strict TypeScript codebase wants equivalent type safety in Python. What's realistically achievable, and what gaps remain regardless of strictness?
-**A:** Realistically achievable: strong static-analysis-time confidence within code the team fully controls, real-time IDE error catching, and a meaningfully reduced rate of type-related bugs shipped in that internally-typed code. Gaps that remain no matter how strict the configuration: zero runtime enforcement whatsoever — a value of the wrong type can still flow through in production if a checker was skipped in CI, a code path was suppressed with `# type: ignore`, or an untyped third-party dependency defaults to `Any` and silently disables checking through that entire boundary. This is a structurally weaker guarantee than TypeScript's compile-gate (where `tsc` genuinely blocks a build), and it should be stated to the team plainly rather than implied to be equivalent.
+  class Square:
+      def draw(self) -> str:
+          return "□"
 
-**Q — Advanced:** Design type hints for a plugin registry where plugins must implement `run(config: dict) -> Result`, without requiring inheritance from a common base class — justify `Protocol` over `Generic`/ABC-based inheritance.
-**A:**
-```python
-from typing import Protocol
+  def render(shape: Drawable) -> None:
+      print(shape.draw())
 
-class Plugin(Protocol):
-    def run(self, config: dict) -> Result: ...
+  render(Circle())
+  render(Square())
+  ```
+  Neither `Circle` nor `Square` inherits from `Drawable` or from each other — both satisfy the protocol purely by having a matching `draw() -> str` method, which is exactly the structural-typing point.
 
-def register(plugin: Plugin) -> None: ...
-```
-`Protocol` is the right choice specifically because plugins may be authored independently, possibly by separate teams or external packages, and shouldn't need to import and inherit from a shared base class just to be usable by the registry — a `Generic`/ABC-based approach would force that inheritance coupling on every plugin author. `Protocol` gets the same static guarantee (the registry can verify any given plugin object has a compatible `run` method before accepting it) with zero required inheritance relationship, which matches how genuinely decoupled plugin authorship actually works in practice.
+  </details>
+
+- *Debugging:* A codebase has `mypy --strict` configured, but a specific module full of `# type: ignore` comments still ships a runtime `AttributeError` a correct type hint would have caught. What went wrong, and what would you change?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Likely, `# type: ignore` was used to silence a real, unresolved type error under time pressure (or because a dependency lacked type stubs and the whole call chain effectively degraded to `Any`), which disabled checking for exactly the code path that later broke. Change: require a specific, reviewed justification for every `# type: ignore` (many linters can enforce requiring a specific error code alongside it, rather than a blanket suppression), and audit/add proper type stubs for untyped third-party dependencies rather than letting `Any` silently propagate through them unchecked.
+
+  </details>
+
+- *Interview (junior):* "Do Python type hints get checked at runtime? What actually enforces them, if anything?"
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  No — never, by default. CPython simply ignores type hints during execution; nothing about `def f(x: int):` restricts what's actually passed at runtime. Enforcement, such as it is, comes entirely from separate, opt-in static analysis tools (`mypy`, `pyright`) run outside normal program execution — and even then, only for whatever code those tools actually check.
+
+  </details>
+
+- *Interview (mid):* "Explain the difference between `Generic`/class-based typing and `Protocol`-based structural typing, and connect `Protocol` to Python's existing duck-typing philosophy."
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `Generic`/class-based typing is **nominal** — a type is only considered to satisfy an interface through an explicit, declared inheritance relationship. `Protocol` is **structural** — any object whose methods/attributes match the required shape satisfies it, with zero required inheritance at all. This maps directly onto how Python's runtime has always behaved: `for x in obj` works on anything implementing `__iter__`, `len(obj)` works on anything implementing `__len__`, regardless of what that object actually inherits from (duck typing). `Protocol` lets the *static type checker* verify this same "if it has the right shape, it qualifies" philosophy ahead of time, rather than only discovering a shape mismatch at runtime.
+
+  </details>
+
+- *Interview (senior):* A team from a strict TypeScript codebase wants equivalent type safety in Python. What's realistically achievable, and what gaps remain regardless of strictness?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Realistically achievable: strong static-analysis-time confidence within code the team fully controls, real-time IDE error catching, and a meaningfully reduced rate of type-related bugs shipped in that internally-typed code. Gaps that remain no matter how strict the configuration: zero runtime enforcement whatsoever — a value of the wrong type can still flow through in production if a checker was skipped in CI, a code path was suppressed with `# type: ignore`, or an untyped third-party dependency defaults to `Any` and silently disables checking through that entire boundary. This is a structurally weaker guarantee than TypeScript's compile-gate (where `tsc` genuinely blocks a build), and it should be stated to the team plainly rather than implied to be equivalent.
+
+  </details>
+
+- *Advanced:* Design type hints for a plugin registry where plugins must implement `run(config: dict) -> Result`, without requiring inheritance from a common base class — justify `Protocol` over `Generic`/ABC-based inheritance.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  ```python
+  from typing import Protocol
+
+  class Plugin(Protocol):
+      def run(self, config: dict) -> Result: ...
+
+  def register(plugin: Plugin) -> None: ...
+  ```
+  `Protocol` is the right choice specifically because plugins may be authored independently, possibly by separate teams or external packages, and shouldn't need to import and inherit from a shared base class just to be usable by the registry — a `Generic`/ABC-based approach would force that inheritance coupling on every plugin author. `Protocol` gets the same static guarantee (the registry can verify any given plugin object has a compatible `run` method before accepting it) with zero required inheritance relationship, which matches how genuinely decoupled plugin authorship actually works in practice.
+
+  </details>
 
 ---
 

@@ -19,11 +19,14 @@ identity("hi");      // T = string, returns string
 
 **Internal behavior.** The checker treats a type parameter as an opaque, unknown type *within* the generic's own definition (you can't assume `T` has any particular member unless constrained, §6.4) but performs **type parameter inference** at each call site — essentially solving "what type, substituted for `T`, makes this call's arguments compatible with the declared parameter types" — then substitutes that solved type everywhere `T` appears in the return type and rest of the signature.
 
-**Compiler behavior / inference.** Generic inference typically works **argument → parameter type**, matching structurally to solve for `T`. When multiple arguments constrain `T` differently (e.g., `function pair<T>(a: T, b: T)`), TS computes the **best common supertype** (often producing a union if arguments are unrelated) unless a constraint narrows the possibilities.
+**Compiler behavior / inference.** Generic inference typically works **argument → parameter type**, matching structurally to solve for `T`. When several arguments give different candidates for `T` (e.g., `function pair<T>(a: T, b: T)`), TS picks **one of the candidates** that the others are assignable to. It does not invent a union of unrelated types: if no candidate covers the rest, it keeps the first and reports an error on the argument that doesn't fit.
 ```ts
 function pair<T>(a: T, b: T): [T, T] { return [a, b]; }
-pair(1, "a"); // T inferred as string | number — best common type across both args
+pair(1, 2);                     // T = number
+pair(1, "a");                   // Error: Argument of type 'string' is not assignable to parameter of type 'number'
+pair<number | string>(1, "a");  // OK — you asked for the union explicitly
 ```
+Two cases do produce a union: a single array literal (`first([1, "a"])` gives `T = string | number`, because that's the array's own element type) and literals of the same primitive when `T extends string` (Ch. 10.8).
 
 **Real-world use cases.** Generic containers (`Array<T>`, `Promise<T>`, `Map<K,V>`), generic utility functions (`identity`, `first`, `groupBy`), generic API client wrappers (`fetchJson<T>(url): Promise<T>`), library-grade reusable components.
 
@@ -34,16 +37,39 @@ pair(1, "a"); // T inferred as string | number — best common type across both 
 **Performance.** Generic inference itself is fast per call; the cost grows with how *deeply* the type parameter is used in complex conditional/mapped types elsewhere in the signature (Ch. 8) — plain generic functions like `identity` are essentially free.
 
 ### Interview Q&A — §6.1
-**Junior:** Q: What problem do generics solve that `any` doesn't? A: Generics preserve the relationship between input and output types (e.g., "the function returns exactly what type was passed in"), while `any` discards all type information, losing that safety.
-**Mid:** Q: In `function pair<T>(a: T, b: T)`, what type does TS infer if you call `pair(1, "a")`? A: `T` is inferred as `string | number` — the best common type covering both arguments, since there's no shared narrower type between an unrelated `number` and `string` without a constraint.
-**Senior:** Q: What's the practical test for "does this function actually need a generic, or should it just use `unknown`"? A: Ask whether a type appearing in one position (parameter or return) needs to be *provably the same* as a type in another position. If the function's safety guarantee depends on that identity being preserved across positions, it needs a real type parameter; if each position's type is independently irrelevant to the others, a generic adds ceremony without adding safety over `unknown`.
+- *Junior:* What problem do generics solve that `any` doesn't?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Generics preserve the relationship between input and output types (e.g., "the function returns exactly what type was passed in"), while `any` discards all type information, losing that safety.
+
+  </details>
+
+- *Mid:* In `function pair<T>(a: T, b: T)`, what type does TS infer if you call `pair(1, "a")`?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  It doesn't compile. The candidates for `T` are `number` and `string`; neither covers the other, and inference doesn't build a union of unrelated types, so `T` is fixed to the first candidate (`number`) and `"a"` is rejected. If you really want both, ask for it (`pair<string | number>(1, "a")`) or use two type parameters (`pair<A, B>(a: A, b: B): [A, B]`), which is usually what you meant.
+
+  </details>
+
+- *Senior:* What's the practical test for "does this function actually need a generic, or should it just use `unknown`"?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Ask whether a type appearing in one position (parameter or return) needs to be *provably the same* as a type in another position. If the function's safety guarantee depends on that identity being preserved across positions, it needs a real type parameter; if each position's type is independently irrelevant to the others, a generic adds ceremony without adding safety over `unknown`.
+
+  </details>
 
 **Predict the inferred type**
 ```ts
 function first<T>(arr: T[]): T | undefined { return arr[0]; }
 const x = first([1, 2, 3]);      // x: number | undefined
 const y = first(["a", "b"]);     // y: string | undefined
-const z = first([]);             // z: unknown ... actually: T inferred as `unknown` here since nothing constrains it
+const z = first([]);             // z: undefined — [] is never[], so T = never and never | undefined is undefined
 ```
 
 ---
@@ -74,9 +100,32 @@ const r: Result<User> = { ok: true, value: someUser }; // E defaults to Error
 **Performance.** Deeply nested generic interface instantiations (generics-of-generics-of-generics) are a real, non-trivial compile-time cost — each layer of substitution the checker performs adds work, and this compounds with conditional/mapped types (Ch. 8).
 
 ### Interview Q&A — §6.2
-**Junior:** Q: What does `interface Box<T> { value: T }` let you express that a non-generic `interface Box { value: unknown }` doesn't? A: That the *specific* type of `value` is known and preserved per usage (`Box<number>`, `Box<string>`, etc.), rather than being erased to `unknown` for every consumer.
-**Mid:** Q: Why is `Result<T, E = Error>` often preferred over throwing exceptions for expected failure cases? A: It makes the possibility of failure an explicit, type-checked part of the function's contract — callers are forced (via narrowing on `ok`) to handle both the success and failure branches, whereas a thrown exception's type is invisible to the type system and easy to forget to catch.
-**Senior:** Q: Why can't generic interfaces infer their type arguments from a call the same automatic way generic functions can? A: There's no "call" with argument expressions to structurally match against — an interface is instantiated either explicitly (`Box<number>`) or via contextual typing from an assignment/parameter position expecting that specific generic instantiation; without such context, the checker has nothing analogous to function-call argument matching to solve `T` from.
+- *Junior:* What does `interface Box<T> { value: T }` let you express that a non-generic `interface Box { value: unknown }` doesn't?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  That the *specific* type of `value` is known and preserved per usage (`Box<number>`, `Box<string>`, etc.), rather than being erased to `unknown` for every consumer.
+
+  </details>
+
+- *Mid:* Why is `Result<T, E = Error>` often preferred over throwing exceptions for expected failure cases?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  It makes the possibility of failure an explicit, type-checked part of the function's contract — callers are forced (via narrowing on `ok`) to handle both the success and failure branches, whereas a thrown exception's type is invisible to the type system and easy to forget to catch.
+
+  </details>
+
+- *Senior:* Why can't generic interfaces infer their type arguments from a call the same automatic way generic functions can?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  There's no "call" with argument expressions to structurally match against — an interface is instantiated either explicitly (`Box<number>`) or via contextual typing from an assignment/parameter position expecting that specific generic instantiation; without such context, the checker has nothing analogous to function-call argument matching to solve `T` from.
+
+  </details>
 
 ---
 
@@ -108,9 +157,32 @@ const inferredStack = new Stack<string>(); // or often inferred from first push/
 **Performance.** No special cost beyond ordinary generic instantiation, though very large generic class hierarchies (generic subclasses of generic base classes) accumulate the same substitution costs as deeply nested generic interfaces.
 
 ### Interview Q&A — §6.3
-**Junior:** Q: Can a `static` method access the class's own generic type parameter `T`? A: No — static members exist independently of any particular instantiation of the class, so there's no concrete `T` for them to refer to.
-**Mid:** Q: How does `new Box(5)` infer `Box<number>` without writing `new Box<number>(5)` explicitly? A: TS applies the same generic-argument-inference mechanism used for function calls to the constructor's parameter types — matching the passed argument `5` against the constructor parameter typed `T` and solving `T = number`.
-**Senior:** Q: When would you deliberately give a `static` method its own, independent generic type parameter on a generic class? A: When a static (factory-like) method needs its own type-safety relationship unrelated to the class's own instance type parameter — e.g., a static `Box.fromArray<U>(arr: U[]): Box<U>[]` — the static method declares and infers its own `U`, entirely separate from and unrelated to the class's instance-level `T`.
+- *Junior:* Can a `static` method access the class's own generic type parameter `T`?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  No — static members exist independently of any particular instantiation of the class, so there's no concrete `T` for them to refer to.
+
+  </details>
+
+- *Mid:* How does `new Box(5)` infer `Box<number>` without writing `new Box<number>(5)` explicitly?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  TS applies the same generic-argument-inference mechanism used for function calls to the constructor's parameter types — matching the passed argument `5` against the constructor parameter typed `T` and solving `T = number`.
+
+  </details>
+
+- *Senior:* When would you deliberately give a `static` method its own, independent generic type parameter on a generic class?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  When a static (factory-like) method needs its own type-safety relationship unrelated to the class's own instance type parameter — e.g., a static `Box.fromArray<U>(arr: U[]): Box<U>[]` — the static method declares and infers its own `U`, entirely separate from and unrelated to the class's instance-level `T`.
+
+  </details>
 
 ---
 
@@ -127,7 +199,7 @@ getLength(5);              // Error — number has no .length
 ```
 Note: `extends` here is reused terminology from Ch. 3/5 but means "is assignable to" in the constraint sense, not class inheritance — a source of early confusion worth naming explicitly.
 
-**Internal behavior.** Within the generic function/class body, the checker treats `T` as having *exactly* the constraint's shape (no more, no less) for the purposes of member access — even though the *actual* type substituted at a call site might have more members, the body can't assume that, only what the constraint guarantees. This is why you sometimes need `keyof T` (Ch. 7) rather than assuming specific property names beyond the constraint.
+**Internal behavior.** Within the generic function/class body, the checker lets you use only the members the constraint guarantees — even though the *actual* type substituted at a call site might have more members, the body can't assume that, only what the constraint guarantees. This is why you sometimes need `keyof T` (Ch. 7) rather than assuming specific property names beyond the constraint.
 
 **Compiler behavior / inference.** Constraints also narrow what TS infers `T` *as* at call sites in some scenarios (multiple constrained arguments can pull inference toward the constraint's shape rather than a wildly wide union) and are checked at the call boundary — passing an argument that doesn't satisfy the constraint is a compile error before you even reach the function body's logic.
 
@@ -140,9 +212,32 @@ Note: `extends` here is reused terminology from Ch. 3/5 but means "is assignable
 **Performance.** Constraint checking adds a bounded, per-call-site cost (checking the argument against the constraint) — negligible in isolation, but constraint checks compound with the rest of the generic inference/substitution machinery in deeply generic code.
 
 ### Interview Q&A — §6.4
-**Junior:** Q: What does `T extends { length: number }` mean in a generic function signature? A: It restricts `T` to only types that have (at least) a `length: number` member, letting the function body safely access `.length` on any value of type `T`.
-**Mid:** Q: Does a generic constraint affect what the function's *return type* is inferred as? A: Not automatically — a constraint only governs what's safe to use *inside* the function body; if the return type isn't separately expressed in terms of `T` (or a related type parameter), the constraint alone doesn't propagate anything extra to the caller.
-**Senior:** Q: Explain the `pluck<T, K extends keyof T>(obj: T, key: K): T[K]` pattern — why two type parameters instead of one? A: `T` captures the exact shape of the object being passed, and `K extends keyof T` constrains the second parameter to only valid keys *of that specific `T`* — critically, `keyof T` is evaluated per call site once `T` is known, so this correctly rejects `pluck(obj, "nonExistentKey")` for the actual passed-in object type, not against some generic fixed key set; `T[K]` (indexed access, Ch. 7) then gives the precise return type for that specific key.
+- *Junior:* What does `T extends { length: number }` mean in a generic function signature?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  It restricts `T` to only types that have (at least) a `length: number` member, letting the function body safely access `.length` on any value of type `T`.
+
+  </details>
+
+- *Mid:* Does a generic constraint affect what the function's *return type* is inferred as?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Not automatically — a constraint only governs what's safe to use *inside* the function body; if the return type isn't separately expressed in terms of `T` (or a related type parameter), the constraint alone doesn't propagate anything extra to the caller.
+
+  </details>
+
+- *Senior:* Explain the `pluck<T, K extends keyof T>(obj: T, key: K): T[K]` pattern — why two type parameters instead of one?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `T` captures the exact shape of the object being passed, and `K extends keyof T` constrains the second parameter to only valid keys *of that specific `T`* — critically, `keyof T` is evaluated per call site once `T` is known, so this correctly rejects `pluck(obj, "nonExistentKey")` for the actual passed-in object type, not against some generic fixed key set; `T[K]` (indexed access, Ch. 7) then gives the precise return type for that specific key.
+
+  </details>
 
 **Predict/debug**
 ```ts
@@ -172,7 +267,7 @@ const r2: ApiResponse<User> = { data: someUser, status: 200 }; // T explicitly o
 
 **Compiler behavior / inference.** Type parameter defaults, like optional/default function parameters, must be declared **after** any non-defaulted type parameters in the parameter list — same ordering rule as Ch. 4.2, applied at the type level.
 
-**Real-world use cases.** Library APIs with a sensible common-case default but full flexibility for advanced users (`useState<T = undefined>()`-style patterns, generic HTTP client response wrappers defaulting to `unknown` payload types).
+**Real-world use cases.** Library APIs with a sensible common-case default but full flexibility for advanced users (generic HTTP client response wrappers defaulting to `unknown` payload types).
 
 **Good practices.** Default to the *safest* reasonable type (`unknown` rather than `any`) when a generic parameter is genuinely optional — preserves safety for callers who don't specify it.
 **Bad practices.** Defaulting to `any` for convenience — silently reintroduces all of `any`'s unsoundness for anyone who forgets to specify the type argument.
@@ -181,31 +276,54 @@ const r2: ApiResponse<User> = { data: someUser, status: 200 }; // T explicitly o
 **Performance.** Negligible — defaults are resolved once per instantiation, same cost class as explicit type arguments.
 
 ### Interview Q&A — §6.5
-**Junior:** Q: What does `interface Box<T = string>` mean? A: If a caller writes `Box` without a type argument, `T` defaults to `string`; callers can still override it explicitly (`Box<number>`).
-**Mid:** Q: Must default type parameters come before or after non-defaulted ones? A: After — same ordering constraint as default/optional function parameters; you can't have a non-defaulted type parameter following a defaulted one.
-**Senior:** Q: What's a legitimate use for a default type parameter that references an earlier type parameter in the same declaration? A: Expressing "this second type defaults to being the same as the first, unless the caller wants something different" — e.g. `type Pair<T, U = T> = [T, U]` lets `Pair<number>` mean `[number, number]` while still permitting `Pair<number, string>` for a genuinely mixed pair, minimizing boilerplate for the common (same-type) case.
+- *Junior:* What does `interface Box<T = string>` mean?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  If a caller writes `Box` without a type argument, `T` defaults to `string`; callers can still override it explicitly (`Box<number>`).
+
+  </details>
+
+- *Mid:* Must default type parameters come before or after non-defaulted ones?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  After — same ordering constraint as default/optional function parameters; you can't have a non-defaulted type parameter following a defaulted one.
+
+  </details>
+
+- *Senior:* What's a legitimate use for a default type parameter that references an earlier type parameter in the same declaration?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Expressing "this second type defaults to being the same as the first, unless the caller wants something different" — e.g. `type Pair<T, U = T> = [T, U]` lets `Pair<number>` mean `[number, number]` while still permitting `Pair<number, string>` for a genuinely mixed pair, minimizing boilerplate for the common (same-type) case.
+
+  </details>
 
 ---
 
 ## 6.6 Variadic Generics (Variadic Tuple Types)
 
-**Intuition.** Sometimes a function's argument list isn't fixed-arity *or* uniformly-typed — it's an arbitrary-length sequence where **each position matters individually** (like `bind`, `concat`, `pipe`). Variadic tuple types let a generic type parameter capture "a whole tuple of unknown length and per-position types," and manipulate it (prepend, append, split) as a unit.
+**Intuition.** Sometimes a function's argument list isn't fixed-arity *or* uniformly-typed — it's an arbitrary-length sequence where **each position matters individually** (like `bind` or `pipe`). Variadic tuple types let a generic type parameter capture "a whole tuple of unknown length and per-position types," and manipulate it (prepend, append, split) as a unit.
 
 **Technical explanation.**
 ```ts
 type Head<T extends unknown[]> = T extends [infer H, ...unknown[]] ? H : never;
 type Tail<T extends unknown[]> = T extends [unknown, ...infer R] ? R : never;
 
-function prepend<T extends unknown[], V>(arr: [...T], value: V): [V, ...T] {
+function prepend<T extends readonly unknown[], V>(arr: readonly [...T], value: V): [V, ...T] {
   return [value, ...arr];
 }
-const result = prepend([1, 2, 3] as const, "x"); // ["x", 1, 2, 3] — precisely typed per position
+const result = prepend([1, 2, 3] as const, "x"); // [string, 1, 2, 3] — typed per position
 ```
 The `...T` spread inside a tuple type position (both as a type parameter constraint and in the return type) is what makes this "variadic" — `T` itself stands for an entire tuple, not a single type.
 
 **Internal behavior.** The checker treats a rest-position type parameter (`T extends unknown[]`, used with `...T` in a tuple type) specially: it can infer `T` as a **whole tuple type** (preserving each position's specific type) from a spread argument, rather than collapsing everything into one unioned array element type the way a plain `T[]` rest parameter would (Ch. 4.4). This inference behavior (`infer` combined with rest-tuple patterns, fully explored in Ch. 8's conditional types) is genuinely one of the more advanced corners of the type system.
 
-**Compiler behavior / inference.** This is exactly how modern `lib.es5.d.ts`/`lib.esnext.d.ts` type `Function.prototype.bind`, `Array.prototype.concat`, and `Promise.all` — each is typed with variadic tuple generics to preserve full per-argument precision instead of degrading to `any[]`.
+**Compiler behavior / inference.** This is how `lib.es5.d.ts` types `Function.prototype.bind`: `bind<T, A extends any[], B extends any[], R>(this: (this: T, ...args: [...A, ...B]) => R, thisArg: T, ...args: A): (...args: B) => R`. The parameter list is split into the part you bind (`A`) and the part that remains (`B`). Not every variadic API needs it: `Promise.all` uses a *mapped* type over a tuple (`{ -readonly [P in keyof T]: Awaited<T[P]> }`), and `Array.prototype.concat` is just `concat(...items: (T | ConcatArray<T>)[]): T[]`.
 
 **Real-world use cases.** Typing `pipe`/`compose` function-composition utilities precisely, typing `bind`-like partial application helpers, typing SQL-query-builder or route-builder APIs where argument count and per-position type both matter, typing tuple manipulation utilities (`Head`, `Tail`, `Last`, `Concat`) used as building blocks for more advanced generic library code.
 
@@ -216,9 +334,32 @@ The `...T` spread inside a tuple type position (both as a type parameter constra
 **Performance.** Deep recursive variadic-tuple manipulation (recursively peeling elements one at a time for long tuples) can hit real compile-time and even TS's recursion-depth limits for sufficiently long tuples — a genuine, documented scaling limit worth knowing about rather than assuming infinite headroom.
 
 ### Interview Q&A — §6.6
-**Junior:** Q: What's the basic difference between `...args: T[]` and a variadic tuple type parameter `T extends unknown[]` used as `...args: T`? A: `...args: T[]` collapses all rest arguments into one array with a single (possibly unioned) element type; a variadic tuple parameter preserves each argument's individual, per-position type as a tuple.
-**Mid:** Q: Why can't a plain `T[]` rest parameter type `Function.prototype.bind` precisely? A: `bind` needs to know exactly which specific parameter types are being pre-filled and which remain, position by position, to compute the correctly-typed remaining function — collapsing all arguments into one unioned array type would lose exactly the positional precision needed to compute that "remaining parameters" type.
-**Senior:** Q: What's a real compile-time cost or limitation of variadic-tuple-heavy generic code? A: Recursive peeling of long tuples (as in `Head`/`Tail`-based utilities applied element-by-element) scales with tuple length and can hit noticeable compile-time slowdowns or TS's built-in recursion-depth guard ("Type instantiation is excessively deep") for sufficiently long argument lists — a real, citable scaling limit of type-level programming in TS (elaborated further in Ch. 8.5 on recursive types).
+- *Junior:* What's the basic difference between `...args: T[]` and a variadic tuple type parameter `T extends unknown[]` used as `...args: T`?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `...args: T[]` collapses all rest arguments into one array with a single (possibly unioned) element type; a variadic tuple parameter preserves each argument's individual, per-position type as a tuple.
+
+  </details>
+
+- *Mid:* Why can't a plain `T[]` rest parameter type `Function.prototype.bind` precisely?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `bind` needs to know exactly which specific parameter types are being pre-filled and which remain, position by position, to compute the correctly-typed remaining function — collapsing all arguments into one unioned array type would lose exactly the positional precision needed to compute that "remaining parameters" type.
+
+  </details>
+
+- *Senior:* What's a real compile-time cost or limitation of variadic-tuple-heavy generic code?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Recursive peeling of long tuples (as in `Head`/`Tail`-based utilities applied element-by-element) scales with tuple length and can hit noticeable compile-time slowdowns or TS's built-in recursion-depth guard ("Type instantiation is excessively deep") for sufficiently long argument lists — a real, citable scaling limit of type-level programming in TS (elaborated further in Ch. 8.5 on recursive types).
+
+  </details>
 
 **Predict/debug**
 ```ts
@@ -243,4 +384,4 @@ function pipe<T, U, V>(f: (x: T) => U, g: (x: U) => V): (x: T) => V {
 
 ---
 
-**Next:** Chapter 7 — Advanced Types Part 1: `keyof`, `typeof`, `in`, indexed access, mapped types. Say **"next"** to continue.
+**Next:** Chapter 7 — Advanced Types Part 1: `keyof`, `typeof`, `in`, indexed access, mapped types.

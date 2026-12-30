@@ -390,4 +390,4 @@ console.log("2: sync end");
 
 ---
 
-**Next:** Chapter 2 — Language Fundamentals (scope, hoisting, TDZ, types, coercion) builds directly on the "creation phase before execution" idea from §1.4. Say **"next"** when ready.
+**Next:** Chapter 2 — Language Fundamentals (scope, hoisting, TDZ, types, coercion) builds directly on the "creation phase before execution" idea from §1.4.

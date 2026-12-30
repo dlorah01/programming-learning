@@ -335,12 +335,22 @@ console.log("still running");`,
   }
 ];
 
-let idx = 0, score = 0, answered = false;
+let idx = 0, score = 0, answered = false, past = [];
+
+function shuffled(n) {
+  const order = [...Array(n).keys()];
+  for (let i = n - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+}
 const stackEl = document.getElementById('stack');
 const finalArea = document.getElementById('finalArea');
 
 function render() {
   stackEl.innerHTML = '';
+  past.forEach(h => pushCollapsed(h.q, h.correct));
   document.getElementById('spLabel').textContent = `SP → frame ${idx + 1} / ${Q.length}`;
   document.getElementById('trackFill').style.width = ((idx) / Q.length * 100).toFixed(1) + '%';
   document.getElementById('scorePill').textContent = `${score} / ${Q.length}`;
@@ -374,10 +384,11 @@ function render() {
 
   const optsEl = frame.querySelector('#opts');
   answered = false;
-  q.options.forEach((opt, i) => {
+  shuffled(q.options.length).forEach(i => {
     const btn = document.createElement('button');
     btn.className = 'opt';
-    btn.textContent = opt;
+    btn.textContent = q.options[i];
+    btn.dataset.i = i;
     btn.onclick = () => selectAnswer(i, q, optsEl);
     optsEl.appendChild(btn);
   });
@@ -388,7 +399,8 @@ function selectAnswer(i, q, optsEl) {
   answered = true;
   const correct = i === q.correct;
   if (correct) score++;
-  [...optsEl.children].forEach((btn, bi) => {
+  [...optsEl.children].forEach(btn => {
+    const bi = Number(btn.dataset.i);
     btn.disabled = true;
     if (bi === i && correct) btn.classList.add('selected-correct');
     else if (bi === i && !correct) btn.classList.add('selected-wrong');
@@ -398,7 +410,7 @@ function selectAnswer(i, q, optsEl) {
   document.getElementById('nextBtn').classList.add('show');
   document.getElementById('scorePill').textContent = `${score} / ${Q.length}`;
   document.getElementById('nextBtn').onclick = () => {
-    pushCollapsed(q, correct);
+    past.push({ q, correct });
     idx++;
     render();
   };
@@ -412,7 +424,7 @@ function pushCollapsed(q, correct) {
 }
 
 function restart() {
-  idx = 0; score = 0;
+  idx = 0; score = 0; past = [];
   render();
 }
 

@@ -30,9 +30,32 @@ type UserKeys = keyof User; // "id" | "age"
 **Performance.** Cheap for typical interfaces; can be a real cost when applied to enormous generated/derived types (e.g., `keyof` of a huge auto-generated API schema type) combined repeatedly in mapped/conditional types.
 
 ### Interview Q&A — §7.1
-**Junior:** Q: What does `keyof User` produce for `interface User { id: string; age: number }`? A: The union of literal types `"id" | "age"`.
-**Mid:** Q: What is `keyof (A | B)` in terms of `keyof A` and `keyof B`? A: The **intersection** `keyof A & keyof B` — only property names guaranteed to exist on every member of the union, consistent with the rule that unions only expose operations/members common to all constituents.
-**Senior:** Q: Why does `keyof (A | B)` use intersection rather than union, and how does this connect to safe member access on unions generally? A: A value typed `A | B` could actually be either at runtime, so only a key present on *both* is guaranteed safe to access without first narrowing to a specific member — using the union of keys instead would let you reference a key that doesn't exist on whichever variant you actually have, which would be unsound; this mirrors exactly why unions only permit common-to-all member access (Ch. 5.4).
+- *Junior:* What does `keyof User` produce for `interface User { id: string; age: number }`?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  The union of literal types `"id" | "age"`.
+
+  </details>
+
+- *Mid:* What is `keyof (A | B)` in terms of `keyof A` and `keyof B`?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  The **intersection** `keyof A & keyof B` — only property names guaranteed to exist on every member of the union, consistent with the rule that unions only expose operations/members common to all constituents.
+
+  </details>
+
+- *Senior:* Why does `keyof (A | B)` use intersection rather than union, and how does this connect to safe member access on unions generally?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  A value typed `A | B` could actually be either at runtime, so only a key present on *both* is guaranteed safe to access without first narrowing to a specific member — using the union of keys instead would let you reference a key that doesn't exist on whichever variant you actually have, which would be unsound; this mirrors exactly why unions only permit common-to-all member access (Ch. 5.4).
+
+  </details>
 
 **Predict the inferred type**
 ```ts
@@ -70,9 +93,32 @@ Note: this is a **compile-time-only** construct, completely distinct from JS's r
 **Performance.** Negligible — a direct reference to already-computed type information, not new structural work.
 
 ### Interview Q&A — §7.2
-**Junior:** Q: Is `typeof` in `type Config = typeof config` the same as JS's runtime `typeof` operator? A: No — same keyword, but in a type position it asks the compiler for the statically inferred type of an existing value/declaration; JS's runtime `typeof` returns a string describing a value's runtime category. They're disambiguated by syntactic position.
-**Mid:** Q: What's the difference between `typeof SomeClass` and using `SomeClass` directly as a type? A: `SomeClass` as a type refers to the *instance* shape (what `new SomeClass()` produces); `typeof SomeClass` refers to the *constructor/static* side — the type of the class value itself, useful when a parameter needs to accept the class/constructor, not an instance of it.
-**Senior:** Q: What's the value of the `keyof typeof someObject` pattern over hand-writing a matching union type? A: It derives the literal-key union directly from a real runtime object's actual keys, so the type can never silently drift out of sync with the object as it evolves — adding/removing/renaming a key in the object automatically updates every derived type, whereas a hand-written parallel union requires manual maintenance and is a real, common source of type/runtime mismatch bugs.
+- *Junior:* Is `typeof` in `type Config = typeof config` the same as JS's runtime `typeof` operator?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  No — same keyword, but in a type position it asks the compiler for the statically inferred type of an existing value/declaration; JS's runtime `typeof` returns a string describing a value's runtime category. They're disambiguated by syntactic position.
+
+  </details>
+
+- *Mid:* What's the difference between `typeof SomeClass` and using `SomeClass` directly as a type?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `SomeClass` as a type refers to the *instance* shape (what `new SomeClass()` produces); `typeof SomeClass` refers to the *constructor/static* side — the type of the class value itself, useful when a parameter needs to accept the class/constructor, not an instance of it.
+
+  </details>
+
+- *Senior:* What's the value of the `keyof typeof someObject` pattern over hand-writing a matching union type?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  It derives the literal-key union directly from a real runtime object's actual keys, so the type can never silently drift out of sync with the object as it evolves — adding/removing/renaming a key in the object automatically updates every derived type, whereas a hand-written parallel union requires manual maintenance and is a real, common source of type/runtime mismatch bugs.
+
+  </details>
 
 **Predict the inferred type**
 ```ts
@@ -100,8 +146,23 @@ Distinct from the *value-level* `in` operator used for narrowing (`"prop" in obj
 **Common mistakes.** Confusing narrowing `in` (`"key" in obj`, a runtime/value check usable for narrowing) with mapped-type `in` (`[K in U]`, a compile-time-only key-iteration construct) — they share a keyword but are unrelated mechanisms in unrelated positions.
 
 ### Interview Q&A — §7.3
-**Junior:** Q: What does `{ [K in "a" | "b"]: number }` produce as a type? A: `{ a: number; b: number }` — one property per member of the key union.
-**Mid:** Q: Is the `in` used in `{ [K in keyof T]: ... }` the same mechanism as the `in` used in `if ("key" in obj)`? A: No — they share a keyword but serve entirely different purposes: one is a compile-time mapped-type key iterator (builds a new object type), the other is a runtime property-existence check usable for narrowing a value's type within a conditional branch.
+- *Junior:* What does `{ [K in "a" | "b"]: number }` produce as a type?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `{ a: number; b: number }` — one property per member of the key union.
+
+  </details>
+
+- *Mid:* Is the `in` used in `{ [K in keyof T]: ... }` the same mechanism as the `in` used in `if ("key" in obj)`?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  No — they share a keyword but serve entirely different purposes: one is a compile-time mapped-type key iterator (builds a new object type), the other is a runtime property-existence check usable for narrowing a value's type within a conditional branch.
+
+  </details>
 
 ---
 
@@ -130,9 +191,32 @@ type AllValues = User[keyof User];   // string | { city: string; zip: string } �
 **Performance.** Cheap for direct lookups; chained/distributed indexed access over large unions can compound cost similarly to other union-heavy operations.
 
 ### Interview Q&A — §7.4
-**Junior:** Q: What does `User["id"]` give you as a type, given `interface User { id: string }`? A: `string` — the type of the `id` property.
-**Mid:** Q: What does `SomeArray[number]` mean as a type expression, and what's it commonly used for? A: It retrieves "the type of any element" of an array/tuple type (using the special `number` index type rather than a specific literal index) — commonly combined with `as const` on a runtime array to derive a literal union type from its actual elements (Ch. 2.7's pattern).
-**Senior:** Q: How does `T[keyof T]` behave when `T` has properties of different types, and why? A: It computes the type at each key in `keyof T` and unions all the results together — giving you "the type of any property value on `T`," which is genuinely useful for building generic value-extraction utilities, and is internally consistent with how indexed access distributes over key unions generally.
+- *Junior:* What does `User["id"]` give you as a type, given `interface User { id: string }`?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `string` — the type of the `id` property.
+
+  </details>
+
+- *Mid:* What does `SomeArray[number]` mean as a type expression, and what's it commonly used for?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  It retrieves "the type of any element" of an array/tuple type (using the special `number` index type rather than a specific literal index) — commonly combined with `as const` on a runtime array to derive a literal union type from its actual elements (Ch. 2.7's pattern).
+
+  </details>
+
+- *Senior:* How does `T[keyof T]` behave when `T` has properties of different types, and why?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  It computes the type at each key in `keyof T` and unions all the results together — giving you "the type of any property value on `T`," which is genuinely useful for building generic value-extraction utilities, and is internally consistent with how indexed access distributes over key unions generally.
+
+  </details>
 
 ---
 
@@ -168,15 +252,46 @@ The `as` clause lets you **rename** keys during mapping (here combined with temp
 
 **Good practices.** Learn to read/write the four canonical building blocks (`Partial`, `Required`, `Readonly`, `Record`-style) from scratch — they cover the large majority of real-world mapped-type needs, and understanding them by hand makes reading unfamiliar library-defined mapped types far less intimidating.
 **Bad practices.** Reaching for a hand-rolled mapped type when a built-in utility type (Ch. 10) already does exactly what's needed — reinvents a well-tested wheel and hurts readability for other engineers who recognize the standard names.
-**Common mistakes.** Forgetting the homomorphic-preservation behavior and being surprised that `{ [K in keyof T]: T[K] }` isn't just a no-op-looking identity but actually *preserves* per-property modifiers precisely because it's written in this specific homomorphic form (`keyof T` directly, not some derived/renamed key set) — non-homomorphic mapped types (e.g., ones using a fixed key union unrelated to an actual `keyof T`) don't get this modifier-preservation behavior.
+**Common mistakes.** Forgetting the homomorphic-preservation behavior and being surprised that `{ [K in keyof T]: T[K] }` isn't just a no-op-looking identity but actually *preserves* per-property modifiers precisely because it's written in this specific homomorphic form (`keyof T` directly, not some derived/renamed key set) — non-homomorphic mapped types (e.g., ones using a fixed key union unrelated to an actual `keyof T`) don't get this modifier-preservation behavior. `Pick` is the notable exception: `[P in K]` with `K extends keyof T` still keeps `T`'s modifiers, because the checker can trace `K` back to `T`.
 **Edge case.** Combining an `as` key-remapping clause with a conditional expression inside it lets you conditionally **drop** keys entirely from the resulting type (mapping a key to `never` in the `as` clause causes TS to omit that property altogether) — a genuinely elegant pattern used to build custom `Omit`-like or filter-by-value-type utilities.
 **Performance.** Mapped types over very large object types (hundreds of properties, or deeply recursive mapped types applied to nested structures) are one of the more common real-world compile-time cost centers in large codebases with auto-generated API types — a legitimate, frequently-cited performance concern at senior/staff level.
 
 ### Interview Q&A — §7.5
-**Junior:** Q: What does `{ [K in keyof T]?: T[K] }` do? A: Produces a new type with the same keys as `T`, but every property made optional — this is essentially how the built-in `Partial<T>` utility type works.
-**Mid:** Q: How do you remove `readonly` from every property of a type using a mapped type? A: `{ -readonly [K in keyof T]: T[K] }` — the `-` prefix explicitly strips the modifier, as opposed to omitting it (which would just leave existing modifiers as-is due to homomorphic preservation).
-**Senior:** Q: What does "homomorphic mapped type" mean, and why does it matter practically? A: A mapped type is homomorphic when it maps directly `over keyof T` (preserving T's structure/shape one-to-one), which causes TS to automatically carry over each property's existing modifiers (`readonly`, `?`) unless explicitly overridden — this is why `Partial<Readonly<T>>` behaves sensibly (still readonly, now also optional) instead of the mapping silently resetting modifiers; non-homomorphic mapped types (with a key set not directly derived from a single `keyof T`) don't get this automatic preservation and must handle modifiers explicitly.
-**FAANG/tricky:** Q: How can a mapped type with an `as` clause be used to *remove* keys conditionally, not just rename them? A: By mapping a key to `never` inside the `as` clause conditionally (e.g., `[K in keyof T as T[K] extends Function ? never : K]: T[K]`) — TS omits any property whose remapped key evaluates to `never` entirely from the resulting type, effectively implementing a type-level filter (e.g., "keep only non-function properties") without needing a separate `Omit`/`Pick` pass.
+- *Junior:* What does `{ [K in keyof T]?: T[K] }` do?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Produces a new type with the same keys as `T`, but every property made optional — this is essentially how the built-in `Partial<T>` utility type works.
+
+  </details>
+
+- *Mid:* How do you remove `readonly` from every property of a type using a mapped type?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `{ -readonly [K in keyof T]: T[K] }` — the `-` prefix explicitly strips the modifier, as opposed to omitting it (which would just leave existing modifiers as-is due to homomorphic preservation).
+
+  </details>
+
+- *Senior:* What does "homomorphic mapped type" mean, and why does it matter practically?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  A mapped type is homomorphic when it maps directly over `keyof T` (preserving T's structure/shape one-to-one), which causes TS to automatically carry over each property's existing modifiers (`readonly`, `?`) unless explicitly overridden — this is why `Partial<Readonly<T>>` behaves sensibly (still readonly, now also optional) instead of the mapping silently resetting modifiers; non-homomorphic mapped types (with a key set that can't be traced back to `keyof T`) don't get this automatic preservation and must handle modifiers explicitly.
+
+  </details>
+
+- *FAANG/tricky:* How can a mapped type with an `as` clause be used to *remove* keys conditionally, not just rename them?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  By mapping a key to `never` inside the `as` clause conditionally (e.g., `[K in keyof T as T[K] extends Function ? never : K]: T[K]`) — TS omits any property whose remapped key evaluates to `never` entirely from the resulting type, effectively implementing a type-level filter (e.g., "keep only non-function properties") without needing a separate `Omit`/`Pick` pass.
+
+  </details>
 
 **Predict the inferred type / coding challenge**
 ```ts
@@ -197,4 +312,4 @@ type Data = NonFunctionKeys<Service>; // { name: string } — methods filtered o
 
 ---
 
-**Next:** Chapter 8 — Advanced Types II: conditional types, `infer`, distributive conditional types, recursive types. Say **"next"** to continue.
+**Next:** Chapter 8 — Advanced Types II: conditional types, `infer`, distributive conditional types, recursive types.

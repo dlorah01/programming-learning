@@ -56,7 +56,8 @@ title: "Roadmap"
 
 ---
 
+### How to use it
+Answer each question out loud before opening its card, then mark whether you knew it. The course page lists every question you marked for review.
+
 ### How each chapter is built
 Every concept gets: intuition → technical definition → compiler internals → inference behavior → real-world use → good/bad practice → common mistakes/edge cases → performance notes → interview questions (junior/mid/senior/FAANG/tricky) → predict-the-type drills → debugging/refactoring exercises.
-
-Say **"next"** to continue to the next chapter, or name a chapter/topic to jump to it.

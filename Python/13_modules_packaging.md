@@ -9,12 +9,12 @@ title: "Module 12: Modules, Packaging, and Environments"
 
 ## 12.1 The Import System — What `import` Actually Does
 
-**Mechanics, precisely, connecting back to Module 0's execution model:** `import foo` does three things, in order: (1) check `sys.modules` — if `foo` was already imported anywhere in this process, return the cached module object immediately, no re-execution; (2) if not cached, locate `foo`'s source via `sys.path` (a list of directories searched in order); (3) execute `foo`'s entire top-level code (Module 0's execution model — every `def`/`class`/statement runs top-to-bottom, once) inside a fresh module namespace, then cache that namespace as the module object in `sys.modules` and bind it to the name `foo` in the importing scope.
+**Mechanics, precisely, connecting back to Module 0's execution model:** `import foo` does three things, in order: (1) check `sys.modules` — if `foo` was already imported anywhere in this process, return the cached module object immediately, no re-execution; (2) if not cached, locate `foo`'s source via `sys.path` (a list of directories searched in order); (3) create an empty module object, **put it in `sys.modules` first**, and then execute `foo`'s entire top-level code (Module 0's execution model — every `def`/`class`/statement runs top-to-bottom, once) inside its namespace; finally, bind it to the name `foo` in the importing scope. The "cache first, execute second" order is what makes circular imports behave the way they do below.
 
 ```python
 import sys
 print(sys.path)   # the actual search order: script's own dir, PYTHONPATH entries,
-                    # installed site-packages, stdlib — in a specific, checkable order
+                    # stdlib, then installed site-packages
 ```
 
 **Why "modules execute exactly once" matters practically:** any module-level code with side effects (opening a connection, printing something, registering a plugin) runs exactly once, the first time it's imported anywhere in the process — subsequent imports elsewhere in the codebase are free, cached lookups. This is architecturally identical to Node's CommonJS `require` caching (and ESM's module singleton behavior) — if you already understand why a Node module's top-level `console.log` only fires once regardless of how many files `require` it, you already understand this.
@@ -140,33 +140,76 @@ A virtual environment is, mechanically, a lightweight, mostly-symlinked copy of 
 
 ## 12.8 Exercise Solutions
 
-Try each exercise cold first, then check your reasoning here. Keep a short personal note on anything you got wrong — that running log is the highest-value review material as the course goes on.
+Try each exercise cold first, then open its answer to check your reasoning. Keep a short personal note on anything you got wrong — that running log is the highest-value review material as the course goes on.
 
-**Q — Predict the output:** Given `a.py` importing `b.py`, which imports `a.py` back, where `b.py` tries to call a function from `a.py` defined *after* the `import b` line in `a.py` — trace through the exact error.
-**A:** If `a.py` is run/imported first: `sys.modules['a']` is created and `a.py` begins executing top to bottom. It reaches `import b`, which begins executing `b.py`. `b.py` reaches `import a` — since `'a'` is already in `sys.modules` (even though only partially executed — only whatever ran before the `import b` line actually exists on that module object), Python returns that same partial module object rather than re-running `a.py` from scratch. If `b.py` then immediately tries to access a name from `a` that's defined *after* the `import b` line in `a.py`'s own source, that name simply doesn't exist yet on the partial module object — the result is `AttributeError: module 'a' has no attribute '<name>'`, raised from within `b.py`'s attempt to use it.
+- *Predict the output:* Given `a.py` importing `b.py`, which imports `a.py` back, where `b.py` tries to call a function from `a.py` defined *after* the `import b` line in `a.py` — trace through the exact error.
 
-**Q — Core:** Structure a package so `from mypkg import CoreThing` works, even though `CoreThing` is actually defined in `core.py`.
-**A:**
-```
-mypkg/__init__.py:  from .core import CoreThing
-mypkg/core.py:       class CoreThing: ...
-```
-`__init__.py` runs when `mypkg` is imported, and its `from .core import CoreThing` line pulls `CoreThing` into `mypkg`'s own namespace — so `from mypkg import CoreThing` works directly, without callers needing to know it actually lives in `mypkg.core`.
+  <details markdown="1">
+  <summary>Answer</summary>
 
-**Q — Debugging:** A teammate reports `ModuleNotFoundError: No module named 'requests'` despite having run `pip install requests` minutes earlier. Walk through the likely causes in priority order.
-**A:** (1) The install happened in a different virtual environment than the one actually being used to run the script — the single most common cause. (2) No virtual environment was active at all, and the install went to a different Python installation's site-packages than the one currently on `PATH`. (3) The IDE/terminal is configured to use a different interpreter than expected — confirm with `which python` and `which pip` (or `python -m pip show requests`) that they point at the same interpreter actually running the script.
+  If `a.py` is *imported* first (`import a` from another file): `sys.modules['a']` is created and `a.py` begins executing top to bottom. It reaches `import b`, which begins executing `b.py`. `b.py` reaches `import a` — since `'a'` is already in `sys.modules` (even though only partially executed — only whatever ran before the `import b` line actually exists on that module object), Python returns that same partial module object rather than re-running `a.py` from scratch. If `b.py` then immediately tries to access a name from `a` that's defined *after* the `import b` line in `a.py`'s own source, that name simply doesn't exist yet on the partial module object — the result is `AttributeError: module 'a' has no attribute '<name>'`, raised from within `b.py`'s attempt to use it (recent versions word it as "partially initialized module 'a'…" and suggest a circular import). With `from a import name` instead, the same situation raises `ImportError`.
 
-**Q — Interview (junior):** "What does `if __name__ == '__main__':` actually check, and why is it idiomatic to wrap script entry-point logic in it?"
-**A:** It checks whether the current module is being run directly (`__name__` is set to `"__main__"`) versus being imported by something else (`__name__` is instead set to the module's own dotted name). Wrapping entry-point logic in it lets a file serve double duty as both a reusable, importable module and a directly-runnable script, without the act of importing it accidentally triggering script-only side effects (like parsing `sys.argv` or immediately running a CLI command).
+  Running `python a.py` directly is a different case: the script is registered as `__main__`, not `a`, so `b.py`'s `import a` loads `a.py` a *second* time as a separate module, whose own `import b` finds the partial `b`. The bug may then not show up at all, which is why a circular import can work as a script and fail when imported.
 
-**Q — Interview (mid):** "Explain why Python needs virtual environments as an explicit, separate concept, when Node's `npm install` gives you project-scoped dependencies automatically."
-**A:** `pip install` is global (or user-wide) by default, with no automatic per-project scoping built into the tool itself — two projects requiring incompatible versions of the same library would directly conflict without some isolation mechanism. Node's `npm install` writes into a project-local `node_modules/` folder automatically, so project-level isolation is simply the default, built-in behavior with zero extra step required. Python instead requires explicitly opting into that isolation by creating and activating a virtual environment per project.
+  </details>
 
-**Q — Interview (senior):** Justify a dependency-management tool choice (`pip`+`requirements.txt`, `poetry`, or `uv`) for a new production service, considering reproducibility, CI speed, and onboarding friction for Node-background engineers.
-**A:** `uv` is a strong default recommendation for a new service: its `pyproject.toml` + lockfile model maps closely onto the `package.json` + `package-lock.json` mental model a Node-background team already has, its dependency resolution and install speed are dramatically faster than `pip`'s (real CI time savings at scale), and it remains standards-compliant with the broader `pyproject.toml` ecosystem. `poetry` is an equally defensible, more battle-tested alternative with a longer production track record. Raw `pip` + `requirements.txt` is the weakest choice for a *new* production service specifically because of its weaker reproducibility guarantee without a real, automatically-maintained lockfile — a genuine regression from what an `npm`-based team would already be used to.
+- *Core:* Structure a package so `from mypkg import CoreThing` works, even though `CoreThing` is actually defined in `core.py`.
 
-**Q — Advanced:** Diagnose and fix a genuine circular import between two modules that both need functions from each other, without merging them into one file.
-**A:** Fix 1 — deferred/local import: move the problematic `import` statement inside the specific function that needs it, so it executes at call time rather than at module-import time (by which point both modules have already finished their top-level execution) — quick to apply, but can read as a code smell if it happens in more than one or two places. Fix 2 — extract the genuinely shared logic into a third module (`shared.py`) that both original modules import from instead of importing each other — more structurally correct, since it actually removes the circular dependency rather than working around its symptom, but requires correctly identifying what's truly shared versus what's meant to stay separate. Tradeoff: local imports are faster to apply and less invasive but leave the underlying circular *design* dependency intact; extraction takes more upfront work but genuinely resolves the structural issue rather than papering over it.
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  ```
+  mypkg/__init__.py:  from .core import CoreThing
+  mypkg/core.py:       class CoreThing: ...
+  ```
+  `__init__.py` runs when `mypkg` is imported, and its `from .core import CoreThing` line pulls `CoreThing` into `mypkg`'s own namespace — so `from mypkg import CoreThing` works directly, without callers needing to know it actually lives in `mypkg.core`.
+
+  </details>
+
+- *Debugging:* A teammate reports `ModuleNotFoundError: No module named 'requests'` despite having run `pip install requests` minutes earlier. Walk through the likely causes in priority order.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  (1) The install happened in a different virtual environment than the one actually being used to run the script — the single most common cause. (2) No virtual environment was active at all, and the install went to a different Python installation's site-packages than the one currently on `PATH`. (3) The IDE/terminal is configured to use a different interpreter than expected — confirm with `which python` and `which pip` (or `python -m pip show requests`) that they point at the same interpreter actually running the script.
+
+  </details>
+
+- *Interview (junior):* "What does `if __name__ == '__main__':` actually check, and why is it idiomatic to wrap script entry-point logic in it?"
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  It checks whether the current module is being run directly (`__name__` is set to `"__main__"`) versus being imported by something else (`__name__` is instead set to the module's own dotted name). Wrapping entry-point logic in it lets a file serve double duty as both a reusable, importable module and a directly-runnable script, without the act of importing it accidentally triggering script-only side effects (like parsing `sys.argv` or immediately running a CLI command).
+
+  </details>
+
+- *Interview (mid):* "Explain why Python needs virtual environments as an explicit, separate concept, when Node's `npm install` gives you project-scoped dependencies automatically."
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `pip install` is global (or user-wide) by default, with no automatic per-project scoping built into the tool itself — two projects requiring incompatible versions of the same library would directly conflict without some isolation mechanism. Node's `npm install` writes into a project-local `node_modules/` folder automatically, so project-level isolation is simply the default, built-in behavior with zero extra step required. Python instead requires explicitly opting into that isolation by creating and activating a virtual environment per project.
+
+  </details>
+
+- *Interview (senior):* Justify a dependency-management tool choice (`pip`+`requirements.txt`, `poetry`, or `uv`) for a new production service, considering reproducibility, CI speed, and onboarding friction for Node-background engineers.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `uv` is a strong default recommendation for a new service: its `pyproject.toml` + lockfile model maps closely onto the `package.json` + `package-lock.json` mental model a Node-background team already has, its dependency resolution and install speed are dramatically faster than `pip`'s (real CI time savings at scale), and it remains standards-compliant with the broader `pyproject.toml` ecosystem. `poetry` is an equally defensible, more battle-tested alternative with a longer production track record. Raw `pip` + `requirements.txt` is the weakest choice for a *new* production service specifically because of its weaker reproducibility guarantee without a real, automatically-maintained lockfile — a genuine regression from what an `npm`-based team would already be used to.
+
+  </details>
+
+- *Advanced:* Diagnose and fix a genuine circular import between two modules that both need functions from each other, without merging them into one file.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Fix 1 — deferred/local import: move the problematic `import` statement inside the specific function that needs it, so it executes at call time rather than at module-import time (by which point both modules have already finished their top-level execution) — quick to apply, but can read as a code smell if it happens in more than one or two places. Fix 2 — extract the genuinely shared logic into a third module (`shared.py`) that both original modules import from instead of importing each other — more structurally correct, since it actually removes the circular dependency rather than working around its symptom, but requires correctly identifying what's truly shared versus what's meant to stay separate. Tradeoff: local imports are faster to apply and less invasive but leave the underlying circular *design* dependency intact; extraction takes more upfront work but genuinely resolves the structural issue rather than papering over it.
+
+  </details>
 
 ---
 

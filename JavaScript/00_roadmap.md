@@ -48,7 +48,7 @@ LANGUAGE FUNDAMENTALS (scope, hoisting, TDZ, types, coercion)
 
 ## Chapter list (delivered as separate files)
 
-1. **01_foundations.md** ✅ — History, ECMAScript, engines (V8/SpiderMonkey/JSC), parsing, compilation vs interpretation, JIT, runtime vs engine, browser vs Node, the execution model
+1. **01_foundations.md** — History, ECMAScript, engines (V8/SpiderMonkey/JSC), parsing, compilation vs interpretation, JIT, runtime vs engine, browser vs Node, the execution model
 2. **02_language_fundamentals.md** — variables, scope, hoisting, TDZ, data types, primitives vs objects, boxing, coercion, equality, truthy/falsy, operators
 3. **03_functions.md** — declarations/expressions/arrows, `this`, `bind`/`call`/`apply`, closures, lexical scope, HOFs, currying, composition, recursion
 4. **04_objects_and_prototypes.md** — creation patterns, property descriptors, getters/setters, enumerability, prototype chain, `Object.create`, `Reflect`, `Proxy`
@@ -63,6 +63,6 @@ LANGUAGE FUNDAMENTALS (scope, hoisting, TDZ, types, coercion)
 
 Each chapter follows the same template: intuitive explanation → formal explanation → why it exists → internals → examples (easy → hard) → mental model → common mistakes/misconceptions → edge cases → best practices → performance notes → when NOT to use it → interview questions (beginner/mid/senior/FAANG-style) → exercises/challenges.
 
-## How we'll proceed
+## How to use it
 
-Say **"next"** and I'll produce Chapter 2, and so on — each as its own file. You can also jump around ("do Chapter 6 next," or "go deeper on closures before we move on") and I'll adjust. Chapter 1 is attached now.
+Read the chapters in order: each one builds on the ones before it. Try to answer the interview questions before opening their cards, do the exercises closed-book, and then check them against the [answer key](13_exercises_answer_key.md). Finish with the [mechanism drill](14_mechanism_drill.html).

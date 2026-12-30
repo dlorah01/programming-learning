@@ -44,5 +44,5 @@ Start with the **[Roadmap](00_roadmap.html)** for how the modules connect to eac
 ## Suggested Path
 
 1. Read the **[Roadmap](00_roadmap.html)** first — it explains why the modules are sequenced the way they are.
-2. Work Modules 1 → 19 in order, attempting each module's exercises cold before reading its **Exercise Solutions** section further down the same page.
-3. Use **[Module 20](20_interview_sprint.html)** for spaced-repetition review — revisit it repeatedly, not once.
+2. Work Modules 0 → 18 in order, attempting each module's exercises cold before reading its **Exercise Solutions** section further down the same page.
+3. Use **[Module 19](20_interview_sprint.html)** for spaced-repetition review — revisit it repeatedly, not once.

@@ -18,7 +18,7 @@ import { type User, fetchUser } from "./api"; // inline type-only specifier, mix
 ```
 
 **Compiler behavior — `moduleResolution` strategies.**
-- `Node10` (legacy, was called `"node"`): mimics old CommonJS `require()` resolution — extension-less imports, `index.js` folder resolution, no `exports` field awareness.
+- `Node10` (legacy, was called `"node"`; removed in TypeScript 7): mimics old CommonJS `require()` resolution — extension-less imports, `index.js` folder resolution, no `exports` field awareness.
 - `Node16`/`NodeNext`: mirrors modern Node's actual dual ESM/CJS resolution algorithm, respects `package.json` `"exports"` maps and requires explicit file extensions in relative ESM imports (`./foo.js`, even when importing from a `.ts` file — a famous, frequently-confusing modern-Node-ESM requirement).
 - `Bundler`: designed for bundler-based toolchains (Vite, esbuild, webpack) that have their own resolution logic more permissive than Node's — allows extension-less imports and `package.json` conditions similar to bundlers' actual behavior, without requiring the strict Node ESM extension rules.
 
@@ -31,9 +31,32 @@ import { type User, fetchUser } from "./api"; // inline type-only specifier, mix
 **Performance.** Module resolution itself is usually fast, but misconfigured resolution (e.g., accidentally resolving into a huge `node_modules` type-checking pass) combined with `skipLibCheck: false` can be a real, measurable build-time cost.
 
 ### Interview Q&A — §11.1
-**Junior:** Q: What does `import type { User } from "./types"` do differently from a normal `import`? A: It explicitly marks the import as type-only, guaranteeing the compiler erases it completely at emit time with no runtime `require`/`import` produced, regardless of how the transpiler analyzes the rest of the file.
-**Mid:** Q: Why might `import type` matter more under `isolatedModules`? A: Single-file transpilers (Babel, esbuild, swc) can't see across files to determine whether an imported name is a type or a value, so they rely on explicit signals; without `import type`, an ambiguous import might either be incorrectly left in (harmless but wasteful) or, in genuinely ambiguous cases, mishandled — explicit `import type` removes the ambiguity entirely.
-**Senior:** Q: Why do relative imports need explicit `.js` extensions under `NodeNext` moduleResolution even in `.ts` source files? A: TS models Node's actual ESM resolution algorithm, which requires explicit extensions for relative specifiers (unlike CommonJS's implicit extension-guessing) — since the `.ts` file will be emitted as a `.js` file, the import specifier must already reference the *emitted* filename's extension (`.js`) so the real runtime resolution succeeds; TS enforces this at compile time specifically to prevent a category of "works in the type checker, breaks at actual runtime" bug.
+- *Junior:* What does `import type { User } from "./types"` do differently from a normal `import`?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  It explicitly marks the import as type-only, guaranteeing the compiler erases it completely at emit time with no runtime `require`/`import` produced, regardless of how the transpiler analyzes the rest of the file.
+
+  </details>
+
+- *Mid:* Why might `import type` matter more under `isolatedModules`?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Single-file transpilers (Babel, esbuild, swc) can't see across files to determine whether an imported name is a type or a value, so they rely on explicit signals; without them, a type-only import that is left in is not harmless: in native ESM, importing a name the module doesn't export is a `SyntaxError` at load time. Re-exports are the worst case, because `export { User } from "./user"` gives a single-file tool no clue at all. Explicit `import type`/`export type` removes the ambiguity, and `verbatimModuleSyntax: true` makes the compiler require it.
+
+  </details>
+
+- *Senior:* Why do relative imports need explicit `.js` extensions under `NodeNext` moduleResolution even in `.ts` source files?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  TS models Node's actual ESM resolution algorithm, which requires explicit extensions for relative specifiers (unlike CommonJS's implicit extension-guessing) — since the `.ts` file will be emitted as a `.js` file, the import specifier must already reference the *emitted* filename's extension (`.js`) so the real runtime resolution succeeds; TS enforces this at compile time specifically to prevent a category of "works in the type checker, breaks at actual runtime" bug.
+
+  </details>
 
 ---
 
@@ -49,7 +72,7 @@ namespace Geometry {
 }
 const p: Geometry.Point = { x: 0, y: 0 };
 ```
-Compiles (pre-modern targets) to a real runtime IIFE-wrapped object, similar in spirit to the regular-`enum` emit pattern from Ch. 2.6 — another one of the rare non-fully-erased TS constructs.
+Compiles, for every target, to a real runtime object built by an IIFE, like the regular-`enum` emit from Ch. 2.6 (a namespace that contains only types emits nothing) — another one of the rare non-fully-erased TS constructs.
 
 **Compiler behavior.** Namespaces can span multiple files via triple-slash directives (`/// <reference path="..." />`) — a pre-ES-modules file-linking mechanism, now essentially obsolete for application code but still occasionally seen in older/`.d.ts`-only codebases.
 
@@ -62,9 +85,32 @@ Compiles (pre-modern targets) to a real runtime IIFE-wrapped object, similar in 
 **Performance.** Emitted namespace IIFE code adds real (if small) runtime bytes, similar to regular enums (Ch. 2.6) — a minor but real consideration for bundle-size-sensitive contexts, and one more reason modern application code prefers ES modules (zero namespace-wrapper overhead).
 
 ### Interview Q&A — §11.2
-**Junior:** Q: Are namespaces still recommended for organizing modern TypeScript application code? A: No — ES modules (separate files with `import`/`export`) are the modern standard; namespaces are a largely legacy feature retained mainly for ambient global library typing and specific declaration-merging scenarios.
-**Mid:** Q: Give one legitimate modern use case for `namespace`. A: Typing an old-style global JavaScript library that attaches a nested object structure to the global scope (rather than using ES module exports) — an ambient `.d.ts` file can model that structure naturally with namespaces, matching how the library actually behaves at runtime.
-**Senior:** Q: Why do namespaces, unlike interfaces/type aliases, produce real runtime JavaScript output? A: Because a namespace can contain actual runtime values (functions, variables, nested namespaces), not just type declarations — the compiler must emit a real object (via an IIFE pattern) to hold those runtime members and support the dot-access syntax (`Geometry.distance(...)`) at runtime, exactly analogous to why regular (non-const) `enum`s also produce real runtime objects (Ch. 2.6) — anything with genuine runtime members can't be fully erased.
+- *Junior:* Are namespaces still recommended for organizing modern TypeScript application code?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  No — ES modules (separate files with `import`/`export`) are the modern standard; namespaces are a largely legacy feature retained mainly for ambient global library typing and specific declaration-merging scenarios.
+
+  </details>
+
+- *Mid:* Give one legitimate modern use case for `namespace`.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Typing an old-style global JavaScript library that attaches a nested object structure to the global scope (rather than using ES module exports) — an ambient `.d.ts` file can model that structure naturally with namespaces, matching how the library actually behaves at runtime.
+
+  </details>
+
+- *Senior:* Why do namespaces, unlike interfaces/type aliases, produce real runtime JavaScript output?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Because a namespace can contain actual runtime values (functions, variables, nested namespaces), not just type declarations — the compiler must emit a real object (via an IIFE pattern) to hold those runtime members and support the dot-access syntax (`Geometry.distance(...)`) at runtime, exactly analogous to why regular (non-const) `enum`s also produce real runtime objects (Ch. 2.6) — anything with genuine runtime members can't be fully erased.
+
+  </details>
 
 ---
 
@@ -96,9 +142,32 @@ No function bodies, no implementation — just signatures. The `declare` keyword
 **Performance.** Generating `.d.ts` output adds real (usually modest) time to the build; consuming a package's `.d.ts` files during type-checking is subject to the same `skipLibCheck` considerations as any other dependency type (Ch. 1.6).
 
 ### Interview Q&A — §11.3
-**Junior:** Q: What goes inside a `.d.ts` file? A: Only type declarations/signatures — no actual implementation code (no function bodies, no runnable statements).
-**Mid:** Q: How do you get TypeScript to consume a plain JavaScript library that has no types of its own? A: Install community-maintained types from DefinitelyTyped (`@types/package-name`) if available, or hand-write a `.d.ts` describing the library's actual runtime shape if not.
-**Senior:** Q: Why is auto-generating `.d.ts` from real `.ts` source (via `declaration: true`) strongly preferred over hand-writing/maintaining separate `.d.ts` files for your own library's types? A: Hand-maintained, parallel `.d.ts` files have no compiler-enforced connection to the actual implementation — any change to the real code's signatures requires a human to remember to update the separate declaration file, which reliably drifts out of sync over time in any actively-developed codebase; auto-generation makes the published type surface a direct, compiler-verified derivative of the real source, eliminating that entire class of bug.
+- *Junior:* What goes inside a `.d.ts` file?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Only type declarations/signatures — no actual implementation code (no function bodies, no runnable statements).
+
+  </details>
+
+- *Mid:* How do you get TypeScript to consume a plain JavaScript library that has no types of its own?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Install community-maintained types from DefinitelyTyped (`@types/package-name`) if available, or hand-write a `.d.ts` describing the library's actual runtime shape if not.
+
+  </details>
+
+- *Senior:* Why is auto-generating `.d.ts` from real `.ts` source (via `declaration: true`) strongly preferred over hand-writing/maintaining separate `.d.ts` files for your own library's types?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Hand-maintained, parallel `.d.ts` files have no compiler-enforced connection to the actual implementation — any change to the real code's signatures requires a human to remember to update the separate declaration file, which reliably drifts out of sync over time in any actively-developed codebase; auto-generation makes the published type surface a direct, compiler-verified derivative of the real source, eliminating that entire class of bug.
+
+  </details>
 
 ---
 
@@ -108,16 +177,22 @@ No function bodies, no implementation — just signatures. The `declare` keyword
 
 **Technical explanation.**
 ```ts
+// globals.d.ts — no top-level import/export, so everything here is global
 declare const __VERSION__: string;              // a global injected by a bundler at build time
 declare function gtag(...args: any[]): void;      // a script-tag-loaded global analytics function
 declare module "*.svg" {                            // non-JS asset imports (bundler-specific)
   const content: string;
   export default content;
 }
-declare global {                                    // augmenting the actual global scope
+```
+```ts
+// window.d.ts — a module (it has an export), so reaching the global scope needs `declare global`
+export {};
+declare global {
   interface Window { myGlobalFlag: boolean; }
 }
 ```
+Keep the two kinds of file separate: `declare global` is only allowed in a module, and inside a module `declare module "*.svg"` means "augment an existing module" instead of declaring a new one.
 
 **Internal behavior.** `declare` tells the checker "trust that this exists and has this shape at runtime — don't require an implementation, and don't emit anything for this declaration itself." Ambient declarations produce **zero runtime output** on their own; they're pure compile-time type information layered on top of something that exists through some other mechanism (a bundler's global injection, a script tag, a webpack asset loader).
 
@@ -132,9 +207,32 @@ declare global {                                    // augmenting the actual glo
 **Performance.** Negligible — pure compile-time constructs with no runtime footprint of their own.
 
 ### Interview Q&A — §11.4
-**Junior:** Q: What does `declare const API_URL: string;` mean, with no assigned value? A: It tells the compiler that a value named `API_URL` of type `string` exists at runtime (injected by some external mechanism, e.g. a bundler), without providing or requiring an actual implementation in this file — purely a type-level promise.
-**Mid:** Q: Why does a `.d.ts` file with no top-level `import`/`export` behave differently (in terms of scoping) from one that has them? A: A file with no top-level `import`/`export` is treated as a **script**, and its declarations are automatically global; a file with any top-level `import`/`export` becomes a **module**, and its declarations are scoped to that module by default — requiring an explicit `declare global { ... }` block if you specifically want to reach out and augment the true global scope from within a module file.
-**Senior:** Q: What's the real risk of using `declare` to silence a "cannot find name" error, and how would you responsibly verify it's safe? A: `declare` is an entirely unchecked assertion — the compiler takes your word for it with zero verification, so if the declared shape doesn't actually match what exists at runtime (wrong type, wrong existence at all, e.g. a global only injected in some environments/build configs), you get silent type-checking success and a genuine runtime failure with no compiler safety net; before adding a `declare`, verify (through documentation, runtime logging, or the actual injecting mechanism's source) that the declared name and shape are accurate and consistently present in every environment the code will actually run in.
+- *Junior:* What does `declare const API_URL: string;` mean, with no assigned value?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  It tells the compiler that a value named `API_URL` of type `string` exists at runtime (injected by some external mechanism, e.g. a bundler), without providing or requiring an actual implementation in this file — purely a type-level promise.
+
+  </details>
+
+- *Mid:* Why does a `.d.ts` file with no top-level `import`/`export` behave differently (in terms of scoping) from one that has them?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  A file with no top-level `import`/`export` is treated as a **script**, and its declarations are automatically global; a file with any top-level `import`/`export` becomes a **module**, and its declarations are scoped to that module by default — requiring an explicit `declare global { ... }` block if you specifically want to reach out and augment the true global scope from within a module file.
+
+  </details>
+
+- *Senior:* What's the real risk of using `declare` to silence a "cannot find name" error, and how would you responsibly verify it's safe?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `declare` is an entirely unchecked assertion — the compiler takes your word for it with zero verification, so if the declared shape doesn't actually match what exists at runtime (wrong type, wrong existence at all, e.g. a global only injected in some environments/build configs), you get silent type-checking success and a genuine runtime failure with no compiler safety net; before adding a `declare`, verify (through documentation, runtime logging, or the actual injecting mechanism's source) that the declared name and shape are accurate and consistently present in every environment the code will actually run in.
+
+  </details>
 
 ---
 
@@ -145,18 +243,28 @@ declare global {                                    // augmenting the actual glo
 **Technical explanation.**
 ```ts
 // your-app/types/express-augment.d.ts
-import "express"; // ensures this file is treated as touching that module, not just declaring a new one
-declare module "express" {
+import "express"; // makes this file a module and ties it to the real package
+declare module "express-serve-static-core" { // where Request is actually declared
   interface Request {
     user?: { id: string; role: string };
   }
 }
 ```
-Now every `Request` type throughout your application (including inside Express's own middleware type signatures) sees the combined shape — `req.user` is available and correctly typed everywhere, with zero changes to Express's actual source.
+Now `req.user` is typed everywhere, including the `req` that Express passes to your route callbacks, with zero changes to Express's actual source.
 
-**Internal behavior — why the module specifier must match exactly.** The `declare module "express"` string must resolve to the **exact same module** the library itself uses internally to declare `Request` — if your ambient file's module path doesn't correctly resolve to that same underlying module (e.g., due to a subtly different package resolution path, or targeting a re-exporting wrapper module instead of the true source), TS creates an entirely new, unrelated ambient module declaration instead of merging with the real one — your augmentation silently does nothing where you expected it, and you won't necessarily get an error, just missing functionality. This is one of the most genuinely confusing real-world TS gotchas, and understanding *why* it happens (declaration merging is fundamentally Symbol-based — Ch. 5.2 — and requires resolving to the literal same Symbol) is a strong senior-level signal.
+Express also offers an official hook that doesn't depend on that internal package name: a global, empty `Express.Request` interface that its own `Request` extends. This form is the one to prefer:
+```ts
+export {};
+declare global {
+  namespace Express {
+    interface Request { user?: { id: string; role: string } }
+  }
+}
+```
 
-**Compiler behavior.** For augmentation to correctly target a specific existing module (rather than accidentally creating a new global ambient module), the augmenting file typically needs at least one top-level `import`/`export` of its own (making it a module in TS's own scoping model, §11.4) — a bare `declare module "express" {...}` with no surrounding module context can behave differently than one nested inside a proper module file; the common, robust convention is exactly the `import "express";` side-effect import shown above, which both establishes module context and confirms/anchors the resolution target.
+**Internal behavior — why the module specifier must match exactly.** The string must name the module where the interface is **originally declared**. The popular `declare module "express" { interface Request { … } }` shows why: `"express"` has its own `Request`, which extends the one in `express-serve-static-core`. Augmenting it adds `user` to the `Request` you *import*, but `app.get("/", (req, res) => …)` types `req` with the other one, so `req.user` is an error there. A misspelled module name in a `.d.ts` is worse: it declares something new that nobody uses, with no error. This is one of the most genuinely confusing real-world TS gotchas, and understanding *why* it happens (declaration merging is fundamentally Symbol-based — Ch. 5.2 — and requires resolving to the literal same Symbol) is a strong senior-level signal.
+
+**Compiler behavior.** To augment an existing module, the file needs at least one top-level `import`/`export` of its own (making it a module, §11.4). In a file without one, `declare module "some-lib" {...}` *declares* the whole module from scratch, and hides the library's real types instead of adding to them. The `import "express";` above, or a plain `export {};`, is enough.
 
 **Real-world use cases.** Adding custom properties to Express's `Request`/`Response` (auth middleware, request-scoped context), extending Redux's `Store` types, adding custom Jest matcher types (`expect.extend` + a matching `declare global { namespace jest { interface Matchers<R> { ... } } }` augmentation — a very common real pattern), extending React's built-in `JSX.IntrinsicElements` for custom elements/web components.
 
@@ -167,19 +275,42 @@ Now every `Request` type throughout your application (including inside Express's
 **Performance.** No special cost beyond ordinary declaration merging (Ch. 5.2).
 
 ### Interview Q&A — §11.5
-**Junior:** Q: What is module augmentation used for? A: Adding new properties/members to a type defined in a third-party (or separate first-party) module, without modifying that module's own source — commonly used to add custom properties like `req.user` to Express's `Request` type.
-**Mid:** Q: Why does a module augmentation file often need a top-level `import "the-target-module";` even if nothing from it is actually used? A: It's a "side-effect import" that establishes the file as a module (rather than a global script) and anchors the `declare module "the-target-module" {...}` block to correctly target and merge with that library's real, already-existing module declaration, rather than accidentally creating a new, unrelated ambient module of the same name.
-**Senior/FAANG:** Q: Why can module augmentation silently "not work" — compiling with no errors but the augmented properties never actually appearing where expected — and how would you diagnose it? A: Declaration merging is fundamentally based on resolving to the exact same underlying Symbol (Ch. 5.2); if the augmenting `declare module "..."` string doesn't resolve through TS's module resolution to the literal same module the library itself uses internally (e.g., resolving through a different path, a re-export barrel, or a mismatched package version), TS creates a brand-new, separate ambient module declaration under that name instead of merging into the real one — this compiles cleanly (it's valid syntax) but has no effect anywhere the library's real types are actually used. Diagnosing it typically means verifying the exact resolved module path (e.g., checking the library's own `.d.ts` module declaration string matches character-for-character) and confirming the augmentation file is actually included in the program (Ch. 1.5).
+- *Junior:* What is module augmentation used for?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Adding new members to an interface defined in a third-party (or separate first-party) module, without modifying that module's own source — commonly used to add custom properties like `req.user` to Express's `Request` type.
+
+  </details>
+
+- *Mid:* Why does a module augmentation file often start with a top-level `import "the-target-module";` or `export {};`?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Any top-level import or export makes the file a module, and only inside a module does `declare module "x" {...}` mean "augment the existing module x". In a file without one, the same block *declares* `x` from scratch, replacing the library's real types with just what you wrote.
+
+  </details>
+
+- *Senior/FAANG:* Why can module augmentation silently "not work" — compiling with no errors but the augmented properties never actually appearing where expected — and how would you diagnose it?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Merging needs both declarations to share the same Symbol (Ch. 5.2). Three common ways to miss it: (1) the interface you augment isn't the one the library uses — `declare module "express" { interface Request … }` changes the imported `Request`, but route callbacks use the one from `express-serve-static-core`; (2) the module name is misspelled in a `.d.ts`, which just declares an unused module; (3) the file isn't in the program at all. To diagnose: run `tsc --listFiles` to confirm the file is included, then "go to definition" on the type of the exact value that fails (the callback's `req`, not your import) and augment the module where *that* interface is declared.
+
+  </details>
 
 ---
 
 ## Practical Exercises — Chapter 11
 
 1. **Ambient global drill:** Write ambient declarations for a hypothetical bundler-injected `__BUILD_TIME__: string` global and a `*.svg` asset module, and use both in a small sample file.
-2. **Express augmentation (or equivalent):** Practice the full `declare module "express" { interface Request { ... } }` pattern (or the equivalent for any library you use), including the anchoring import, and verify it applies correctly across your codebase.
+2. **Express augmentation (or equivalent):** Add `req.user` to Express with `declare global { namespace Express { interface Request { ... } } }` (or do the equivalent for a library you use), and check it both on an imported `Request` and on the `req` of an inline route callback. Then try `declare module "express"` and see which of the two breaks.
 3. **Module resolution audit:** For a real (or hypothetical) Node.js project, decide the correct `module`/`moduleResolution` pairing for (a) a pure ESM Node 20 backend, (b) a dual CJS/ESM published library, (c) a Vite-bundled frontend app — justify each.
 4. **Diagnose a broken augmentation:** Deliberately misconfigure a module augmentation's target path so it silently fails to merge, observe the "no error but no effect" symptom, then fix it — document exactly what you changed.
 
 ---
 
-**Next:** Chapter 12 — Compiler-Level Features: decorators, metadata, mixins, and a full declaration-merging deep dive. Say **"next"** to continue.
+**Next:** Chapter 12 — Compiler-Level Features: decorators, metadata, mixins, and a full declaration-merging deep dive.
