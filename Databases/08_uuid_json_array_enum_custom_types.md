@@ -238,9 +238,9 @@ SELECT pg_typeof(1 + 1.5)      AS int_numeric,        -- numeric
 ```
 ### 8.4 Resolution rules (summary of the documented algorithm)
 
-1. **Operators:** find candidates by name and argument count; keep those that match with the fewest/ implicit conversions; prefer exact matches; use categories and preferred types; treat `unknown` as matching the other side's type. If it cannot choose: *"operator is not unique"* or *"operator does not exist: text + integer"*.
+1. **Operators:** find candidates by name and argument count; keep those that match with the fewest implicit conversions; prefer exact matches; use categories and preferred types; treat `unknown` as matching the other side's type. If it cannot choose: *"operator is not unique"* or *"operator does not exist: text + integer"*.
 2. **Functions:** same idea across overloads (`round(numeric)`, `round(double precision)`).
-3. **`UNION`, `CASE`, `COALESCE`, `ARRAY[...]`:** all branches are resolved to **one common type**: if one side is `unknown` it takes the other's type; otherwise the first non-`unknown` type is the candidate and every other branch must be implicitly convertible to it. This is why `CASE` with integer and text fails (Lesson 05).
+3. **`UNION`, `CASE`, `COALESCE`, `ARRAY[...]`:** all branches are resolved to **one common type**: if one side is `unknown` it takes the other's type; otherwise it starts with the first non-`unknown` type and moves to another branch's type when the conversion is implicit only in that direction (`integer`, then `numeric` → `numeric`). If the branches end up with no common type, it fails: that is why `CASE` with integer and text fails (Lesson 05).
 
 ```sql
 SELECT 1 UNION SELECT 1.5;           -- numeric: 1, 1.5
@@ -312,7 +312,7 @@ CREATE TABLE orders_bad (id bigint PRIMARY KEY, data jsonb);   -- no FKs, no NOT
 CREATE TABLE posts_bad (id int PRIMARY KEY, tag_ids int[]);    -- no FK to tags; cannot cascade; cannot join cheaply
 
 -- 5. Expecting to remove or reorder an enum value
-ALTER TYPE invoice_status DROP VALUE 'void';                   -- syntax error: not supported
+ALTER TYPE invoice_status DROP VALUE 'void';                   -- ERROR: dropping an enum value is not implemented
 
 -- 6. Relying on unknown-literal behavior with two literals
 SELECT '1' + '2';                                              -- operator is not unique

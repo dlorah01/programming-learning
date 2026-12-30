@@ -191,7 +191,7 @@ Observed on 16.15 (five children of five parents, one action each):
 | Action | Delete the parent | Observed |
 |---|---|---|
 | `NO ACTION` | `DELETE FROM par WHERE id=1` | `ERROR: ... violates foreign key constraint "ch_ra_par_id_fkey" ... Key (id)=(1) is still referenced from table "ch_ra".` |
-| `RESTRICT` | same | same style of error |
+| `RESTRICT` | same | same style of error (18+ has its own message, `violates RESTRICT setting of foreign key constraint`, and SQLSTATE 23001 instead of 23503) |
 | `CASCADE` | `DELETE ... id=2` | child count went to 0 |
 | `SET NULL` | `DELETE ... id=3` | child `par_id` became NULL |
 | `SET DEFAULT` | `DELETE ... id=4` (default 5) | child `par_id` became 5 |

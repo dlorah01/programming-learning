@@ -41,7 +41,9 @@ Observed plans (all with `o_cs`):
 | `status = 'paid' AND total = 7` | Bitmap Index Scan on `status` only | **2,639** (index part: 169 pages; table reads 50,000 candidate rows) |
 | `status = 'paid'` | **Seq Scan** | 2,496 |
 
-Conclusion: the index is built for queries that fix `cust`. A query on only the **second** column cannot descend to a narrow range; the planner either scans the whole index (index part 169 pages for `status`) or ignores it. PostgreSQL 16 has no "skip scan": with an index on `(cust, total)` and `WHERE total = 5`, the observed plan was a **Seq Scan** (I did not check later versions).
+Conclusion: the index is built for queries that fix `cust`. A query on only the **second** column cannot descend to a narrow range; the planner either scans the whole index (index part 169 pages for `status`) or ignores it. PostgreSQL 16 has no "skip scan": with an index on `(cust, total)` and `WHERE total = 5`, the observed plan was a **Seq Scan**.
+
+**[PG 18+] skip scan.** Version 18 can use the index without a condition on its first column: it repeats the search once per distinct value of that column. In a separate test on 18.1 (200,000 rows, index on `(st, d)`, `st` with 4 values), `WHERE d = 777` used an `Index Scan` with `Index Searches: 5` and 19 buffers, against 2,273 for the sequential scan. It pays off only when the skipped column has **few distinct values**; column order still matters.
 
 (`status = 'paid'` returned 50,000 of 200,000 rows, so the seq scan there is a selectivity decision, as in Lesson 30.)
 
@@ -293,7 +295,7 @@ Attempt first; nothing is marked complete until you submit them.
 **B1.** A B-tree index can be searched narrowly using its leading columns; later columns help only after equality on the earlier ones (plus at most one range).
 **B2.** Extra payload columns in the leaf entries, enabling index-only scans; they cannot be used for searching, ordering or uniqueness.
 **B3.** An index with a `WHERE`; used when the planner can prove the query implies it.
-**P1.** `a=1`: narrows on a. `b=1`: not narrowly (no skip scan in 16). `a=1 AND c=1`: narrows on a; c is only filtered inside the index. `a=1 AND b>5 AND c=2`: narrows on a and the b range; c is a filter inside the range.
+**P1.** `a=1`: narrows on a. `b=1`: not narrowly (no skip scan before PG 18). `a=1 AND c=1`: narrows on a; c is only filtered inside the index. `a=1 AND b>5 AND c=2`: narrows on a and the b range; c is a filter inside the range.
 **P2.** No (observed analogue: `email = 'abc'` Seq Scan).
 **P3.** Soft-deleted rows are outside the index: allowed. NULL emails: allowed (NULLs distinct).
 **Q1.** `created_at >= '2026-01-01' AND created_at < '2026-01-02'`.

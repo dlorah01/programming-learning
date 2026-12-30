@@ -533,7 +533,7 @@ Select-list hygiene: explicit columns (shape stability, I/O, index-only scans); 
 
 **M69 — Identity: `ALWAYS` rejects explicit ids (`OVERRIDING SYSTEM VALUE`), `BY DEFAULT` doesn't advance the sequence.** After loads with explicit ids repair with `setval(pg_get_serial_sequence(t,'id'), max(id))`. `UPDATE … SET id = DEFAULT` OK, other values error; `LIKE` doesn't copy identity (needs `INCLUDING IDENTITY`); smallint identity at 32767 → "reached maximum value".
 
-**M70 — Generated columns (16.15): STORED only, immutable same-row expressions, no refs to other generated columns, not writable;** `DROP EXPRESSION` (PG 13+) keeps the data.
+**M70 — Generated columns (STORED only before PG 18; VIRTUAL is the default from 18): immutable same-row expressions, no refs to other generated columns, not writable;** `DROP EXPRESSION` (PG 13+) keeps the data.
 
 **M71 — Temp and unlogged skip WAL but differ in durability.** 100k rows: permanent 11 MB WAL, unlogged 0, temp 40 bytes. Unlogged table: 1,000 rows → 0 after crash recovery, kept after a clean restart, not replicated; permanent FK to unlogged is an error. Temp tables live in `pg_temp_N`, first in the default path → shadow `public.orders` silently.
 
@@ -585,7 +585,7 @@ Select-list hygiene: explicit columns (shape stability, I/O, index-only scans); 
 
 ### Composite, covering, partial, expression and unique indexes (Lesson 31)
 
-- **M83.** A multicolumn B-tree narrows on its **leading columns**: equality columns first, then one range/sort column (index pages 20 vs 69 for the same query). PG 16 has no skip scan (observed Seq Scan).
+- **M83.** A multicolumn B-tree narrows on its **leading columns**: equality columns first, then one range/sort column (index pages 20 vs 69 for the same query). PG 16 has no skip scan (observed Seq Scan); PG 18+ does, useful when the skipped column has few distinct values.
 - **M84.** An index serves its own order or the exact reverse; a mixed order needs a sort (Incremental Sort observed).
 - **M85.** `INCLUDE` enables index-only scans (202 → 5 buffers) at a size cost (1.38 MB → 6.32 MB; dedup lost, documented).
 - **M86.** A partial index must be **implied** by the query; it was 106,496 vs 4,513,792 bytes for a 2% subset.
@@ -722,7 +722,7 @@ Select-list hygiene: explicit columns (shape stability, I/O, index-only scans); 
 ### Transaction design and long-running transactions (Lesson 39)
 
 - **M132.** A held snapshot keeps dead tuples from being removed: with a `REPEATABLE READ` session open, `VACUUM` left `n_dead_tup = 2000`; after it ended, `0` (one table; `backend_xmin` in `pg_stat_activity` shows the holder). Not tested: idle `READ COMMITTED` sessions, slots, standbys.
-- **M133.** Three timeouts: `idle_in_transaction_session_timeout` kills the session (`FATAL`), `statement_timeout` is SQLSTATE 57014, `lock_timeout` is 55P03. A timeout inside a block aborts the block. `transaction_timeout` does not exist in 16.15 (newer versions only).
+- **M133.** Three timeouts: `idle_in_transaction_session_timeout` kills the session (`FATAL`), `statement_timeout` is SQLSTATE 57014, `lock_timeout` is 55P03. A timeout inside a block aborts the block. `transaction_timeout` does not exist in 16.15; from PG 17 it ends the session.
 - **M134.** A `BEGIN ... EXCEPTION` block that writes uses a subtransaction id per execution (about 101 ids for 100 iterations); one that does not write uses none. The slowdown past 64 subtransactions is documented, not measured here.
 - **M135.** Batch in bounded chunks; one run showed 340,936 WAL bytes for 2,000 committed single inserts versus 260,760 for one statement; this is a single unrepeated run, not a rule.
 - **M136.** Idempotency: client-generated key under a unique constraint with `ON CONFLICT DO NOTHING`; a retry returns 0 rows; a changed payload with the same key is silently ignored (stored amount stayed 10), so compare payloads if that matters.
@@ -978,7 +978,7 @@ Select-list hygiene: explicit columns (shape stability, I/O, index-only scans); 
 - **M241.** Schema versioning: ordered versioned files, a `schema_migrations` table with checksum, recorded in the same transaction as the change; transactional DDL rolled a failed migration back completely; never edit an applied file (checksum mismatch stopped the run); keep `-- no-transaction` files to one re-runnable statement.
 - **M242.** Serialize migrators with `pg_advisory_xact_lock` inside the migration transaction: a session lock taken on a short-lived connection (my first runner) releases at once and protects nothing. Re-check the version table after getting the lock so the second runner skips instead of failing.
 - **M243.** Index bloat: after full-column updates and `VACUUM` an index was 45 MB at density 23 versus 11 MB at 90 when fresh; `REINDEX CONCURRENTLY` restored it without blocking writes. `amcheck`/`pg_amcheck` print nothing when they find nothing (not proof); data checksums were off in the lab.
-- **M244.** `pg_upgrade --link` rehearsal on a backup copy: same data and extensions, **0 `pg_stats` rows** (run `ANALYZE`), hard-linked files (same inode, old cluster unusable afterwards), `delete_old_cluster.sh` generated. A 16 → 16 rehearsal is not a major-version change.
+- **M244.** `pg_upgrade --link` rehearsal on a backup copy: same data and extensions, **0 `pg_stats` rows** (run `ANALYZE`), hard-linked files (same inode, old cluster unusable afterwards), `delete_old_cluster.sh` generated. A 16 → 16 rehearsal is not a major-version change. PG 18's `pg_upgrade` keeps statistics, except extended ones (documented).
 - **M245.** Troubleshooting kit: identity at its limit errors with `nextval: reached maximum value`; `ALTER TYPE bigint` fixes table and sequence but rewrites under `AccessExclusive`; `pg_cancel_backend` ends a statement (an idle-in-transaction session stays), `pg_terminate_backend` ends the session; seven health queries (unindexed FKs, no-PK tables, invalid indexes, unused indexes, xid age, sequence usage, old transactions); Meridian had 5 unindexed foreign keys.
 
 | Need | Rule |
@@ -1162,7 +1162,7 @@ Select-list hygiene: explicit columns (shape stability, I/O, index-only scans); 
 - **M330.** Identifiers: Oracle folds unquoted names to upper case (quoted are case-sensitive; 128 bytes at COMPATIBLE 12.2+); PostgreSQL folds to lower (a quoted `"Employees"` was a second table). SQL Server's default collation for en-US is case-insensitive (`SQL_Latin1_General_CP1_CI_AS`).
 - **M331.** Locking: in PostgreSQL a reader did not block a writer and vice versa; two writers waited (lock timeout ~1 s). SQL Server's default `READ COMMITTED` uses shared locks unless `READ_COMMITTED_SNAPSHOT` is ON. The same code can behave differently by default.
 - **M332.** DDL: PostgreSQL rolls back `CREATE TABLE` and inserts; Oracle implicitly commits before and after DDL (documented); SQL Server's DDL transactionality was not verified on the page read. Write small idempotent migrations for engines that implicitly commit.
-- **M333.** Writes that return rows: PostgreSQL `RETURNING` gives new values (old and new via a CTE `FOR UPDATE` plus join); `MERGE` works in 16 but `MERGE ... RETURNING` was a syntax error; SQL Server `OUTPUT` offers `INSERTED`/`DELETED`, can return rows even if the statement later rolls back.
+- **M333.** Writes that return rows: PostgreSQL `RETURNING` gives new values (old and new via a CTE `FOR UPDATE` plus join); `MERGE` works in 16 but `MERGE ... RETURNING` was a syntax error (it works from 17, and `old.`/`new.` in `RETURNING` from 18); SQL Server `OUTPUT` offers `INSERTED`/`DELETED`, can return rows even if the statement later rolls back.
 - **M334.** SQL Server primary keys are clustered by default (the table is its key; nonclustered indexes carry the clustering key), like InnoDB and unlike PostgreSQL's heap.
 - **M335.** A port is a semantic project: audit data, test behaviors on the real target, mark each claim run or not run.
 
@@ -1675,7 +1675,7 @@ Select-list hygiene: explicit columns (shape stability, I/O, index-only scans); 
 95. Expecting gapless or time-ordered sequence values; `BY DEFAULT` identity with explicit ids and no `setval` repair; ignoring `int` identity exhaustion.
 96. Unlogged table as the only copy of data; permanent FK to unlogged; assuming unlogged tables exist on replicas.
 97. Temp table shadowing a permanent name; unqualified names in privileged code; `GRANT … ON ALL TABLES` assumed to cover future tables; open `CREATE` on shared schemas.
-98. Generated column with a non-immutable expression or reference to another generated column; expecting VIRTUAL in 16.
+98. Generated column with a non-immutable expression or reference to another generated column; expecting VIRTUAL before PG 18.
 99. Mislabelling a function IMMUTABLE/STABLE; VOLATILE function in a hot predicate; PL/pgSQL where a SQL function would inline.
 100. COMMIT in functions or in procedures called inside BEGIN; relying on partial progress of failed procedures; exception blocks in tight loops without thought.
 101. SECURITY DEFINER without fixed search_path/REVOKE PUBLIC; dynamic SQL by concatenation.

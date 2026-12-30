@@ -70,7 +70,7 @@ All of these were children of the postmaster (their parent pid was the postmaste
 | `synchronous_commit` | `on` | Lesson 38 |
 | `checkpoint_timeout` | `5min` | |
 | `max_wal_size` / `min_wal_size` | `1GB` / `80MB` | soft limit that triggers checkpoints / recycling floor |
-| `data_checksums` | `off` | page checksums (chosen at `initdb`; documented) |
+| `data_checksums` | `off` | page checksums (chosen at `initdb`; **[PG 18+]** on by default) |
 
 ## 4. Shared buffers: hits, reads, dirty pages
 
@@ -147,7 +147,7 @@ Consequence: right after each checkpoint, WAL volume rises because every touched
 **Observed:**
 
 - After `UPDATE k.t ...` the table had **230 dirty buffers**; after `CHECKPOINT`, **0** (section 4).
-- In `pg_stat_bgwriter`, `checkpoints_req` rose by **1** for my manual `CHECKPOINT`. **[PG 17+]** checkpoint counters moved to `pg_stat_checkpointer`; I ran 16, so I did not test that view.
+- In `pg_stat_bgwriter`, `checkpoints_req` rose by **1** for my manual `CHECKPOINT`. **[PG 17+]** checkpoint counters moved to `pg_stat_checkpointer` (`num_timed`, `num_requested`, `num_done`).
 - `pg_controldata` (run as the server's OS user) showed `Database cluster state: in production`, a `Latest checkpoint location` of `0/74BC9528` and a `Latest checkpoint's REDO location` of `0/74BC94F0`, `TimeLineID: 1`, `wal_level setting: replica`, `Data page checksum version: 0`.
 - A **clean restart** wrote a **shutdown checkpoint** in the log (`checkpoint starting: shutdown immediate`, `wrote 2 buffers`), and the next startup said `database system was shut down at …` and went straight to `ready to accept connections`: **no redo** was needed. Compare Lesson 38's `kill -9` test, which logged `automatic recovery in progress` and `redo starts`.
 - Server log lines for ordinary checkpoints looked like `checkpoint complete: wrote 35 buffers (0.2%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.003 s, sync=0.005 s, …`. (`log_checkpoints` was on in my log; check yours.)
@@ -217,7 +217,7 @@ Never: WAL is needed for recovery and replicas; investigate retention (archiving
 - WAL volume is a main driver of I/O and replication traffic; compare with LSN differences.
 - Large `shared_buffers` is not automatically better (double caching with the OS); measure.
 - `pg_waldump`, `pg_controldata` and `pg_buffercache` expose raw data and internals; restrict them to administrators (Lesson 48). WAL contains the **data of your rows**, so protect WAL files, archives and backups like the database itself.
-- `data_checksums` (off here) detects page corruption from storage; it is chosen when the cluster is created (documented).
+- `data_checksums` (off here) detects page corruption from storage; it is chosen when the cluster is created (documented), and from version 18 `initdb` turns it on unless you pass `--no-data-checksums`.
 
 ## 15. Connections
 

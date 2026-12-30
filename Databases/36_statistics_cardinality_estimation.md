@@ -173,7 +173,7 @@ Matching MCV lists of both sides makes the estimate of the skewed join accurate 
 - **Autovacuum** runs `ANALYZE` when changed rows since the last analyze exceed `autovacuum_analyze_threshold + autovacuum_analyze_scale_factor × reltuples`: here 50 + 0.1 × reltuples; for `orders` that is **20,050** changed rows (computed from the documented formula; I did not trigger it).
 - **Temporary tables are not processed by autovacuum** (documented): run `ANALYZE` yourself, as I did for every temp table in this lesson.
 - After bulk loads, big deletes or large updates, run `ANALYZE` immediately (Lesson 33).
-- In PostgreSQL 16, a dump/restore does not carry planner statistics (documented); run `ANALYZE` after restore (not tested here).
+- In PostgreSQL 16, a dump/restore does not carry planner statistics (documented); run `ANALYZE` after restore (not tested here). **[PG 18+]** `pg_dump --statistics` can include them; it is off by default.
 - Extended statistics are refreshed by `ANALYZE` as well.
 
 ## 8. A diagnostic procedure for bad estimates
@@ -319,7 +319,7 @@ Attempt first; nothing is marked complete until you submit them.
 **Q3. "What are extended statistics?"** Multi-column and expression statistics (dependencies, ndistinct, mcv) created with `CREATE STATISTICS`. *Evaluates:* depth.
 **Q4. "Why do estimates go wrong?"** Stale statistics, correlated columns, expressions and parameters, sampling, skew beyond the target. *Evaluates:* diagnosis.
 **Q5. "When would you raise the statistics target?"** For a skewed column whose important values are missing from the MCV list, per column. *Evaluates:* judgment.
-**Q6. "What happens to statistics on restore?"** They are not restored; run `ANALYZE`. *Evaluates:* operations.
+**Q6. "What happens to statistics on restore?"** A dump does not carry them by default; run `ANALYZE` (18+ can include them with `pg_dump --statistics`). *Evaluates:* operations.
 **Q7. "Can statistics leak data?"** Yes, MCVs and histograms contain real values; access is restricted. *Evaluates:* security awareness.
 
 ## 18. Practical challenge

@@ -72,7 +72,7 @@ Details I observed:
 
 - **A timeout inside a block aborts the transaction.** With `statement_timeout = '200ms'` in a block, `SELECT pg_sleep(1)` was cancelled and the next `SELECT 1` failed with `current transaction is aborted, commands ignored until end of transaction block` (Lesson 38).
 - **`lock_timeout` left the row untouched.** Session A updated a row and slept; session B with `lock_timeout = '300ms'` tried to update the same row and was cancelled; after A committed, the row held A's value, not B's.
-- **`transaction_timeout` does not exist in 16.15**: `SHOW transaction_timeout` gave `unrecognized configuration parameter`. **[PG 17+]** documented as a newer parameter; I did not run it. In 16, combine the three above.
+- **`transaction_timeout` does not exist in 16.15**: `SHOW transaction_timeout` gave `unrecognized configuration parameter`. **[PG 17+]** has it: on 18.1, with a limit of 200 ms, two sleeps of 100 ms and 300 ms in one block ended with `FATAL: terminating connection due to transaction timeout`. It closes the **session**, not just the statement. In 16, combine the three above.
 - The defaults on this cluster were all **0** (disabled), as `SHOW` reported.
 
 **Scope of a setting** (documented): `SET` lasts for the session, `SET LOCAL` for the transaction (Lesson 38), and `ALTER ROLE ... SET` / `ALTER DATABASE ... SET` give defaults for new sessions. Whether a timeout belongs in the database default or the application is a policy choice; a common design gives interactive and batch roles different values. Connection pools (Lesson 50) can reuse sessions, so a session-level `SET` can leak into the next borrower; `SET LOCAL` does not.

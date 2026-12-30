@@ -291,7 +291,7 @@ You should see a `Seq Scan on employees` node with a `Filter: (salary > '100000'
 -- 2. SELECT * in application queries: brittle shape, wasted I/O, blocks index-only scans.
 -- 3. Mixed types in COALESCE/CASE
 SELECT name, COALESCE(manager_id, 'top-level') FROM employees;
--- ERROR:  COALESCE types integer and text cannot be matched   (fix: manager_id::text)
+-- ERROR:  invalid input syntax for type integer: "top-level"   (fix: manager_id::text)
 -- 4. Unguarded division / assuming AND short-circuits
 SELECT salary / (manager_id - 1) FROM employees;     -- ERROR: division by zero for rows where manager_id = 1
 -- 5. Selecting a non-grouped column
@@ -416,7 +416,7 @@ ORDER BY hired_on;
  Grace Hopper | grace  |       2021 | senior | 1
 ```
 Logical order: `FROM employees` → `WHERE hired_on < ...` (can't use select aliases) → select list computes all five expressions (aliases created here) → `ORDER BY hired_on` (an input column, legal even though not selected, since no `DISTINCT`) . Peggy (2022-02-20) and Jordan (2023) are filtered out by `WHERE` before the select list is evaluated.
-`COALESCE(manager_id, 'top-level')` fails at analysis: `COALESCE types integer and text cannot be matched`. The branches must unify to one type, so cast the integer to `text` first (the result column is then text, and any numeric meaning of the manager id is lost; keep the numeric column if you need to join on it).
+`COALESCE(manager_id, 'top-level')` fails before reading any row: `invalid input syntax for type integer: "top-level"`. The bare literal has no type yet, so PostgreSQL tries to read it as the other branch's type, `integer`. With a value already typed as text (`'top-level'::text`) the message is `COALESCE types integer and text cannot be matched`. Either way, the branches must unify to one type, so cast the integer to `text` first (the result column is then text, and any numeric meaning of the manager id is lost; keep the numeric column if you need to join on it).
 
 </details>
 

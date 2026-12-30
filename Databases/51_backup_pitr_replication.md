@@ -71,7 +71,7 @@ pg_restore -d k_restore -j 2 --exit-on-error m.dump
 | `pg_restore --clean --if-exists --single-transaction` | success, exit 0, 200,000 orders afterwards |
 | `TRUNCATE order_items`, then `pg_restore -a -t order_items` | 0 rows, then 4,001 rows (selective data-only restore) |
 
-So: **a restore does not bring planner statistics**; run `ANALYZE` (or wait for autovacuum) before judging performance (Lesson 45). Without `--clean` a second restore into a populated database mostly fails object by object and **keeps going** (42 ignored errors) unless you say `--exit-on-error`. `--single-transaction` makes a restore all-or-nothing.
+So: **a restore does not bring planner statistics** by default (18+ can add them with `pg_dump --statistics`); run `ANALYZE` (or wait for autovacuum) before judging performance (Lesson 45). Without `--clean` a second restore into a populated database mostly fails object by object and **keeps going** (42 ignored errors) unless you say `--exit-on-error`. `--single-transaction` makes a restore all-or-nothing.
 
 ### 2.3 Consistency
 

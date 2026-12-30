@@ -406,7 +406,7 @@ ntile(4) OVER (ORDER BY rev)                                     -- equal counts
 - "`ntile` computes percentiles." It splits rows into equal-count buckets; ties can straddle buckets.
 - "Windows can compute any aggregate." Ordered-set aggregates and `DISTINCT` aggregates need a different structure.
 - "`lag(x, 12)` is year-over-year." Only for complete monthly series.
-- "`IGNORE NULLS` exists in PostgreSQL." Not in 16; use the group-id trick.
+- "`IGNORE NULLS` exists in PostgreSQL." Only from version 19; before that, use the group-id trick.
 - "The cumulative-share cut-off row is the one that reaches 50%." Compare the share **before** the row, otherwise you drop the crossing row.
 
 ## 13. Performance and security implications

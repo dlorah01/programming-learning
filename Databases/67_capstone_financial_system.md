@@ -13,7 +13,7 @@ title: "Lesson 67 — Capstone 3: Financial Transaction System"
 
 **How to use this capstone.** Sections 1–13 are a tested reference design that states where it is weak. Section 14 contains open problems with acceptance criteria and **no worked solutions**; those are the real capstone work.
 
-**About the outputs:** everything ran on the lab's **PostgreSQL 16.15** (the course target is 17; nothing was run on 17), Unix socket, `trust` authentication, database `meridian`. Labels: **[Standard]**, **[PG]**, **[16.15]** (observed on this version). Disclosures:
+**About the outputs:** everything ran on the lab's **PostgreSQL 16.15** (the SQL scripts and the suite were later rerun on 18.1: 48 of 48 tests pass; the plans, buffer counts and shell or Python experiments were not repeated there), Unix socket, `trust` authentication, database `meridian`. Labels: **[Standard]**, **[PG]**, **[16.15]** (observed on this version). Disclosures:
 
 - **Lab state.** The cluster was found stopped at the start of this lesson and was restarted with its start script. Meridian was intact (200,000 orders).
 - **Side effects, all removed.** A schema `fin` and three `NOLOGIN` roles (`fin_owner`, `fin_app`, `fin_audit`). At the end I dropped the schema `CASCADE` and the roles and checked: no `fin` schema, no `fin_*` role, extensions back to `pageinspect, pg_buffercache, pgstattuple, plpgsql`, Meridian still **200,000** orders with `sum(total)` **50,992,320.00**, `wal_level = replica`, `session_replication_role = origin`, no other sessions. I set `max_parallel_workers_per_gather = 0` and, once, `enable_nestloop = off` in query sessions (section 5, labelled as a diagnostic) and reset both.

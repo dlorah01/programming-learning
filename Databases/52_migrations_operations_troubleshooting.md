@@ -188,7 +188,7 @@ A 200,000-row table with a `text` index and a primary key (`k.b`):
 
 ### 4.2 Detecting corruption: `amcheck`
 
-`bt_index_check('k.b_h', true)` and `bt_index_parent_check('k.b_pkey', true)` returned without error, and `pg_amcheck --heapallindexed` on `meridian` produced no output and exit code 0. **No output means no problem found**, not a proof of health. These checks need `amcheck` (a contrib extension) and read a lot of data. The lab cluster has **`data_checksums` off** (`SHOW data_checksums` returned `off`); with checksums on, page corruption is detected on read (**documented, not run**), and they can be turned on only offline with `pg_checksums` (**documented, not run**). I did not create a corrupted index to see `amcheck` fail.
+`bt_index_check('k.b_h', true)` and `bt_index_parent_check('k.b_pkey', true)` returned without error, and `pg_amcheck --heapallindexed` on `meridian` produced no output and exit code 0. **No output means no problem found**, not a proof of health. These checks need `amcheck` (a contrib extension) and read a lot of data. The lab cluster has **`data_checksums` off** (`SHOW data_checksums` returned `off`; new clusters have them on from version 18); with checksums on, page corruption is detected on read (**documented, not run**), and they can be turned on only offline with `pg_checksums` (**documented, not run**). I did not create a corrupted index to see `amcheck` fail.
 
 ### 4.3 `pg_upgrade`
 
@@ -198,7 +198,7 @@ To rehearse an upgrade without touching the lab, I took a base backup (Lesson 51
 |---|---|
 | pre-flight | the run printed its consistency checks (cluster versions, prepared transactions, `reg*` types, required libraries, ...), all `ok`, then dumped globals and schemas and restored them |
 | data | the new cluster: `customers=10000 orders=200000 order_items=4001`, 13 indexes, the same extensions |
-| planner statistics | `pg_stats` had **0 rows** in the new cluster: **statistics are not carried over** (run `ANALYZE` first, as after a dump restore; `vacuumdb --analyze-in-stages` exists for this, **documented, not run**) |
+| planner statistics | `pg_stats` had **0 rows** in the new cluster: **statistics are not carried over** (run `ANALYZE` first, as after a dump restore; `vacuumdb --analyze-in-stages` exists for this, **documented, not run**). **[PG 18+]** `pg_upgrade` carries them over, except extended statistics (documented, not run) |
 | `--link` | the data file `base/16384/16727` had the **same inode** in the old and the new directory: hard links, so the upgrade is fast but **the old cluster must not be started afterwards** (documented) |
 | output files | `pg_upgrade` wrote a `delete_old_cluster.sh` (it contains `rm -rf` of the old directory) |
 
@@ -253,7 +253,7 @@ The first row is a real finding: **an unindexed foreign key makes deletes and up
 ## 6. Meridian applications
 
 - **Index the foreign keys that need it, safely.** For `orders.customer_id`: `SET lock_timeout = '2s'; CREATE INDEX CONCURRENTLY orders_customer_id_idx ON orders (customer_id);` as a single-statement `-- no-transaction` migration, then check `indisvalid`. (Not run on Meridian.)
-- **Add a constraint without a long lock:** `ADD CONSTRAINT ... CHECK ... NOT VALID`, then `VALIDATE CONSTRAINT` in its own migration (1.3).
+- **Add a constraint without a long lock:** `ADD CONSTRAINT ... CHECK ... NOT VALID`, then `VALIDATE CONSTRAINT` in its own migration (1.3). **[PG 18+]** the same works for `NOT NULL` directly: `ADD CONSTRAINT name NOT NULL col NOT VALID`, clean the old rows, then validate.
 - **Before every migration:** `pg_create_restore_point('before_V0xx')` (Lesson 51) and a `lock_timeout`; **after:** `ANALYZE` the touched tables.
 - **Monitoring set:** the seven health queries in 5.3 on a schedule, alerts on `indisvalid = false`, sequence usage over a threshold, and `xact_start` older than a limit.
 
@@ -322,7 +322,7 @@ SELECT pg_cancel_backend(pid) ...;           -- returns true, the session is sti
 - "`NOT VALID` means the rule is not enforced": new and changed rows are checked; only old rows are not yet verified.
 - "`CONCURRENTLY` is free": more total work, it waits for older transactions, it can leave an invalid index.
 - "A migration tool makes migrations safe": it orders and records them; locks, rewrites and timeouts are still yours.
-- "`pg_upgrade` carries everything": not planner statistics, and with `--link` the old cluster must not be reused.
+- "`pg_upgrade` carries everything": not planner statistics before version 18 (and not extended statistics in 18), and with `--link` the old cluster must not be reused.
 - "`REINDEX` on a schedule is hygiene": use measured density and size.
 - "Cancel kills the connection": it ends the statement only.
 

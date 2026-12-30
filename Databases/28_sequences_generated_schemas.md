@@ -173,7 +173,7 @@ UPDATE g SET a = 10 WHERE id = 1;            -- s recomputed: 12
 | `GENERATED ALWAYS AS (now()) STORED` | `ERROR: generation expression is not immutable` |
 | `a::date` generated from `text` | same error (the cast is not immutable) |
 | a generated column referencing another generated column | `ERROR: cannot use generated column "s" in column generation expression ... A generated column cannot reference another generated column.` |
-| `... VIRTUAL` | `ERROR: syntax error at or near "VIRTUAL"`: only `STORED` exists in 16.15 (check the release notes of newer versions) |
+| `... VIRTUAL` | `ERROR: syntax error at or near "VIRTUAL"`: only `STORED` exists in 16.15. **[PG 18+]** accepts it and makes it the default when you write neither word: the value is computed on read and takes no space, but it cannot be indexed |
 | `CREATE INDEX ON g (s)` | allowed |
 | `ALTER TABLE g ALTER COLUMN s DROP EXPRESSION` **[PG 13+]** | the column stays as an ordinary column; afterwards `INSERT ... (a, b, s) VALUES (1, 1, 999)` was accepted |
 | `ALTER TABLE g ADD COLUMN x int GENERATED ALWAYS AS (a * 3) STORED` | works (existing rows computed) |
@@ -339,7 +339,7 @@ CREATE TABLE tenant_a.later (...);             -- permission denied for the read
 - "Identity columns never leave gaps." They do: rollbacks, failed inserts, caches, crashes.
 - "`serial` and identity are the same." Same mechanism underneath, different ownership, copying and standard status; identity is preferred.
 - "`GENERATED ALWAYS` can be overridden by an UPDATE." Only to `DEFAULT`; inserts need `OVERRIDING SYSTEM VALUE`.
-- "Generated columns can use any expression." Only immutable, same-row, no other generated columns, stored only (in 16.15).
+- "Generated columns can use any expression." Only immutable, same-row, no other generated columns; stored only before PG 18.
 - "Temp tables are slow because they are on disk." They avoid WAL (40 bytes vs 11 MB observed) but are session-private and not auto-analysed.
 - "Unlogged tables are just faster." Faster to write (no WAL), **empty after a crash** and not on replicas.
 - "`public` is open to everyone." Not for `CREATE` since PG 15 (observed); `USAGE` remains.
@@ -468,7 +468,7 @@ COMMIT;
 - **Sequences are not transactional**: rollbacks, failed inserts, caches and crashes make gaps (observed 3 → 4 after rollback; `CACHE 10` gave 1,2,3 and 11,12 in two sessions). Never use them for gapless numbering or time order.
 - **Identity** (`GENERATED ALWAYS/BY DEFAULT`) is the standard replacement for `serial`; `ALWAYS` rejects explicit values (`OVERRIDING SYSTEM VALUE` overrides); `BY DEFAULT` with explicit ids requires a **`setval` repair**; identity is **not** copied by `LIKE` unless `INCLUDING IDENTITY`.
 - **Exhaustion** is a hard error (`reached maximum value`); watch `pg_sequences`.
-- **Generated columns** (16.15: `STORED` only) need immutable, same-row expressions and are not writable.
+- **Generated columns** (`STORED` only before PG 18; `VIRTUAL` is the default from 18) need immutable, same-row expressions and are not writable.
 - **Temp tables** are per-session, skip WAL (40 bytes vs 11 MB) and **shadow** permanent names through `pg_temp` first in the path; **unlogged** tables skip WAL (0 bytes), are **emptied by crash recovery** (1,000 → 0), survive clean restarts and are not replicated.
 - **Schemas and `search_path`** decide what names mean and where objects go; reading a schema needs `USAGE` plus table privileges, and **future tables** need `ALTER DEFAULT PRIVILEGES`; from PG 15 ordinary roles can't `CREATE` in `public`. Harden `search_path` for privileged code.
 

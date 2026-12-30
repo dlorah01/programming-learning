@@ -13,7 +13,7 @@ title: "Lesson 70 — Capstone 6: Production-Grade PostgreSQL Backend"
 
 **How to use this capstone.** Sections 1–13 are a tested reference design that states where it is weak. Section 14 contains open problems with acceptance criteria and **no worked solutions**; those are the real capstone work. Appendix A has every script, so you can rebuild the lab.
 
-**About the outputs:** everything ran on the lab's **PostgreSQL 16.15** (the course target is 17; nothing was run on 17), Unix socket, database `meridian`. Labels: **[Standard]**, **[PG]**, **[16.15]** (observed on this version). Disclosures:
+**About the outputs:** everything ran on the lab's **PostgreSQL 16.15** (the SQL scripts and the suite were later rerun on 18.1: 65 of 65 tests pass; the plans, buffer counts and shell or Python experiments were not repeated there), Unix socket, database `meridian`. Labels: **[Standard]**, **[PG]**, **[16.15]** (observed on this version). Disclosures:
 
 - **Lab state.** The cluster was found stopped at the start of this lesson and restarted with its start script. Meridian was intact.
 - **Side effects, all removed.** A schema `bk`; roles `bk_owner` and `bk_ops` (`NOLOGIN`) and `bk_api` (`LOGIN`, with three role-level settings); the extension `btree_gist`; and, during the restore drill, two scratch databases. At the end I dropped the schema `CASCADE`, the three roles and the extension and checked: only the schema `public` remains, no `bk_*` role, no role settings, extensions back to `pageinspect, pg_buffercache, pgstattuple, plpgsql`, databases `meridian, meridian_icu, postgres`, Meridian still **200,000** orders with `sum(total)` **50,992,320.00**, `wal_level = replica`, `session_replication_role = origin`, no other sessions.
@@ -424,7 +424,7 @@ A mutation is a deliberate break. Each was applied, the suite run, the failures 
 | Idempotency retention | `purge_idempotency` in batches; keep the window longer than any client's retry horizon | function tested (S04, A4), schedule **not run** |
 | `booking_log` growth | retention or partitioning by time | **not designed** (task 8) |
 | Observability | `pg_stat_statements`, deadlock and lock-timeout counts from the log, the audit as a scheduled job | **not run** |
-| Upgrade to PostgreSQL 17 | rerun the suite, the mutations and the experiments; compare plans | **not run** |
+| Upgrade to PostgreSQL 17 or 18 | rerun the suite, the mutations and the experiments; compare plans | suite passes on 18.1 (65 of 65); mutations, experiments and plans **not repeated** |
 | Deadlock handling | retry on `40P01` with a bound, lock rooms in id order | **not implemented** |
 
 ---

@@ -122,7 +122,7 @@ Engineering implications (each is a migration-planning question):
 | `ADD COLUMN c type DEFAULT constant` | **[PG 11+]** metadata-only for non-volatile defaults (no table rewrite). Older versions rewrote the table |
 | `ADD COLUMN ... DEFAULT volatile_function()` | Needs a rewrite of every row |
 | `ALTER COLUMN ... TYPE` | Usually **rewrites the table** under an `ACCESS EXCLUSIVE` lock (exceptions exist, e.g. some length increases). Verify per case |
-| `SET NOT NULL` | Scans the table to verify; blocks writers meanwhile (strategies in Module 18) |
+| `SET NOT NULL` | Scans the table to verify; blocks readers and writers meanwhile (strategies in Module 18) |
 | `ADD CONSTRAINT ... FOREIGN KEY` / `CHECK` | Validates existing rows; `NOT VALID` then `VALIDATE CONSTRAINT` lets you split the cost **[PG]** |
 | `DROP COLUMN` | Marks the column dropped; space reclaimed lazily |
 | `RENAME` | Cheap, but **breaks every client that uses the old name** |
@@ -271,7 +271,8 @@ BEGIN;
 CREATE TABLE scratch (id integer);
 INSERT INTO scratch VALUES (1);
 ROLLBACK;
-\d scratch        -- Did not find any relation named "scratch".
+-- expected: Did not find any relation named "scratch".
+\d scratch
 ```
 
 **8.6 What TRUNCATE refuses, and DROP's dependency protection**
@@ -306,7 +307,8 @@ Once any statement fails inside a transaction block, PostgreSQL rejects further 
 ```sql
 BEGIN;
 ALTER TABLE employees ADD COLUMN phone text;
-\d employees       -- phone appears last; existing rows read NULL
+-- phone appears last; existing rows read NULL
+\d employees
 ROLLBACK;
 ```
 Adding a nullable column without a default is a catalog change; existing rows are not rewritten.
@@ -462,7 +464,9 @@ SELECT 1;
 
 ROLLBACK;
 
-\d employees   -- no terminated_on column; the Support department and Sam do not exist
+-- expected: no terminated_on column; the Support department and Sam do not exist
+\d employees
+SELECT name FROM departments ORDER BY id;
 ```
 Reasoning: DDL and DML are in the same transaction, so a single `ROLLBACK` undoes the new column, constraint and rows (transactional DDL). `INSERT ... SELECT` resolves the id by name without a separate lookup or `max(id)`. The `CHECK` explicitly permits NULL (Lesson 03: UNKNOWN passes `CHECK`, and here NULL means "still employed"), so we write the intent rather than relying on it. The failed statement aborts the whole transaction block, and a savepoint (Module 14) is the way to recover without discarding everything.
 

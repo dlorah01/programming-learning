@@ -81,7 +81,7 @@ SHOW password_encryption;   -- scram-sha-256
 SELECT left(rolpassword, 14) FROM pg_authid WHERE rolname = 'k_login';   -- SCRAM-SHA-256$
 ```
 
-**[PG 14+]** the default is SCRAM. Setting `password_encryption = 'md5'` in a session before `CREATE ROLE ... PASSWORD` stored a value starting `md5` on 16.15, so older formats still work on this version; whether you should allow them is an operational decision (documented guidance is to prefer SCRAM; check the release notes of the version you run). `pg_authid` holds the hash and is **not readable by ordinary roles** (`permission denied for table pg_authid`); the `pg_roles` view shows `********` in `rolpassword`.
+**[PG 14+]** the default is SCRAM. Setting `password_encryption = 'md5'` in a session before `CREATE ROLE ... PASSWORD` stored a value starting `md5` on 16.15, so older formats still work on this version; whether you should allow them is an operational decision (documented guidance is to prefer SCRAM; check the release notes of the version you run). **[PG 18+]** it still works but warns: `MD5 password support is deprecated and will be removed in a future release of PostgreSQL`. `pg_authid` holds the hash and is **not readable by ordinary roles** (`permission denied for table pg_authid`); the `pg_roles` view shows `********` in `rolpassword`.
 
 ### 2.3 Role attributes
 

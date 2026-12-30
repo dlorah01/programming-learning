@@ -241,6 +241,22 @@ Nuance: SQL is declarative about *retrieval* but has imperative corners (procedu
 
 Target engine: **PostgreSQL 17 or later** (version-sensitive features will be labeled). Verify what you are running with `SELECT version();`.
 
+**Why the outputs say 16.15.** From Lesson 09 on, most outputs come from real runs on PostgreSQL **16.15**, and each lesson says so. The SQL is the same on newer versions; a few results are not. These are the differences that matter in this course:
+
+| Topic | On 16 (the outputs) | On newer versions | Lesson |
+|---|---|---|---|
+| `EXPLAIN` text | `InitPlan 1 (returns $0)`, `Filter: (x > $0)`, `rows=5` | 17+: `InitPlan 1`, `(InitPlan 1).col1`. 18+: `ANALYZE` includes `BUFFERS` by default and prints `rows=5.00` | 35 |
+| B-tree skip scan | none | 18+: can use an index without its first column when that column has few distinct values | 31 |
+| Generated columns | `STORED` only | 18+: `VIRTUAL` exists and is the **default** | 28 |
+| `RETURNING` | new values; not in `MERGE` | 17+: `MERGE ... RETURNING`. 18+: `old.col`, `new.col` | 60 |
+| Transaction time limit | none | 17+: `transaction_timeout` | 39 |
+| `NOT NULL` without a scan | validated `CHECK` first | 18+: `ADD CONSTRAINT ... NOT NULL col NOT VALID`, then `VALIDATE` | 52 |
+| Page checksums | off unless requested | 18+: `initdb` turns them on by default | 44, 52 |
+| Statistics after an upgrade | lost | 18+: `pg_upgrade` keeps them, except extended statistics | 52 |
+| Checkpoint counters | `pg_stat_bgwriter` | 17+: `pg_stat_checkpointer` | 44 |
+
+PostgreSQL 19 (November 2026) adds, among others, `IGNORE NULLS` for `lag`/`lead` and the `*_value` functions, and `NOT IN` planned as an anti join when no NULLs are possible (Lessons 14, 21). Those two come from its release notes and were not run here.
+
 Create a working directory with this `docker-compose.yml`:
 
 ```yaml
@@ -253,12 +269,14 @@ services:
       POSTGRES_PASSWORD: course
       POSTGRES_DB: meridian
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"   # reachable from this machine only
     volumes:
       - pgdata:/var/lib/postgresql/data
 volumes:
   pgdata:
 ```
+
+If you use the `postgres:18` image or newer, mount the volume at `/var/lib/postgresql` instead: the data directory moved into a per-version subfolder.
 
 Start it, wait a few seconds, and open `psql` inside the container:
 

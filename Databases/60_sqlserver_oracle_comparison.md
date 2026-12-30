@@ -154,6 +154,8 @@ MERGE INTO r ... USING (VALUES ...) ...           -> MERGE 2        (PG 15+; wor
 MERGE ... RETURNING                                -> syntax error on 16.15
 ```
 
+**Newer versions close this gap.** On 18.1, `MERGE ... RETURNING merge_action(), r.*` works (PG 17+), and `UPDATE ... RETURNING old.v, new.v` returned `1 | 2` without the CTE (PG 18+).
+
 (My first attempt at the old-and-new CTE failed with `column reference "v" is ambiguous`; I fixed the `SET v = r.v + 1` and reran.)
 
 **SQL Server [Documented]:** the **`OUTPUT` clause** returns information about each row affected by `INSERT`, `UPDATE`, `DELETE` or `MERGE`, to the caller or into a table (`OUTPUT INTO`). Inside it, **`INSERTED`** holds the new values (not for `DELETE`) and **`DELETED`** the old values (not for `INSERT`), and in `MERGE` `$action` reports what happened to each row. This gives **old and new values at once**, which `RETURNING` in PostgreSQL 16 does not. Restrictions from the page: without `INTO` the target cannot have an enabled trigger for that action; `OUTPUT INTO` cannot target a table in a foreign key, with check constraints or enabled triggers; the order of output rows is **not guaranteed**; and **rows are returned to the client even if the statement later fails and rolls back, so do not use them after an error**.

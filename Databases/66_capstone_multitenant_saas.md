@@ -13,7 +13,7 @@ title: "Lesson 66 — Capstone 2: Multi-Tenant SaaS Database"
 
 **How to use this capstone.** Sections 1–13 are a tested reference design that says where it is weak. Section 14 gives open problems with acceptance criteria and **no worked solution**; those are the actual capstone work.
 
-**About the outputs:** everything ran on the lab's **PostgreSQL 16.15** (the course target is 17; nothing was run on 17), Unix socket, `trust` authentication, database `meridian`. Labels: **[Standard]**, **[PG]**, **[16.15]** (observed on this version). Disclosures:
+**About the outputs:** everything ran on the lab's **PostgreSQL 16.15** (the SQL scripts and the suite were later rerun on 18.1: 44 of 44 tests pass; the plans, buffer counts and shell or Python experiments were not repeated there), Unix socket, `trust` authentication, database `meridian`. Labels: **[Standard]**, **[PG]**, **[16.15]** (observed on this version). Disclosures:
 
 - **Lab state.** The cluster was found stopped at the start of this lesson and was restarted with its start script. Meridian was intact (200,000 orders).
 - **Side effects, all removed.** A schema `saas`, six roles (`saas_owner`, `saas_app`, `saas_ops`, `saas_analyst` with `BYPASSRLS`, `tn_a`, `tn_b`), and some committed test rows. I temporarily gave `LOGIN` to `tn_a`, `tn_b` and `saas_app` for the real-connection tests and revoked it again. I also dropped the lab **twice**: once after the experiments and once after rebuilding it to run the isolation audit of section 17. At the end: no `saas` schema, no matching role, extensions back to `pageinspect, pg_buffercache, pgstattuple, plpgsql`, Meridian still **200,000** orders with `sum(total)` **50,992,320.00**, `wal_level = replica`, no other sessions.

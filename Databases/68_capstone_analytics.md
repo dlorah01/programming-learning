@@ -13,7 +13,7 @@ title: "Lesson 68 — Capstone 4: Analytics Platform"
 
 **How to use this capstone.** Sections 1–13 are a tested reference design that states where it is weak. Section 14 contains open problems with acceptance criteria and **no worked solutions**; those are the real capstone work.
 
-**About the outputs:** everything ran on the lab's **PostgreSQL 16.15** (the course target is 17; nothing was run on 17), Unix socket, `trust` authentication, database `meridian`. Labels: **[Standard]**, **[PG]**, **[16.15]** (observed on this version). Disclosures:
+**About the outputs:** everything ran on the lab's **PostgreSQL 16.15** (the SQL scripts and the suite were later rerun on 18.1: 50 of 50 tests pass; the plans, buffer counts and shell or Python experiments were not repeated there), Unix socket, `trust` authentication, database `meridian`. Labels: **[Standard]**, **[PG]**, **[16.15]** (observed on this version). Disclosures:
 
 - **Lab state.** The cluster was found stopped at the start of this lesson and restarted with its start script. Meridian was intact (200,000 orders).
 - **Side effects, all removed.** A schema `an` and three roles: `an_owner` and `an_ingest` (`NOLOGIN`) and `an_analyst` (**`LOGIN`**, with a role setting `statement_timeout = 5s`). At the end I dropped the schema `CASCADE` and the roles and checked: no `an` schema, no `an_*` role, no leftover role settings, extensions back to `pageinspect, pg_buffercache, pgstattuple, plpgsql`, Meridian still **200,000** orders with `sum(total)` **50,992,320.00**, `wal_level = replica`, `session_replication_role = origin`, no other sessions, only schema `public`.
