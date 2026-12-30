@@ -32,8 +32,31 @@ title: "Chapter 1 — Foundations"
 
 **Interview questions:**
 - *Beginner:* What's the difference between JavaScript and ECMAScript?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  ECMAScript is the specification (ECMA-262, maintained by TC39). JavaScript is an implementation of it, plus whatever the host adds, such as the DOM or `fs`. The name "ECMAScript" exists because Netscape didn't own the "JavaScript" trademark.
+
+  </details>
+
 - *Mid:* Why does JS still support `var` and old quirks like `==`? Why not just remove them?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Because the web has no version flag: browsers must still run pages written in 1996. Removing or changing `var` or `==` would break existing sites, so TC39 only **adds** better alternatives (`let`/`const`, `===`) and leaves the old behavior in place.
+
+  </details>
+
 - *Senior:* Explain why ES4 failed and what that tells you about how TC39 operates today (consensus-based, Stage 0–4 process, "don't break the web").
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  ES4 tried to add static types, classes and modules in one huge release. The committee split over it and it was abandoned in 2008. TC39 now works the opposite way: small proposals, each moving through stages on its own, accepted by consensus, shipped yearly, and never breaking existing code.
+
+  </details>
 
 ---
 
@@ -54,7 +77,22 @@ title: "Chapter 1 — Foundations"
 
 **Interview questions:**
 - *Mid:* What does it mean for a proposal to be "Stage 3"? Would you use it in production?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  The spec text is complete and it needs feedback from real implementations. Large changes are unlikely but still possible. Using it in production is reasonable behind a transpiler such as Babel or TypeScript if you accept that risk; Stage 4 is the point where it is finished.
+
+  </details>
+
 - *Senior:* How does TC39's consensus model (any member can block) shape how conservatively JS evolves compared to a BDFL-run language like Python?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Any member can block, so a feature advances only when browser vendors and framework authors all accept it. That makes change slower and more conservative, but what ships is supported by every engine. With a single final decision maker a language can move faster and even break compatibility, as Python 3 did; the web can't afford that.
+
+  </details>
 
 ---
 
@@ -96,9 +134,40 @@ add(1, 2); add("a", "b"); add({}, []);
 
 **Interview questions:**
 - *Beginner:* Name two JS engines and where each is used.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  **V8** in Chrome, Edge, Node.js and Deno; **SpiderMonkey** in Firefox. A third is **JavaScriptCore** in Safari.
+
+  </details>
+
 - *Mid:* What is JIT compilation and why does it make JS both an "interpreted" and "compiled" language, depending on who you ask?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Just-In-Time compilation turns code into machine code **while the program runs**, using what the engine has observed. V8 starts by interpreting bytecode (Ignition), so it looks interpreted, then compiles hot functions to optimized machine code (TurboFan), so it is also compiled. The spec requires neither.
+
+  </details>
+
 - *Senior:* Explain monomorphic vs polymorphic function calls and why this matters for V8 performance.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  A **monomorphic** call site always sees the same argument types or object shape, so V8 can specialize it: one shape check, then direct access. A **polymorphic** site sees a few shapes and must check several; a **megamorphic** one sees many and falls back to generic lookups. Keeping shapes stable in hot code keeps it on the fast path.
+
+  </details>
+
 - *FAANG-style:* Why might a function that's fast in isolation become slow once integrated into a larger app? (Answer touches: inline caching invalidation, megamorphic call sites, deoptimization from unexpected types.)
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  In isolation it sees one type, so it is monomorphic and gets optimized. In the full app many callers pass different shapes: its inline caches become polymorphic or megamorphic, and an unexpected type can trigger a deoptimization back to slower code. The function didn't change; the types reaching it did.
+
+  </details>
 
 ---
 
@@ -129,8 +198,37 @@ function greet() { return "hi"; }
 
 **Interview questions:**
 - *Beginner:* What is an AST?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  An Abstract Syntax Tree: a nested structure that represents the program's grammar. The parser builds it from tokens, and the engine generates bytecode from it. Tools such as Babel and ESLint work on ASTs too.
+
+  </details>
+
 - *Mid:* Is JavaScript compiled or interpreted? Defend your answer.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Both, and the spec mandates neither. Modern engines parse the source, compile it to bytecode, interpret that for a fast start, and JIT-compile hot functions to machine code. "Interpreted" describes the startup; "compiled" describes the steady state.
+
+  </details>
+
 - *Senior:* Walk through what happens between hitting Enter on `node app.js` and your first `console.log` printing.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  1. Node starts and initializes V8 and its host APIs.
+  2. The source is tokenized and parsed into an AST.
+  3. Ignition compiles the AST to bytecode.
+  4. The creation phase registers declarations (hoisting).
+  5. The bytecode runs line by line until it reaches `console.log`, which is a host API that writes to stdout.
+
+  Hot functions may later be optimized by TurboFan, but the first line doesn't wait for that.
+
+  </details>
 
 ---
 
@@ -157,7 +255,22 @@ function greet() { return "hi"; }
 
 **Interview questions:**
 - *Mid:* Is `setTimeout` part of JavaScript? Prove it.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  No, it is a host API. The ECMAScript spec doesn't define it; browsers get it from the HTML standard and Node supplies its own. Proof by behavior: in a browser it returns a number, while in Node it returns a `Timeout` object. A bare engine shell may not have it at all.
+
+  </details>
+
 - *Senior:* Why does `document` exist in the browser but not in Node, while `Array.prototype.map` exists in both?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `Array.prototype.map` belongs to the language, so every conforming engine has it. `document` belongs to the browser's **runtime**: it represents a page, and Node has no page to represent.
+
+  </details>
 
 ---
 
@@ -178,8 +291,35 @@ function greet() { return "hi"; }
 
 **Interview questions:**
 - *Beginner:* Can Node.js access the DOM? Why or why not?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  No. The DOM is a browser API, not part of the language, and Node has no rendered document. Libraries such as jsdom simulate one in JavaScript, mostly for tests.
+
+  </details>
+
 - *Mid:* What is `globalThis` and why was it introduced (ES2020)?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  A standard name for the global object in every environment. Before it, code had to check for `window`, `self` (workers) or `global` (Node). It arrived as a new name because redefining the existing ones would have broken code.
+
+  </details>
+
 - *Senior:* You're writing an npm package meant to run in both browser and Node. What design precautions do you take?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  - Use only language features in the core and pass host-specific pieces (storage, network) in from outside.
+  - Feature-detect with `typeof window !== "undefined"` instead of assuming a host, and use `globalThis`.
+  - Publish separate entry points with conditional `exports` in `package.json` when the implementations differ.
+  - Keep Node-only modules such as `fs` out of the browser entry point.
+  - Run the tests in both environments.
+
+  </details>
 
 ---
 
@@ -205,8 +345,32 @@ console.log("2: sync end");
 
 **Interview questions:**
 - *Beginner:* Is JavaScript single-threaded? What does that mean in practice?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Your JS runs on one thread per realm, with one call stack, so only one piece of it executes at a time. In practice, a slow synchronous function blocks everything else. The **runtime** does use other threads for timers and I/O, and Web Workers give you separate threads with separate memory.
+
+  </details>
+
 - *Mid:* Why doesn't a `setTimeout(fn, 0)` execute immediately?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  The timer only **queues** the callback. The event loop runs it once the call stack is empty and the microtask queue has drained. The delay is a minimum, not a promise.
+
+  </details>
+
 - *Senior:* Explain "run-to-completion" and why it's a deliberate tradeoff, not a limitation.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Once a function starts, no other JS in that realm can interrupt it. The benefit is predictability: no other code changes your variables or the DOM mid-function, so you need no locks for that. The cost is that long work blocks the thread, so you split it up or move it to a worker.
+
+  </details>
+
 - *FAANG-style ("why is this happening?"):* Given a `while(true){}` loop with no `await` or yield inside it, why does the entire browser tab freeze, including scrolling and other timers? (Answer: single thread — nothing, not even rendering or other callbacks, can interleave with a function that never returns control to the stack.)
 
 ---

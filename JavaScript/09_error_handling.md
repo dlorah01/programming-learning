@@ -50,7 +50,22 @@ test2(); // returns "finally" — a return inside finally always wins, considere
 
 **Interview questions:**
 - *Beginner:* Does `finally` run if the `try` block has a `return` statement?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Yes. The return value is computed first, then `finally` runs, and only then does the function return.
+
+  </details>
+
 - *Senior/FAANG:* What does `test2()` above return, and why is a `return` inside `finally` considered dangerous? (It silently swallows any exception from `try`/`catch` too, not just overriding return values.)
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `"finally"`: its `return` replaces the pending one. The danger is that it also replaces a pending **exception**, so an error thrown in `try` or `catch` disappears and the caller believes everything went well. Use `finally` only for cleanup.
+
+  </details>
 
 ---
 
@@ -77,7 +92,25 @@ new SyntaxError("bad syntax");         // usually thrown by the parser itself, b
 
 **Interview questions:**
 - *Beginner:* Can you `throw` something that isn't an `Error`? Should you?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  You can throw any value, but you shouldn't. An `Error` carries a stack trace and a `message`, and works with `instanceof` and error-tracking tools. A thrown string has none of that.
+
+  </details>
+
 - *Mid:* Name the four most common built-in `Error` subtypes and a scenario for each.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  - **`TypeError`:** reading a property of `undefined`, or calling something that isn't a function.
+  - **`ReferenceError`:** using an undeclared variable, or one in its TDZ.
+  - **`RangeError`:** `new Array(-1)`, or a stack overflow in V8.
+  - **`SyntaxError`:** code that can't be parsed, or invalid text passed to `JSON.parse`.
+
+  </details>
 
 ---
 
@@ -116,7 +149,22 @@ try {
 
 **Interview questions:**
 - *Mid:* Why extend `Error` instead of just throwing a plain object with a `type` field?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  You keep the stack trace, `instanceof` works, and tools and generic handlers recognize it as an error. You can still add your own fields, such as `field` or `statusCode`.
+
+  </details>
+
 - *Senior:* Why is re-throwing unrecognized errors in a `catch` block considered a best practice rather than silently swallowing everything?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  A `catch` should handle only what it knows how to recover from. Swallowing the rest hides real bugs, such as a `TypeError` from a typo, and lets the program continue in a broken state. Re-throwing passes the error to a level that can log it or stop.
+
+  </details>
 
 ---
 
@@ -176,7 +224,26 @@ async function broken() {
 
 **Interview questions:**
 - *Mid:* Why does a `throw` inside an `async function` not immediately crash the program the way a synchronous `throw` at the top level would?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  An async function always returns a promise, so the engine turns the throw into a rejection of that promise instead of unwinding the caller's stack. The caller receives it by using `await` inside `try`, or with `.catch()`. If nobody handles it, it becomes an unhandled rejection, which ends the process by default since Node 15.
+
+  </details>
+
 - *Senior:* What is an unhandled promise rejection, and what are two ways to guard against it in production?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  A rejected promise that nobody handled with `.catch()` or an awaited `try`/`catch`.
+
+  1. **At the source:** await every promise or give it a `.catch()`, and enforce it with a lint rule such as `no-floating-promises`.
+  2. **As a safety net:** a global handler (`unhandledrejection` in browsers, `process.on("unhandledRejection")` in Node) that reports the error. In Node, log it and restart the process rather than carrying on in an unknown state.
+
+  </details>
+
 - *FAANG-style debugging:* a production Node service occasionally crashes with no stack trace pointing to application code, only "UnhandledPromiseRejectionWarning." Walk through how you'd track down the source (enable stricter rejection handling flags, add global listeners with full `reason` logging, audit for missing `await`/`.catch()` on fire-and-forget promises).
 
 ---

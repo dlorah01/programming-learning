@@ -54,8 +54,34 @@ This single example is one of the most-asked JS interview questions in existence
 
 **Interview questions:**
 - *Beginner:* What's the difference between `let` and `const`?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Both are block-scoped and have a TDZ. `const` also forbids **reassigning** the binding and must be initialized where it is declared. It doesn't make the value immutable.
+
+  </details>
+
 - *Mid:* Why does `const arr = []; arr.push(1)` not throw?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `const` protects the binding, not the value. `arr` still points to the same array; `push` only changes what's inside it. `arr = []` would throw a `TypeError`.
+
+  </details>
+
 - *Senior/FAANG:* Explain, mechanism by mechanism, why the `var` vs `let` loop example above produces different output.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  - **`var`:** function-scoped, so the whole loop has one `i`. All three closures reference it. The callbacks run after the loop ends, when `i` is 3, so they log 3, 3, 3.
+  - **`let`:** each iteration gets a new binding, initialized with the previous value. Each closure captures its own `j`, so they log 0, 1, 2.
+
+  The timer matters only because it delays reading the variable until the loop has finished.
+
+  </details>
 
 ---
 
@@ -88,8 +114,31 @@ console.log(accidental); // "oops" — leaked onto global object
 
 **Interview questions:**
 - *Beginner:* What is the scope chain?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  The linked series of lexical environments the engine walks to resolve a name: the current scope, then its outer scope, and so on up to the global one. If the name isn't found, reading it throws a `ReferenceError`.
+
+  </details>
+
 - *Mid:* What's the difference between lexical and dynamic scoping? Is JS which one?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  **Lexical** scoping resolves names from where the function is **written**; **dynamic** scoping from where it is **called**. JS is lexical, which is why `readX()` logs `"outer"` even when called from `wrapper`. `this` in regular functions is the part that depends on the call.
+
+  </details>
+
 - *Senior:* Why does strict mode throw on undeclared assignment, and why wasn't this the default from day one? (Ties back to Ch.1's backward-compatibility constraint.)
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  A typo in a variable name would otherwise silently create a global and hide the bug. It wasn't the default because existing pages relied on the sloppy behavior, so ES5 made strict mode opt-in. ES modules and class bodies were new syntax, so they could be strict from the start.
+
+  </details>
 
 ---
 
@@ -122,8 +171,31 @@ var g = function () {};
 
 **Interview questions:**
 - *Beginner:* What does "hoisting" mean?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Declarations are registered in memory before the scope's code runs, so their names are known from the start. `var` starts as `undefined`, function declarations are fully available, and `let`/`const` stay uninitialized until their line.
+
+  </details>
+
 - *Mid:* Why does `console.log(typeof f)` print `"function"` for a function declaration but `"undefined"` for a function expression assigned to a `var`?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  A function declaration is hoisted with its body, so `f` is already a function. With `var g = function () {}`, only the name `g` is hoisted, as `undefined`; the function is assigned when execution reaches that line.
+
+  </details>
+
 - *Senior:* Explain hoisting in terms of execution context creation phases, not as "moving code to the top" (a common oversimplification that breaks down under scrutiny).
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  An execution context has two phases. In the **creation** phase the engine creates the scope's bindings: `var` as `undefined`, function declarations with their function object, `let`/`const`/`class` uninitialized. In the **execution** phase it runs the lines and performs assignments. No code moves, and the "moved to the top" picture can't explain why `let` throws instead of giving `undefined`.
+
+  </details>
 
 ---
 
@@ -154,7 +226,22 @@ Even though an outer `x` exists, the inner block's own `let x` shadows it for th
 
 **Interview questions:**
 - *Mid:* What is the Temporal Dead Zone and why does it exist?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  The time between entering a scope and executing the `let`/`const`/`class` declaration in it. The binding exists but is uninitialized, so touching it throws a `ReferenceError`. It exists because using a variable before its declaration is almost always a bug, and a loud error beats a silent `undefined`.
+
+  </details>
+
 - *Senior/FAANG:* Predict the output of the shadowing example above and explain exactly why, referencing hoisting + TDZ together.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  It throws a `ReferenceError`. On entering the block, the inner `x` is hoisted and shadows the outer one for the **whole block**, but it stays uninitialized. The lookup finds the inner binding first and stops there, so it never reaches the outer `x = 1`.
+
+  </details>
 
 ---
 
@@ -197,7 +284,23 @@ typeof function(){}      // "function" (technically an object, but typeof specia
 
 **Interview questions:**
 - *Beginner:* List all primitive types in JS.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Seven: `string`, `number`, `bigint`, `boolean`, `undefined`, `symbol` and `null`. Everything else is an object, including arrays and functions.
+
+  </details>
+
 - *Mid:* Why is `typeof null === "object"`?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  A bug from the 1995 implementation: values carried a type tag, the tag for objects was `0`, and `null` was represented as zeros. `null` is really a primitive. It can't be fixed because existing code depends on the result.
+
+  </details>
+
 - *Senior:* Why do primitives copy by value and objects by reference — what does this imply for function arguments? (Pass a primitive → function gets a copy; pass an object → function gets a reference to the same object, so mutations are visible outside.)
 
 ---
@@ -222,6 +325,14 @@ console.log(boxed === "hello"); // false — object identity, not value equality
 
 **Interview questions:**
 - *Mid:* How does `"abc".length` work if strings are primitives with no properties?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Through auto-boxing. For the property access, the engine treats the primitive as a temporary `String` object, reads `length` from it and discards it. The value itself stays a primitive, so `typeof` still says `"string"`.
+
+  </details>
+
 - *Senior:* What's the difference between `"5" == new Number(5)` and `"5" === new Number(5)`? (First is `true` via coercion of the object to a primitive; second is `false` — different types, `object` vs `string`.)
 
 ---
@@ -263,7 +374,23 @@ NaN == NaN      // false — NaN is never equal to anything, even itself
 
 **Interview questions:**
 - *Beginner:* What's the difference between `==` and `===`?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `===` never coerces: different types are simply not equal. `==` coerces the operands first when their types differ, so `0 == "0"` is `true`. Default to `===`; the usual exception is `x == null`, which checks for `null` and `undefined` together.
+
+  </details>
+
 - *Mid:* Why is `[] + []` an empty string?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `+` converts both operands to primitives. For an array, `valueOf()` returns the array itself, which isn't a primitive, so `toString()` is used and gives `""`. Then `"" + ""` is `""`.
+
+  </details>
+
 - *Senior/FAANG:* Without running it, determine `[] == ![]`. (Answer: `true`. `![]` is `false` (arrays are truthy, so `!` gives `false`). Then `[] == false` triggers coercion: `[]` → `""` → `0`, and `false` → `0`. `0 == 0` → `true`. This is a classic "explain the weirdness" interview question.)
 
 ---
@@ -286,7 +413,22 @@ if ("0") console.log("truthy!"); // runs — non-empty string is truthy
 
 **Interview questions:**
 - *Beginner:* List all 8 falsy values.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `false`, `0`, `-0`, `0n`, `""`, `null`, `undefined` and `NaN`.
+
+  </details>
+
 - *Mid:* Is `[]` truthy or falsy? Why does this surprise people coming from Python (where `[]` is falsy)?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Truthy, because every object is truthy in JS, empty or not. Python decides by content, so an empty list is falsy there. To test for an empty array, check `arr.length === 0`.
+
+  </details>
 
 ---
 
@@ -318,8 +460,31 @@ That last pair (`h` vs `i`) is a genuinely common real-world bug and a favorite 
 
 **Interview questions:**
 - *Beginner:* What's the difference between a statement and an expression?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  An expression produces a value, so it can go anywhere a value is expected, such as an argument. A statement performs an action and can't be used as a value: you can write `x = a ? b : c`, but not `x = if (a) ...`.
+
+  </details>
+
 - *Mid:* Why does `() => { a: 1 }` not return an object, and how do you fix it?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  After `=>`, `{` opens a function body, not an object literal. `a:` is parsed as a label and `1` as an expression statement, so the function returns `undefined`. Wrap the object in parentheses: `() => ({ a: 1 })`.
+
+  </details>
+
 - *Senior:* Explain a real bug you'd get from using `||` instead of `??` for default values, and why `??` was added instead of just fixing `||`. (Can't fix `||` — backward compatibility, Ch.1 theme again.)
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  With `const volume = settings.volume || 50`, a user who sets the volume to `0` gets 50, because `||` replaces **any** falsy value. `??` replaces only `null` and `undefined`, so `0`, `""` and `false` survive. `||` couldn't be changed because existing code relies on it.
+
+  </details>
 
 ---
 

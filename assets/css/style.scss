@@ -113,6 +113,7 @@ pre { margin: 0; overflow-x: auto; font: .86em/1.65 var(--mono); tab-size: 4; }
 
 /* Collapsible answers; the ones holding answers get review buttons */
 details { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; margin: 24px 0; padding: 0 20px; }
+li > details { margin: 10px 0 20px; }
 details details { background: var(--bg); }
 summary { cursor: pointer; margin: 0 -20px; padding: 15px 20px; font-weight: 500; color: var(--strong); border-radius: 10px; }
 summary:hover { background: var(--up); }

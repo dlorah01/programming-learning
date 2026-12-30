@@ -29,7 +29,7 @@ const arrow = () => {};              // Arrow Function — no own `this`, no own
 function Timer() {
   this.seconds = 0;
   setInterval(function () {
-    this.seconds++; // `this` is NOT Timer here — it's the global object (or undefined in strict mode)
+    this.seconds++; // `this` is NOT the Timer here — browsers set it to `window` (even in strict mode), Node to its `Timeout` object
   }, 1000);
 }
 
@@ -63,8 +63,33 @@ const obj = {
 
 **Interview questions:**
 - *Beginner:* Name three ways to define a function in JS.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  A function declaration (`function f() {}`), a function expression (`const f = function () {}`) and an arrow function (`const f = () => {}`).
+
+  </details>
+
 - *Mid:* Why do arrow functions not have their own `this`?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  By design: they were added so callbacks would keep the surrounding `this`. An arrow function resolves `this` through the scope chain, like any other variable, so `call`, `apply` and `bind` can't change it.
+
+  </details>
+
 - *Senior/FAANG:* Given the `Timer` example above, explain exactly what `this` resolves to in the non-arrow version, in both non-strict and strict mode.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  The callback is a regular function called by the timer, not as `timer.something()`, so `this` is never the `Timer` instance and `this.seconds++` updates the wrong object.
+
+  By the default binding rule, `this` is the global object in sloppy mode and `undefined` in strict mode. There is a catch: real timers set `this` themselves. Browsers call the callback with `this` set to `window`, even in strict mode, and Node uses its `Timeout` object. An arrow function avoids all of it.
+
+  </details>
 
 ---
 
@@ -111,8 +136,46 @@ button.addEventListener("click", c.increment.bind(c));  // fix: explicit bind
 
 **Interview questions:**
 - *Beginner:* What determines the value of `this` in a regular function?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  How the function is **called**, not where it is written: with `new`, with `call`/`apply`/`bind`, as `obj.method()`, or as a plain `fn()`.
+
+  </details>
+
 - *Mid:* Rank `new`, `bind`, implicit, and default binding by precedence and prove it with an example.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `new` > explicit (`bind`/`call`/`apply`) > implicit (`obj.method()`) > default (`fn()`).
+
+  ```js
+  function Show(name) { if (name) this.name = name; return this?.name; }
+  const a = { name: "a", Show };
+  const bound = Show.bind({ name: "bound" });
+
+  console.log(a.Show());                       // "a": implicit
+  console.log(a.Show.call({ name: "call" }));  // "call": explicit beats implicit
+  console.log(bound.call(a));                  // "bound": bind can't be overridden by call
+  console.log(new bound("new").name);          // "new": new beats bind
+  ```
+
+  </details>
+
 - *Senior/FAANG:* Why does destructuring a method off an object (`const { method } = obj`) break `this`, and what are three ways to fix it?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  It copies only the function reference. Calling `method()` afterwards has nothing to the left of a dot, so default binding applies. Fixes:
+
+  1. Bind it: `const method = obj.method.bind(obj)`.
+  2. Wrap the call: `() => obj.method()`.
+  3. In a class, define it as an arrow-function field, so it captures `this` lexically.
+
+  </details>
 
 ---
 
@@ -150,7 +213,23 @@ function sum() {
 
 **Interview questions:**
 - *Beginner:* What's the difference between `call` and `apply`?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Both call the function immediately with the `this` you give. `call` takes the arguments one by one; `apply` takes them as an array.
+
+  </details>
+
 - *Mid:* Why does `bind` return a new function instead of invoking immediately?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  It is meant for functions that will run **later**, such as callbacks and event handlers. It fixes `this`, and optionally some leading arguments, now; whoever receives the new function decides when to call it. For an immediate call you already have `call` and `apply`.
+
+  </details>
+
 - *Senior:* Implement your own `myBind` from scratch (classic FAANG live-coding question):
   ```js
   Function.prototype.myBind = function (thisArg, ...boundArgs) {
@@ -205,8 +284,48 @@ function attachHandlers() {
 
 **Interview questions:**
 - *Beginner:* What is a closure? Give a simple example.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  A function together with the scope it was created in, so it can still use those variables after the outer function has returned.
+
+  ```js
+  function makeCounter() {
+    let count = 0;
+    return () => ++count;
+  }
+  const next = makeCounter();
+  console.log(next(), next()); // 1 2
+  ```
+
+  </details>
+
 - *Mid:* Why does the `var` loop example log the same number for every handler?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `var` creates one `i` for the whole function, and every handler closes over that same variable. By the time anyone clicks, the loop has finished and `i` equals `buttons.length`, so they all log that. `let` gives each iteration its own binding.
+
+  </details>
+
 - *Senior:* Do closures capture values or references? Prove it with code.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  They capture the **variable itself**, not a snapshot of its value:
+
+  ```js
+  let x = 1;
+  const read = () => x;
+  x = 2;
+  console.log(read()); // 2
+  ```
+
+  </details>
+
 - *FAANG-style:* Implement a `once(fn)` function that ensures `fn` only ever runs one time, using a closure:
   ```js
   function once(fn) {
@@ -241,8 +360,51 @@ const filter = (arr, fn) => arr.reduce((acc, x) => fn(x) ? [...acc, x] : acc, []
 
 **Interview questions:**
 - *Beginner:* What makes a function "higher-order"?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  It takes a function as an argument, returns a function, or both. `map` takes one, and `debounce` does both.
+
+  </details>
+
 - *Mid:* Implement `Array.prototype.map` from scratch without using any built-in iteration method other than a loop.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  ```js
+  Array.prototype.myMap = function (fn, thisArg) {
+    const result = new Array(this.length);
+    for (let i = 0; i < this.length; i++) {
+      if (i in this) result[i] = fn.call(thisArg, this[i], i, this); // skip holes, like map
+    }
+    return result;
+  };
+  console.log([1, 2, 3].myMap((x, i) => x * i)); // [0, 2, 6]
+  ```
+
+  Points to mention: the callback receives `(value, index, array)`, the original isn't changed, and holes are preserved.
+
+  </details>
+
 - *Senior:* Implement `filter` using only `reduce`.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  ```js
+  const filter = (arr, fn) =>
+    arr.reduce((acc, x, i) => {
+      if (fn(x, i, arr)) acc.push(x);
+      return acc;
+    }, []);
+  console.log(filter([1, 2, 3, 4], x => x % 2 === 0)); // [2, 4]
+  ```
+
+  `push` keeps it O(n). The `[...acc, x]` version is shorter, but copies the accumulator at each match, which makes it O(n²).
+
+  </details>
 
 ---
 
@@ -291,8 +453,43 @@ pipe(shout, exclaim)("hello"); // "HELLO!!!!"
 
 **Interview questions:**
 - *Mid:* What's the difference between currying and partial application?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  **Currying** turns `f(a, b, c)` into `f(a)(b)(c)`: a chain of one-argument functions. **Partial application** fixes some arguments now and returns one function that takes all the rest at once: `partial(f, a)(b, c)`.
+
+  </details>
+
 - *Senior:* Implement a generic `curry` that works for any function arity (shown above) — very common FAANG live-coding question.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  The implementation is above. What to explain:
+
+  - `fn.length` is the number of declared parameters, so it tells you when there are enough arguments.
+  - Until then, each call returns a function that remembers the arguments so far, through a closure.
+  - The limit: `fn.length` ignores rest parameters and anything from the first default value on, so those functions need an explicit arity.
+
+  </details>
+
 - *FAANG-style:* Implement `pipe`/`compose` and explain the difference in evaluation order between them.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  ```js
+  const pipe = (...fns) => x => fns.reduce((acc, fn) => fn(acc), x);
+  const compose = (...fns) => x => fns.reduceRight((acc, fn) => fn(acc), x);
+  const inc = n => n + 1, double = n => n * 2;
+  console.log(pipe(inc, double)(3));    // 8: inc, then double
+  console.log(compose(inc, double)(3)); // 7: double, then inc
+  ```
+
+  `pipe` runs left to right, in reading order. `compose` runs right to left, like the mathematical `f(g(x))`.
+
+  </details>
 
 ---
 
@@ -321,7 +518,23 @@ function factorialTCO(n, acc = 1) {
 
 **Interview questions:**
 - *Beginner:* What is a base case and why is it required?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  The input the function answers without calling itself. Without one that is actually reached, each call adds a stack frame until the stack overflows.
+
+  </details>
+
 - *Mid:* What causes "Maximum call stack size exceeded"?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Too many nested calls: each one adds a frame, and stack memory is limited. The usual causes are a missing or unreachable base case, functions that call each other forever, a getter that reads itself, or correct recursion over data that is simply too deep.
+
+  </details>
+
 - *Senior/FAANG:* Does V8 implement tail call optimization? What does that mean for writing deeply recursive code in production Node apps? (Answer: convert to iteration, or use trampolining, for anything with unbounded depth.)
 
 ---

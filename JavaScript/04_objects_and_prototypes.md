@@ -35,7 +35,22 @@ console.log(dict.toString); // "uh oh, but safe here" — no inherited method to
 
 **Interview questions:**
 - *Mid:* What's the difference between `{}` and `Object.create(null)`?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `{}` inherits from `Object.prototype`, so it has `toString`, `hasOwnProperty` and so on. `Object.create(null)` has no prototype, so it contains only the keys you add.
+
+  </details>
+
 - *Senior:* Why might you use `Object.create(null)` for a cache/dictionary object in production code?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  With keys that come from users, a plain `{}` has inherited names: `cache["constructor"]` finds something you never stored, and assigning `"__proto__"` changes the prototype instead of adding a key. Without a prototype, neither can happen. A `Map` is often the better choice, since it also accepts any key type and has `size`.
+
+  </details>
 
 ---
 
@@ -73,8 +88,45 @@ delete obj.id;              // fails
 
 **Interview questions:**
 - *Mid:* What are the four attributes in a property descriptor?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  For a data property: `value`, `writable`, `enumerable` and `configurable`. An accessor property has `get` and `set` in place of `value` and `writable`.
+
+  </details>
+
 - *Senior:* Why doesn't `for...in` iterate over array methods like `.push`?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `for...in` does walk the prototype chain, but visits only **enumerable** properties, and built-in methods are defined as non-enumerable. If you add your own method with `Array.prototype.foo = ...`, it is enumerable and does show up.
+
+  </details>
+
 - *FAANG-style:* Implement a `freezeProperty(obj, key)` helper using `Object.defineProperty` that makes a property read-only but still enumerable.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  ```js
+  function freezeProperty(obj, key) {
+    Object.defineProperty(obj, key, {
+      value: obj[key],
+      writable: false,
+      enumerable: true,
+      configurable: false,
+    });
+  }
+  const user = { id: 1 };
+  freezeProperty(user, "id");
+  console.log(Object.keys(user), Reflect.set(user, "id", 2), user.id); // ['id'] false 1
+  ```
+
+  It is shallow: if the value is an object, its contents can still change.
+
+  </details>
 
 ---
 
@@ -106,7 +158,22 @@ Fix: use a differently-named backing field (`_value` convention, or a closure/pr
 
 **Interview questions:**
 - *Mid:* What's the practical benefit of a getter over a regular method like `getFullName()`?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Callers read it like a plain property, so you can start with a stored value and turn it into a computed one later without changing any of them. Keep getters cheap and free of side effects, because nothing at the call site shows that code is running.
+
+  </details>
+
 - *Senior:* Why does `get value() { return this.value }` cause infinite recursion, and how do you fix it?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Inside the getter, `this.value` is the same property, so it calls the getter again until the stack overflows. Store the data under another name, such as `_value` or a private `#value`, and return that.
+
+  </details>
 
 ---
 
@@ -170,8 +237,34 @@ console.log(b2.items); // ["x"] — leaked across instances, classic bug
 
 **Interview questions:**
 - *Beginner:* What is the prototype chain?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Each object has a hidden link, `[[Prototype]]`, to another object. When a property isn't found on the object itself, the engine follows those links until it finds it or reaches `null`.
+
+  </details>
+
 - *Mid:* What's the difference between `Function.prototype` and `obj.__proto__`?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  A function's `.prototype` is an ordinary property: the object that will become the prototype of instances created with `new`. `obj.__proto__` is a legacy accessor for the object's **own** actual link; prefer `Object.getPrototypeOf(obj)`. They meet here: `new Foo().__proto__ === Foo.prototype`.
+
+  Strictly speaking, `Function.prototype` is also one specific object: the one all functions inherit `call`, `apply` and `bind` from.
+
+  </details>
+
 - *Senior:* Why is putting a mutable object/array directly on a constructor's `.prototype` almost always a bug?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  There is only one, shared by every instance. `b1.items.push("x")` finds the array through the chain and mutates it, so `b2` sees it too. Create it per instance in the constructor: `this.items = []`. Methods are fine on the prototype because they aren't mutated.
+
+  </details>
+
 - *FAANG-style:* Implement `Object.create` from scratch:
   ```js
   function myCreate(proto) {
@@ -198,7 +291,22 @@ console.log(a.nested.x); // 99 — shallow copy shares the nested object!
 
 **Interview questions:**
 - *Mid:* Why does mutating a nested object after `Object.assign` affect the original?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  The copy is shallow: it copies the property's value, and for a nested object that value is a reference. Both objects end up pointing to the same nested object.
+
+  </details>
+
 - *Senior:* What are the problems with using `JSON.parse(JSON.stringify(x))` for deep cloning, and what should you use instead?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  It drops functions, `undefined` and symbol keys, turns `Date` into a string, `Map` and `Set` into `{}`, and `NaN` into `null`, and throws on circular references and `BigInt`. Use `structuredClone(x)`, which handles all of those except functions (it throws on them) and doesn't keep class prototypes.
+
+  </details>
 
 ---
 
@@ -217,7 +325,22 @@ Reflect.ownKeys(obj);       // like Object.keys but includes non-enumerable and 
 
 **Interview questions:**
 - *Mid:* What problem does `Reflect` solve that plain operators don't?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  It offers operations such as `in`, `delete` and property definition as functions with consistent results: `Reflect.defineProperty` returns `false` where `Object.defineProperty` throws. It also does things operators can't, such as `Reflect.ownKeys`, or `Reflect.get` with a chosen receiver.
+
+  </details>
+
 - *Senior:* Why is `Reflect` almost always used together with `Proxy`?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Each `Proxy` trap has a `Reflect` method with the same name and arguments, so a trap can add its logic and forward the default behavior. Passing `receiver` along also keeps `this` correct in getters and setters, which `target[prop]` doesn't.
+
+  </details>
 
 ---
 
@@ -251,7 +374,23 @@ logged.age = "old"; // throws TypeError — custom validation
 
 **Interview questions:**
 - *Mid:* What is a `Proxy` trap? Name three.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  A method on the handler that intercepts one fundamental operation on the target. For example, `get` (reading), `set` (writing) and `has` (the `in` operator). Others are `deleteProperty`, `apply` and `construct`.
+
+  </details>
+
 - *Senior:* Why couldn't `Object.defineProperty` alone implement full reactive tracking of arbitrary property additions? Why does `Proxy` solve this?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  It works per property: you install a getter/setter for each key you already know. A key added later has none, so nobody is notified, and neither is a `delete`. A `Proxy` intercepts the **operation**, whatever the key, including ones that don't exist yet. That is why Vue 3 moved to it.
+
+  </details>
+
 - *FAANG-style:* Implement a `Proxy`-based negative-indexing array wrapper: `arr[-1]` returns the last element.
   ```js
   function negativeArray(arr) {

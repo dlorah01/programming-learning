@@ -35,7 +35,22 @@ HEAP (large, unordered, garbage-collected)
 
 **Interview questions:**
 - *Beginner:* Where are primitive values typically stored vs. objects?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Primitives typically live directly in the stack frame, and objects on the heap, with the variable holding a reference. It is a useful model, not a guarantee: engines decide, and a primitive captured by a closure or stored in an object lives on the heap.
+
+  </details>
+
 - *Mid:* Explain why `function mutate(obj) { obj.x = 1 }` affects the caller's object, but `function mutate(num) { num = 1 }` doesn't affect the caller's number.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Arguments are always passed by value. For an object, that value is a **reference**, so the function reaches the same object and the change is visible outside. For a number, the function gets its own copy, and `num = 1` only reassigns the local variable. `obj = {}` inside the function wouldn't affect the caller either.
+
+  </details>
 
 ---
 
@@ -63,8 +78,31 @@ Mark-and-sweep solves this correctly: after `leak()` returns, neither `a` nor `b
 
 **Interview questions:**
 - *Mid:* What is "reachability" and how does it differ from simple reference counting?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  An object is **reachable** if you can get to it by following references from the roots, such as globals and active function calls. Reference counting only asks how many references an object has, so two unused objects that point to each other are never freed.
+
+  </details>
+
 - *Senior:* Why does circular reference NOT cause a memory leak in modern JS engines?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  The collector starts at the roots and marks what it can reach. If nothing reachable points to the cycle, it isn't marked, so it is freed whatever its members reference between themselves.
+
+  </details>
+
 - *Senior/FAANG:* Explain the generational hypothesis and why V8 splits its heap into young and old generations.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Most objects die young. V8 puts new ones in a small **young generation** and collects it often; that is cheap because the work depends on the few survivors, not on the garbage. Objects that survive move to the **old generation**, which is larger and collected less often with mark-sweep-compact.
+
+  </details>
 
 ---
 
@@ -121,8 +159,35 @@ function setup() {
 
 **Interview questions:**
 - *Mid:* Name three common causes of memory leaks in JS despite having automatic GC.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Any three of these: accidental globals, timers or listeners that are never removed, references to detached DOM nodes, closures that hold large data, and caches that grow without limit. In every case something still reachable keeps the memory alive.
+
+  </details>
+
 - *Senior:* Explain "detached DOM nodes" and why DevTools' heap snapshot tool is used to diagnose them.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Nodes removed from the page that JavaScript still references, so they can't be collected, and one node can keep a whole subtree alive. They are invisible on the page. A heap snapshot shows them: filter by "Detached" and read the **retainers** to see which variable or listener holds them.
+
+  </details>
+
 - *FAANG-style debugging:* given a single-page app that gets progressively slower the longer it's left open, walk through your diagnostic process (heap snapshots, comparing two snapshots over time, looking for detached nodes / growing retained size on specific constructors).
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  1. Confirm it: repeat one action, such as opening and closing a view, and see if memory keeps growing after a forced garbage collection.
+  2. Take a heap snapshot, repeat the action several times and take another.
+  3. Compare them and look for constructors whose count grows with each repetition, and for detached nodes.
+  4. Follow the retainers to the reference that holds them: a listener, timer, cache or store.
+  5. Add the cleanup and repeat the measurement to verify it.
+
+  </details>
 
 ---
 
@@ -146,7 +211,7 @@ obj2 = null;
 ```
 
 **Key restrictions (both by design, tied directly to the "weak" semantics):**
-- Keys must be objects (or, since ES2023, registered Symbols) — never primitives, since primitives aren't garbage-collected heap entities in the same way.
+- Keys must be objects (or, since ES2023, non-registered Symbols; those from `Symbol.for()` are rejected) — never primitives, since primitives aren't garbage-collected heap entities in the same way.
 - **Not iterable** — no `.keys()`, `.forEach()`, no way to list entries. This is deliberate: if you could enumerate entries, you could accidentally keep a reference to a key alive just by iterating, defeating the entire purpose. It also means the exact GC timing (which is unpredictable) never becomes observable behavior.
 
 **Real-world use case:** associating private/extra metadata with an object without preventing that object from being garbage collected when the rest of the program is done with it — e.g., a WeakMap-based cache of computed results per DOM node, that automatically cleans itself up when a node is removed and no longer referenced.
@@ -165,7 +230,22 @@ function computeExpensive(el) {
 
 **Interview questions:**
 - *Mid:* Why can't you iterate over a `WeakMap`?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Its entries can disappear whenever the garbage collector runs. Listing them would make your program's results depend on GC timing, which is unpredictable. That is also why it has no `size`.
+
+  </details>
+
 - *Senior:* Give a real scenario where using `Map` instead of `WeakMap` for a cache causes a memory leak, and explain the fix.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  A cache of measurements keyed by DOM element. With a `Map`, each element removed from the page stays in memory because the cache still references it, so a long session keeps growing. With a `WeakMap`, the entry goes away once nothing else references the element.
+
+  </details>
 
 ---
 

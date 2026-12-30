@@ -42,7 +42,24 @@ function myNew(Constructor, ...args) {
 
 **Interview questions:**
 - *Senior/FAANG:* Implement `new` from scratch without using the `new` keyword (shown above) — extremely common at top-tier companies.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  The implementation is above. The four steps to say out loud: create an object, link it to `Constructor.prototype`, call the constructor with `this` set to it, and return the constructor's result only if that is an object.
+
+  Two details that stand out: a returned **function** also counts as an object, and this version can't build ES6 classes, because they throw when called without `new`. `Reflect.construct` covers those.
+
+  </details>
+
 - *Mid:* What happens if a constructor function explicitly `return`s a primitive vs. an object?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  A primitive is ignored and you get the new object as usual. An object replaces it: `new Foo()` gives you that object, and the one bound to `this` is discarded.
+
+  </details>
 
 ---
 
@@ -78,8 +95,31 @@ Bar(); // silently runs, `this` is undefined (strict) or global (sloppy) — a c
 
 **Interview questions:**
 - *Beginner:* Are ES6 classes a new inheritance model or sugar over prototypes?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Sugar over prototypes. A class is a function, its methods live on `.prototype`, and `extends` links prototype chains. Some rules are new, though: strict mode, required `new`, and `#private` fields.
+
+  </details>
+
 - *Mid:* What happens if you call a class without `new`? Why is this an improvement over constructor functions?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  It throws a `TypeError`. A constructor function would run anyway, with `this` as the global object in sloppy mode, silently creating globals. An immediate error is much easier to find.
+
+  </details>
+
 - *Senior:* Why are class body methods non-enumerable by default, and why does that matter for `for...in`/`JSON.stringify`?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  To match built-in methods. It matters most for `for...in`, which walks the prototype chain: with old-style `Foo.prototype.bar = ...`, `bar` shows up in every loop over an instance. `JSON.stringify` is less affected than the question suggests, because it only reads **own** properties and skips functions, so prototype methods never appear in either style.
+
+  </details>
 
 ---
 
@@ -121,7 +161,25 @@ class Dog extends Animal {
 
 **Interview questions:**
 - *Mid:* What does `super()` do, and why must it be called before using `this` in a derived class?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  It runs the parent constructor, which **creates** the object that becomes `this`. In a derived class `this` doesn't exist until then, so using it earlier throws a `ReferenceError`.
+
+  </details>
+
 - *Senior:* Explain, mechanically, what `extends` does to the prototype chain of both the class and its `.prototype`.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  It sets two links:
+
+  - `Dog.prototype` → `Animal.prototype`, so instances inherit methods.
+  - `Dog` → `Animal`, so the class itself inherits static methods.
+
+  </details>
 
 ---
 
@@ -142,7 +200,22 @@ class Square extends Shape { constructor(s) { super(); this.s = s; } area() { re
 
 **Interview questions:**
 - *Mid:* What is polymorphism and how does JS achieve it without explicit interfaces?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Different objects respond to the same call in their own way. JS looks the method up at call time through the prototype chain and uses the closest match, so no interface is needed: any object with an `area()` method works (duck typing).
+
+  </details>
+
 - *Senior:* Why is polymorphic dispatch generally preferable to a big `if/switch` on a `type` field?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Adding a type means adding a class, without editing every `switch` that checks `type`, and each type's behavior stays in one place. A `switch` can still be the better option when the types are fixed but you keep adding new operations.
+
+  </details>
 
 ---
 
@@ -185,8 +258,36 @@ class Account4 {
 
 **Interview questions:**
 - *Beginner:* How did developers simulate private properties before ES2022?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Mainly in two ways: the underscore convention (`_balance`), which only asks others not to touch it, and closures, which really hide the variable. `WeakMap`s keyed by instance were a third option.
+
+  </details>
+
 - *Mid:* Why is `_balance` (underscore convention) not real encapsulation?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  It is an ordinary public property. Anyone can read or change it, and it appears in `Object.keys` and `JSON.stringify`. The underscore is a message to people, not something the engine enforces.
+
+  </details>
+
 - *Senior:* Why can't `Object.keys`/`JSON.stringify`/`Proxy` see `#private` fields, while they *can* see closure-based "private" state indirectly influence public methods but not directly enumerate it either? Compare the two approaches' guarantees.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Neither is a property. A `#field` is stored in an internal slot that only code inside the class body can name; a closure variable lives in a scope, not on the object. No property-based tool can list either one.
+
+  Comparing them:
+
+  - **`#fields`:** methods are shared on the prototype, and one instance can read another's private fields. Access through a `Proxy` throws, because the proxy itself has no such field.
+  - **Closures:** private even to other instances of the same type, but each object needs its own copy of the methods, which costs memory.
+
+  </details>
 
 ---
 
@@ -210,6 +311,13 @@ m.square; // undefined — NOT inherited by instances, only by the class/subclas
 **Interview questions:**
 - *Beginner:* Can an instance call a static method directly? (No.)
 - *Mid:* Give a real-world use case for a static factory method over a public constructor.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  When creation needs a clear name, some logic or `await`. `User.fromJSON(text)` can parse and validate, `await User.load(id)` can be async, which a constructor can't, and `Shape.create("circle", 2)` can return the right subclass or a cached instance.
+
+  </details>
 
 ---
 

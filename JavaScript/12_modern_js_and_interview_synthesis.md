@@ -36,6 +36,18 @@ A rapid-fire reference — for each release, the features that actually get aske
 
 **Interview questions:**
 - *Mid:* Name three features introduced in ES2020 and what problem each solves.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  - **`?.`:** reads nested properties without checking each level for `null` or `undefined`.
+  - **`??`:** gives a default only for `null`/`undefined`, so `0` and `""` are kept.
+  - **`Promise.allSettled`:** waits for every promise and reports each outcome, even if some fail.
+
+  Others: `BigInt`, `globalThis` and dynamic `import()`.
+
+  </details>
+
 - *Senior:* Why did TC39 add `toSorted`/`with` as *new* methods rather than changing `sort`/mutation-based methods to be non-mutating by default? (Backward compatibility — Ch.1's core theme, one final time: existing code depends on `sort` mutating in place; you can only add, never silently change, existing behavior.)
 
 ---
@@ -73,7 +85,7 @@ Rapid drills — for each, form a hypothesis using ONLY prior chapters' mental m
 1. A `for (var i ...)` loop with `setTimeout` inside logs the same final number for every callback → **Ch.2 §2.1 / Ch.3 §3.4**: shared `var` binding across all iterations, captured by closures referencing the same variable.
 2. Deeply nested recursive JSON processing crashes with "Maximum call stack size exceeded" in production but not in local testing with smaller sample data → **Ch.3 §3.7**: no true tail-call optimization in V8; recursion depth scales with input size; needs conversion to iteration or chunked processing.
 3. An object frozen with `Object.freeze` still has its nested array mutated → **Ch.4 §4.2 / §4.5**: `Object.freeze` is shallow; nested objects/arrays aren't frozen unless recursively frozen.
-4. A `Promise.all` call that should fail fast on one bad request instead waits for all requests to finish before reporting the error → this is actually **expected** `Promise.all` behavior (Ch.6 §6.3) if requests are independently kicked off but the failure is deep in a chain — clarify whether `Promise.race` combined with a timeout, or restructuring to reject immediately on the first failure, is the real intent.
+4. A `Promise.all` call that should fail fast on one bad request instead waits for all requests to finish before reporting the error → **Ch.6 §6.3**: `Promise.all` itself rejects on the first failure, so something is hiding it. Typical causes: the code uses `Promise.allSettled`, each request has its own `.catch` that turns the failure into a normal value, or the requests are awaited one by one before the check. Rejecting early doesn't cancel the other requests, though; that needs an `AbortController` (Ch.6 §6.6).
 5. A `WeakMap`-based cache "loses" entries unexpectedly during testing but seems fine conceptually → **Ch.7 §7.4**: likely comparing keys created fresh each test run (`{}` !== `{}`), not a real GC-related bug — reinforces that WeakMap keys must be the *same* object reference to hit the cache.
 
 ---

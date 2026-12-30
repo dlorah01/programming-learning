@@ -301,13 +301,20 @@
   /* ---------- Review cards: collapsibles that hold answers ---------- */
   const isAnswer = s => /answer|solution|explanation|discussion|review comments/i.test(s) && !/\bhint/i.test(s);
   const cardsIn = root => all('details', root).filter(d => !d.parentElement.closest('details') && isAnswer(d.querySelector('summary')?.textContent || ''));
-  // The question is whatever sits between the previous heading (or collapsible) and the answer.
+  // Inside a list item, the question is that item. Otherwise it is whatever sits between
+  // the previous heading (or collapsible) and the answer.
   const questionOf = d => {
+    const li = d.parentElement.closest('li');
+    if (li) {
+      const q = el('div');
+      q.append(...[...li.cloneNode(true).childNodes].filter(n => n.nodeName !== 'DETAILS'));
+      return { nodes: [q], start: li, section: q.textContent.trim().replace(/\s+/g, ' ').slice(0, 180) };
+    }
     const nodes = [];
     let e = d.previousElementSibling;
     while (e && !/^(H[1-6]|HR|DETAILS)$/.test(e.tagName)) { nodes.unshift(e); e = e.previousElementSibling; }
     while (e && !/^H[1-6]$/.test(e.tagName)) e = e.previousElementSibling;
-    return { nodes, section: e ? e.textContent.trim() : '' };
+    return { nodes, start: nodes[0] || d, section: e ? e.textContent.trim() : '' };
   };
   let marks = store.get('marks', {});
   const setMark = (key, val) => {
@@ -458,29 +465,31 @@
   }
 
   /* ---------- Arriving from search (#s=…) or from the review list (#repaso-N) ---------- */
+  const jump = e => e?.scrollIntoView({ behavior: 'instant' });
   const land = () => {
     const h = location.hash;
     if (h.startsWith('#s=')) {
       const want = decodeURIComponent(h.slice(3));
       const target = heads.find(x => squash(x.textContent) === want);
-      if (target) { history.replaceState(null, '', '#' + encodeURIComponent(target.id)); target.scrollIntoView(); }
+      if (target) { history.replaceState(null, '', '#' + encodeURIComponent(target.id)); jump(target); }
     } else if (h.startsWith('#repaso-')) {
       const d = $(h.slice(1));
-      if (d) { d.open = true; (questionOf(d).nodes[0] || d).scrollIntoView(); }
+      if (d) { d.open = true; jump(questionOf(d).start); }
     }
   };
 
   enhanceCode(article);
   if (track) enhanceCards();
-  // Diagrams change the page height, so land again once they are drawn, unless the reader has moved
+  // Diagrams and web fonts change the page height, so land again after them, unless the reader has moved
   let moved = false;
   for (const ev of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(ev, () => { moved = true; }, { once: true, passive: true });
   const arrive = location.hash;
   land();
-  enhanceDiagrams(article).then(() => {
+  const loaded = new Promise(r => document.readyState === 'complete' ? r() : addEventListener('load', r)).then(() => document.fonts?.ready);
+  Promise.all([enhanceDiagrams(article), loaded]).then(() => {
     if (!arrive || moved) return;
     if (arrive.startsWith('#repaso-')) land();
-    else $(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+    else jump($(decodeURIComponent(location.hash.slice(1))));
   });
   addEventListener('hashchange', land);
   addEventListener('scroll', onScroll, { passive: true });

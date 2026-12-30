@@ -48,7 +48,22 @@ const { add } = require("./math.js");
 
 **Interview questions:**
 - *Beginner:* What function does CommonJS use to import a module?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `require()`. The module exports by assigning to `module.exports` or adding to `exports`.
+
+  </details>
+
 - *Mid:* Why is `require()` synchronous, and why would that be a problem in a browser?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  It was designed for servers, where files are on the local disk and load quickly at startup. In a browser each `require` would block the only thread during a network request, freezing the page. Bundlers avoid that by packing the modules together ahead of time.
+
+  </details>
 
 ---
 
@@ -96,8 +111,31 @@ console.log(count); // 1 — updated! ESM imports are LIVE references to the exp
 
 **Interview questions:**
 - *Mid:* What's a "live binding" and how does it differ from CommonJS's copied exports?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  An ESM import is a read-only view of the exporting module's variable, so when that module changes it, importers see the new value. With CommonJS, `const { count } = require("./counter")` copies the value once, and later changes to the variable aren't visible.
+
+  </details>
+
 - *Senior:* Why can bundlers tree-shake ES Modules but not (easily) CommonJS modules?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  ESM imports and exports are static: top level, with literal names, so the bundler knows what is used without running code. CommonJS builds `module.exports` at runtime and can `require` a computed path, so proving something is unused is hard. Some bundlers handle simple CommonJS cases, but not reliably.
+
+  </details>
+
 - *Senior/FAANG:* Why is `import` required to be at the top level (not inside an `if` block), unlike `require`?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  So the whole dependency graph is known **before** any code runs. That allows tree shaking, parallel loading, early errors for missing exports, and linking live bindings. An `import` inside an `if` would depend on runtime values; for that there is dynamic `import()`.
+
+  </details>
 
 ---
 
@@ -117,7 +155,22 @@ button.addEventListener("click", async () => {
 
 **Interview questions:**
 - *Mid:* What does dynamic `import()` return?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  A promise for the module's namespace object, which holds all its exports. The default export is under `.default`.
+
+  </details>
+
 - *Senior:* How does dynamic `import()` enable code splitting, and why does that matter for initial page load performance?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Bundlers treat each `import()` as a split point and put that module in a separate file, downloaded when the call runs. The initial page then has less JavaScript to download, parse and execute, so it becomes interactive sooner.
+
+  </details>
 
 ---
 
@@ -152,7 +205,23 @@ import "./patch-array-prototype"; // a side-effecting import with no named expor
 
 **Interview questions:**
 - *Mid:* What is tree shaking and what module system does it depend on?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Removing exports that nobody imports from the final bundle. It depends on ES Modules, because their static structure shows what is used without running the code.
+
+  </details>
+
 - *Senior:* Why can a bundler safely tree-shake ESM but not CommonJS?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  With ESM, the exports and their uses can be read directly from the syntax. With CommonJS, `module.exports` is an object that code can change at any moment, so the bundler usually keeps everything to be safe. Even with ESM, modules with side effects must stay unless `"sideEffects": false` says otherwise.
+
+  </details>
+
 - *FAANG-style:* A teammate imports one function from a large utility library and notices the bundle size barely changes. What are the likely causes, and how would you diagnose it? (Answer: library is CommonJS-only, or has side effects preventing shaking, or `package.json` doesn't declare `"sideEffects": false` — diagnosed via a bundle analyzer like `webpack-bundle-analyzer` or `source-map-explorer`.)
 
 ---

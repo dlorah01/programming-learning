@@ -51,7 +51,22 @@ const obj = {
 
 **Interview questions:**
 - *Mid:* Why doesn't `Object.keys` include Symbol-keyed properties?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  So that symbols can add metadata or behavior without affecting existing code that loops over string keys. They aren't secret: `Object.getOwnPropertySymbols` and `Reflect.ownKeys` list them.
+
+  </details>
+
 - *Senior:* Name a well-known Symbol and explain what protocol it powers.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `Symbol.iterator` powers iteration: an object with that method, returning an iterator, works with `for...of`, spread, array destructuring and `Array.from`. Another is `Symbol.toPrimitive`, which controls how an object is converted to a primitive.
+
+  </details>
 
 ---
 
@@ -94,7 +109,26 @@ for (const n of new Range(1, 3)) console.log(n); // 1, 2, 3
 
 **Interview questions:**
 - *Mid:* What's the difference between the iterable protocol and the iterator protocol?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  An **iterable** has a `[Symbol.iterator]()` method that returns an iterator. An **iterator** has a `next()` method that returns objects with `value` and `done`. The iterable is what you can loop over; the iterator keeps the position of one pass. Generator objects are both.
+
+  </details>
+
 - *Senior:* Implement a custom iterable class (like `Range` above) from scratch — very common live-coding question.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  The implementation is above. What to get right:
+
+  - `[Symbol.iterator]()` returns a **new** iterator each time, with its own state, so two loops over the same `Range` don't interfere.
+  - `next()` returns `value` and `done`, and keeps returning `done: true` after the end.
+  - An optional `return()` method lets the iterator clean up when a loop exits early with `break`.
+
+  </details>
 
 ---
 
@@ -116,6 +150,23 @@ class Range {
 
 **Interview questions:**
 - *Senior:* Rewrite the manual `Range` iterator (§10.2) using a generator method, and explain why it's less error-prone.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  ```js
+  class Range {
+    constructor(start, end) { this.start = start; this.end = end; }
+    *[Symbol.iterator]() {
+      for (let i = this.start; i <= this.end; i++) yield i;
+    }
+  }
+  console.log([...new Range(1, 5)]); // [1, 2, 3, 4, 5]
+  ```
+
+  The generator keeps the position, builds the `value`/`done` objects and handles the end for you. By hand, each of those is a chance for an off-by-one or a missing `done`. It also gives you a `return()` method for free.
+
+  </details>
 
 ---
 
@@ -159,6 +210,35 @@ function memoizeProxy(fn) {
 **Interview questions:**
 - *Senior/FAANG:* Design a `Proxy`-based read-only "deep freeze" wrapper that throws when any nested property is mutated (a common senior take-home/whiteboard exercise, testing recursive `Proxy` wrapping on nested `get` results).
 
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  ```js
+  function deepReadOnly(obj, cache = new WeakMap()) {
+    if (obj === null || typeof obj !== "object") return obj;
+    if (cache.has(obj)) return cache.get(obj);
+    const deny = () => { throw new TypeError("This object is read-only"); };
+    const proxy = new Proxy(obj, {
+      get: (target, prop, receiver) => deepReadOnly(Reflect.get(target, prop, receiver), cache),
+      set: deny,
+      deleteProperty: deny,
+      defineProperty: deny,
+      setPrototypeOf: deny,
+    });
+    cache.set(obj, proxy);
+    return proxy;
+  }
+  const config = deepReadOnly({ db: { port: 5432 } });
+  try { config.db.port = 1; } catch (e) { console.log(e.message); } // This object is read-only
+  console.log(config.db === config.db); // true
+  ```
+
+  - Nested objects are wrapped when read, so nothing is paid for parts nobody touches.
+  - The `WeakMap` returns the same proxy each time, so `===` works, and it doesn't keep objects alive.
+  - Limits: whoever has the original object can still change it, and `Map`, `Set` and `Date` methods fail on the proxy because they need the real object.
+
+  </details>
+
 ---
 
 ## 10.5 Decorators (Stage 3 Proposal / Now Standardized in Recent ECMAScript)
@@ -188,7 +268,22 @@ new Calculator().add(2, 3); // logs "Calling add with [2, 3]", then returns 5
 
 **Interview questions:**
 - *Mid:* What problem do decorators solve that plain higher-order functions/wrapper methods don't as cleanly?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  They put cross-cutting behavior, such as logging or caching, right on the declaration: `@logged add() {}`. With a plain wrapper you have to reassign the method after the class, away from where it is defined, and handle `this` yourself. Underneath, a method decorator is still a function that receives the method and returns a replacement.
+
+  </details>
+
 - *Senior:* Why might "the decorators you've seen in Angular" differ from "the standardized decorators proposal"? (Historical/versioning nuance — good for showing awareness of the language's evolution, tying back to Ch.1's TC39 process.)
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Angular adopted TypeScript's experimental decorators, based on an early proposal. TC39 later redesigned it: legacy decorators receive `(target, key, descriptor)`, while standard ones receive `(value, context)`. Legacy ones also support parameter decorators and emitted type metadata, which Angular's dependency injection has relied on. Code written for one doesn't work with the other.
+
+  </details>
 
 ---
 

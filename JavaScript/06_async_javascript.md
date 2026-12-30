@@ -51,8 +51,35 @@ console.log("4: sync");
 
 **Interview questions:**
 - *Beginner:* What's the difference between the call stack and the callback queue?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  The **call stack** holds the functions running now, last in, first out. The **callback queue** holds callbacks waiting to run, first in, first out. The event loop moves one over only when the stack is empty.
+
+  </details>
+
 - *Mid:* Predict the output of the code above and explain each step.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `1, 4, 3, 2`.
+
+  1. `1` and `4` are synchronous, so they print first.
+  2. The stack is empty, so the microtask queue drains and the `.then` prints `3`.
+  3. Only then does the next macrotask run, the `setTimeout` callback, and prints `2`.
+
+  </details>
+
 - *Senior/FAANG:* Given nested promises and setTimeouts, trace the exact execution order (see §6.2 for a harder version of this).
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  The method: write down three lists (sync output, microtasks, macrotasks). Run all the sync code, filling the queues. Then empty the microtasks, including any added along the way. Take **one** macrotask, empty the microtasks again, and repeat. Section 6.2 has a full example.
+
+  </details>
 
 ---
 
@@ -92,7 +119,28 @@ Walking through *why* E comes before D (not just knowing the answer) is what sep
 
 **Interview questions:**
 - *Senior/FAANG:* Trace the exact output of the example above, explaining each microtask tick.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `A, F, C, E, D, B`.
+
+  1. **Sync:** `A` and `F` print. The timer for `B` goes to the macrotasks; the callbacks for `C` and `E` go to the microtasks.
+  2. **`C` runs** and returns a promise. The outer promise must adopt it, which takes two extra microtasks, so `D` isn't queued yet.
+  3. **`E` runs**, as it was already in the queue.
+  4. The adoption finishes, `D` is queued and runs.
+  5. The microtasks are empty, so the macrotask prints `B`.
+
+  </details>
+
 - *Senior:* Why does Node's `process.nextTick` run even before regular Promise microtasks?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Node keeps a separate queue for it and drains it before the promise microtasks each time the current operation finishes. It was designed to run something right after the current code and before anything else. Recursive `nextTick` calls can starve I/O, so `queueMicrotask` or `setImmediate` is usually safer. At the top level of an ES module the order can flip, because the module itself already runs inside a microtask.
+
+  </details>
 
 ---
 
@@ -155,8 +203,32 @@ function getData() { return fetchSomething(); }
 
 **Interview questions:**
 - *Beginner:* What are the three states of a Promise?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  **Pending**, **fulfilled** and **rejected**. A promise settles once, and its state never changes again.
+
+  </details>
+
 - *Mid:* What's the difference between `Promise.all` and `Promise.allSettled`? Give a real scenario for each.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  `Promise.all` rejects as soon as one promise rejects: use it when you need every result, such as a user **and** their permissions. `Promise.allSettled` waits for all and reports each outcome: use it when partial results are useful, such as dashboard widgets or a batch of emails.
+
+  </details>
+
 - *Senior:* What's the "Promise constructor antipattern" and why is it a smell?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Wrapping something that already returns a promise in `new Promise(...)`. It adds code, and if you forget to forward the rejection, the error is lost and the outer promise hangs forever. Return the original promise. The constructor is for turning callback APIs into promises.
+
+  </details>
+
 - *FAANG-style:* Implement a simplified `Promise.all` from scratch:
   ```js
   function myPromiseAll(promises) {
@@ -211,9 +283,50 @@ This is one of the most impactful real-world performance mistakes engineers make
 
 **Interview questions:**
 - *Beginner:* What does an `async function` always return?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  A promise. A returned value becomes its fulfilled value and a thrown error becomes a rejection. If you return a promise, the result follows it.
+
+  </details>
+
 - *Mid:* Does `await` block the JS thread? Explain precisely what it does instead.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  No. It suspends only that async function and returns control to the caller, so the thread keeps running other code. When the awaited promise settles, the rest of the function is queued as a microtask.
+
+  </details>
+
 - *Senior/FAANG:* Given two independent API calls, why is awaiting them sequentially slower than `Promise.all`, and rewrite the code to fix it.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Sequentially, the second request starts only after the first finishes, so the times add up. Start both first, and the total is roughly the slower of the two:
+
+  ```js
+  const [user, posts] = await Promise.all([fetchUser(), fetchPosts()]);
+  ```
+
+  </details>
+
 - *Debugging exercise:* a `for` loop with `await fetch(...)` inside runs requests one at a time instead of in parallel — explain why, and fix it using `Promise.all` with `.map`.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Each `await` pauses the loop until that request finishes, so the next one hasn't even started. Start them all with `map` and wait once:
+
+  ```js
+  const results = await Promise.all(urls.map(url => fetch(url)));
+  ```
+
+  With hundreds of URLs, limit how many run at once. Keep the loop when each request depends on the previous one.
+
+  </details>
 
 ---
 
@@ -237,7 +350,22 @@ gen.next(); // { value: 2, done: false }
 
 **Interview questions:**
 - *Mid:* What does calling a generator function return, and when does its body actually start executing?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  A generator object, which is an iterator. None of the body runs until the first `.next()`, which executes up to the first `yield`.
+
+  </details>
+
 - *Senior:* How do generators relate historically to `async`/`await`?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  Generators could already pause and resume a function. Libraries such as `co` used that: you yielded a promise, and a runner waited for it and resumed the generator with the result. `async`/`await` puts that pattern in the language, with `await` in place of `yield` and the runner built in.
+
+  </details>
 
 ---
 
@@ -267,7 +395,41 @@ if (!res.ok) throw new Error(`HTTP ${res.status}`); // fetch alone won't throw f
 
 **Interview questions:**
 - *Mid:* Does `fetch` reject on a 404 response? Why or why not?
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  No. A 404 is a valid HTTP response, so the request itself succeeded. `fetch` rejects only when it gets no usable response, for example on a network failure, a CORS block or an abort. Check `response.ok` yourself.
+
+  </details>
+
 - *Senior:* Design a debounced search input that cancels the previous in-flight request when a new keystroke happens, using `AbortController`.
+
+  <details markdown="1">
+  <summary>Answer</summary>
+
+  ```js
+  let timer, controller;
+  input.addEventListener("input", () => {
+    clearTimeout(timer);
+    controller?.abort(); // cancel the previous request
+    timer = setTimeout(async () => {
+      const current = controller = new AbortController();
+      try {
+        const url = `/search?q=${encodeURIComponent(input.value)}`;
+        const res = await fetch(url, { signal: current.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        render(await res.json());
+      } catch (err) {
+        if (err.name !== "AbortError") showError(err);
+      }
+    }, 300);
+  });
+  ```
+
+  The debounce reduces the number of requests; the abort stops an old, slow response from overwriting a newer one. You need both.
+
+  </details>
 
 ---
 
