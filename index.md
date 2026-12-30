@@ -3,11 +3,14 @@ layout: default
 title: "Programming Learning"
 ---
 
-# 📚 Programming Learning
+# Programming Learning
 
 A personal, systems-based programming mastery library. Every curriculum here is hand-built chapter by chapter — internals and execution model first, then the type/data model, then idioms and tooling, then performance and production concerns — aimed at deep, interview-ready fluency, not framework trivia.
 
 Pick a track below to jump into its roadmap and chapters.
+
+<div id="resume" lang="es"></div>
+<section id="review" lang="es"></section>
 
 <div class="lang-grid">
 

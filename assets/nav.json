@@ -1,0 +1,28 @@
+---
+layout: null
+---
+{%- comment -%}
+Lesson index for the sidebar and search: p = path, t = title, h = section headings.
+A page's content is Markdown or HTML here, depending on whether Jekyll has already rendered it.
+{%- endcomment -%}
+{%- assign nl2 = "
+## " -%}
+{%- assign nl = "
+" -%}
+{%- assign first = true -%}
+[
+{%- for p in site.pages -%}
+{%- if p.path contains '.md' and p.path contains '/' -%}
+{%- unless first -%},{%- endunless -%}{%- assign first = false %}
+{"p":{{ p.path | replace: '.md', '' | jsonify }},"t":{{ p.title | jsonify }},"h":[
+{%- if p.content contains '<h2 id="' -%}
+{%- assign hs = p.content | split: '<h2 id="' -%}
+{%- for h in hs offset:1 -%}{{ h | split: '</h2>' | first | prepend: '<h2 id="' | strip_html | strip | jsonify }}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}
+{%- else -%}
+{%- assign hs = p.content | split: nl2 -%}
+{%- for h in hs offset:1 -%}{{ h | split: nl | first | strip | jsonify }}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}
+{%- endif -%}
+]}
+{%- endif -%}
+{%- endfor %}
+]

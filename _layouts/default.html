@@ -1,0 +1,52 @@
+{%- comment -%} One layout for the hub, the track indexes and every lesson. Behaviour lives in assets/js/reader.js. {%- endcomment -%}
+{%- assign parts = page.path | split: '/' -%}
+{%- assign v = site.time | date: '%s' -%}
+{%- comment -%} kramdown escapes the closing tag of a one-line <details>, which would swallow the rest of the lesson. {%- endcomment -%}
+{%- assign body = content | replace: '&lt;/details&gt;</p>', '</p></details>' | replace: '&lt;/details&gt;</li>', '</details></li>' -%}
+{%- if parts.size > 1 -%}{%- assign track = parts[0] -%}{%- endif -%}
+<!DOCTYPE html>
+<html lang="{{ site.lang | default: 'en' }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#161310">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231e1a15'/%3E%3Cpath d='m9 10 6 6-6 6M17 22h7' fill='none' stroke='%23e0a05f' stroke-width='3'/%3E%3C/svg%3E">
+{% seo %}
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}?v={{ v }}">
+<script>try{var f=JSON.parse(localStorage.getItem('pl:fs'));if(f)document.documentElement.style.setProperty('--fs',f+'px')}catch(e){}</script>
+<script defer src="{{ '/assets/js/reader.js' | relative_url }}?v={{ v }}"></script>
+</head>
+<body data-base="{{ '/' | relative_url }}" data-v="{{ v }}" data-track="{{ track }}" data-path="{{ page.path | replace: '.md', '' }}">
+<a class="skip" href="#content">Skip to content</a>
+<div id="bar"></div>
+<header class="top" lang="es">
+  {%- if track %}
+  <button id="burger" class="sq" aria-label="Lecciones" aria-expanded="false">☰</button>
+  <a id="back" href="{{ '/' | relative_url }}">← Cursos</a>
+  {%- endif %}
+  <a id="home" href="{{ '/' | relative_url }}">Programming Learning</a>
+  <button id="find"><span>Buscar en los cursos</span><kbd>⌘K</kbd></button>
+  <button id="less" class="sq" aria-label="Letra más pequeña">A−</button>
+  <button id="more" class="sq" aria-label="Letra más grande">A+</button>
+</header>
+{%- if track %}
+<div class="read">
+  <nav id="nav" lang="es" aria-label="Lecciones"><h2><a href="{{ '/' | append: track | append: '/' | relative_url }}">{{ track | replace: 'SystemDesign', 'System Design' }}</a></h2><div id="progress"></div><div id="lessons" lang="en"></div></nav>
+  <main id="content">
+    <article>
+{{ body }}
+    </article>
+    <div id="end" lang="es"></div>
+  </main>
+  <aside lang="es"><div id="toc"></div></aside>
+</div>
+{%- else %}
+<main id="content" class="hub"><article>
+{{ body }}
+</article></main>
+{%- endif %}
+</body>
+</html>
