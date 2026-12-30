@@ -97,7 +97,7 @@ With real input in Chrome 153:
 
 - **Tab inside a modal** with three buttons moved `A → B → Close → (nothing) → A`: the empty step is focus leaving the page content for the browser UI, then returning. It is **not** a strict trap. Plan for it; do not assume Tab never leaves.
 - **Escape** closed the modal and returned focus to the opener button.
-- **Click on the backdrop:** with `closedby="any"` the dialog closed; with the default modal behaviour it stayed open. `closedby` support is Limited availability in the data I read in Lesson 21; the attribute exists in Chrome 153 (check 1).
+- **Click on the backdrop:** with `closedby="any"` the dialog closed; with the default modal behaviour it stayed open. `closedby` support is Baseline newly available since December 2026 (Lesson 21); the attribute exists in Chrome 153 (check 1).
 
 ### 4.4 Popovers: which close, which stay (measured)
 

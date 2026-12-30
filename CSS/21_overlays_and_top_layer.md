@@ -45,9 +45,9 @@ After this lesson you can:
 |---|---|
 | The top layer, `<dialog>`, `::backdrop`, `:modal` | **Standard** (HTML, Fullscreen and CSS Position specs). MDN lists `<dialog>` as Baseline widely available since March 2022 |
 | Popover API (`popover`, `popovertarget`, `:popover-open`) | **Standard (HTML)**. web.dev reports it as Baseline newly available since **27 January 2025** (earlier "2024" claims were corrected when a Safari bug was found). Re-check whether its label has since changed |
-| `dialog closedby` and `HTMLDialogElement.closedBy` | **Standard (HTML), limited availability**: Chrome/Edge 134, Firefox 141, **no Safari support** in the caniuse and web-features data I found; Baseline blocked by Safari |
-| `@starting-style`, `transition-behavior: allow-discrete` | **Standard**; web.dev reports Baseline newly available since Firefox 129 (Chrome 117, Safari 17.4). Chrome's guidance warns that Firefox parses `allow-discrete` but may not transition `display` (Firefox bug 1882408): verify in your target browsers |
-| `overlay` property (for exit animations of top-layer elements) | **Standard**; web.dev noted in 2024 it was not Baseline. I did not re-check its current status |
+| `dialog closedby` and `HTMLDialogElement.closedBy` | **Standard (HTML)**; Baseline newly available since 2026-12-14: Chrome/Edge 134, Firefox 141, Safari 27.3 |
+| `@starting-style`, `transition-behavior: allow-discrete` | **Standard**; web.dev reports Baseline newly available since Firefox 129 (Chrome 117, Safari 17.4). Chrome's guidance warns that Firefox parses `allow-discrete` but may not transition `display` (Firefox bug 1882408): still true in Firefox 162, where `display` flipped to `none` at once in the Lesson 38 playground |
+| `overlay` property (for exit animations of top-layer elements) | **Standard**; still not Baseline: Chrome/Edge 117 only |
 | Anchor positioning inside popovers | **Standard (Working Draft)**; Baseline newly available since January 2026 (L19) |
 | "Always scroll-lock with `overflow: hidden`" and similar recipes | **Convention**; not measured here |
 | Tailwind/React/Angular details | **Framework behaviour**; verify in your version |
@@ -117,7 +117,7 @@ Other measured facts:
 
 - `showModal()` → `:modal` matches (measured true), `open` attribute set, backdrop painted, rest inert. `close(returnValue)` or a `method="dialog"` form button closes it.
 - **Focus and inertness (measured):** after `showModal()` the first focusable inside the dialog took focus; calling `.focus()` on a button *outside* left focus inside the dialog. With `show()` (non-modal) the outside button could take focus.
-- **`closedby`** (limited availability, §1): `closedBy` reads `none` for an unset closed dialog, **`closerequest`** after `showModal()` with no attribute, and `any` when `closedby="any"` is set (measured). `any` adds light dismiss (click outside) to Esc. Without it, build the fallback yourself (`click` on the dialog element and compare coordinates to its rect) and test in Safari.
+- **`closedby`** (newly available, §1): `closedBy` reads `none` for an unset closed dialog, **`closerequest`** after `showModal()` with no attribute, and `any` when `closedby="any"` is set (measured). `any` adds light dismiss (click outside) to Esc. For older browsers, build the fallback yourself (`click` on the dialog element and compare coordinates to its rect) and test in Safari before 27.3.
 - **Default UA look:** a border, padding and `margin: auto`; reset what you don't want. `max-width`/`max-height` limits are part of the UA style; check them if your dialog won't grow.
 - **Scroll lock is not built in** (the page behind can still scroll in some browsers). A common recipe is `body:has(dialog:modal) { overflow: hidden }` (`:has`/`:modal` are covered in L6/L7); I did not measure scroll behaviour here.
 
@@ -317,7 +317,7 @@ Expected: `show()` renders inside the clipped container (cut off); `showModal()`
 
 | Option | Pros | Cons |
 |---|---|---|
-| `<dialog>` + `showModal()` | Inert page, focus, Esc, top layer, `::backdrop` | Light dismiss limited (`closedby` not in Safari); scroll lock manual; animation setup |
+| `<dialog>` + `showModal()` | Inert page, focus, Esc, top layer, `::backdrop` | Light dismiss limited (`closedby` needs Safari 27.3+); scroll lock manual; animation setup |
 | `popover` | Light dismiss, exclusivity, no JS for open/close | Non-modal only; UA centring must be reset; Baseline only since 2025 |
 | Portal + `z-index` + focus-trap lib | Works in old browsers | More code, more bugs (L20), manual inertness |
 | `position: fixed` in place | Simple | Trapped by contexts/containing blocks (L19–L20) |
@@ -448,7 +448,7 @@ Expected: `show()` renders inside the clipped container (cut off); `showModal()`
 - The top layer paints above the entire stacking-context tree; `z-index` doesn't apply, and ancestors' `overflow`, transforms, `clip-path`, `opacity` do not clip or capture top-layer elements (measured).
 - `showModal()` = top layer + inert page + `::backdrop` + Esc; `show()` and `open` = ordinary non-modal element (measured clipped).
 - Popovers are non-modal top-layer elements; `auto` has light dismiss and exclusivity, `manual` doesn't (measured).
-- `closedby="any"` adds click-outside to dialogs; limited availability (no Safari in the data I found).
+- `closedby="any"` adds click-outside to dialogs; newly available since December 2026 (Safari 27.3).
 - `::backdrop` inherits custom properties from the dialog (measured), and clicks on it go to the dialog.
 - Exit animations need `display` and `overlay` transitions with `allow-discrete` (measured: otherwise `display: none` immediately).
 - Reset UA `inset`/`margin` when anchoring popovers; anchor positioning handles placement and flips.

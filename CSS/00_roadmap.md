@@ -14,6 +14,7 @@ title: "CSS Engineering Course — Roadmap"
 - Status values: `⬜ pending` · `✅ lesson delivered`. Exercises and projects are marked **done** only when you confirm you completed them (column "Your work").
 - Every lesson follows the same 17-part structure (objectives → … → references).
 - Review sessions (`R##`) and capstone projects (`P#`) are delivered as their own "next" steps.
+- Re-checked on 2026-12-30: every playground, review test and capstone solution was run again in Chrome 159, and the playgrounds of Lessons 25–64 also in Firefox 162, on macOS. "Compat data of 2026-12-17" in a lesson means the `web-features` and `@mdn/browser-compat-data` packages of that date. Safari was not run.
 - Support claims in lessons about newer features (Modules 16+) are checked against current compatibility data when the lesson is written; treat anything labeled *experimental* as not production-ready.
 
 ## Progress summary

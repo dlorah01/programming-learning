@@ -136,7 +136,7 @@ Consequences:
 
 - `height: 100vh` on a phone can be **taller than what is visible** while the toolbar is showing, so your bottom button hides behind the browser UI.
 - `100svh` guarantees everything fits when bars are visible; `100lvh` fills the biggest area (backgrounds); `100dvh` tracks reality but **resizes during scroll**, which can cause layout changes/jank for layouts with expensive reflow.
-- Support: the `sv*/lv*/dv*` viewport units are Baseline newly available (2023) across the major engines; verify for older mobile browsers. Use a fallback by declaring the older value first:
+- Support: the `sv*/lv*/dv*` viewport units are Baseline widely available (since June 2025) across the major engines; verify for older mobile browsers. Use a fallback by declaring the older value first:
 
 ```css
 .app { min-height: 100vh; min-height: 100dvh; }   /* browsers that don't know dvh drop the 2nd line (Lesson 01) */

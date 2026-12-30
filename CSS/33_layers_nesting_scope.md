@@ -203,8 +203,8 @@ So `@scope` replaces long selectors and gives *theme nesting* "for free" (the ne
 | Feature | Status (reported) |
 |---|---|
 | Cascade layers | Baseline Widely available since 2024-09-14 (web-features explorer) |
-| CSS nesting | Baseline Newly available since 2023-12-11; the explorer's expected Widely-available date was 2026-06-11, which has passed. I did not find a page showing the updated label, so treat it as "should now be Widely available". Relaxed syntax: Chrome 120, Edge 120, Firefox 117, Safari 17.2 (Chrome blog). `CSSNestedDeclarations`: Chrome 130, Firefox 132 (BCD) |
-| `@scope` | Baseline Newly available (explorer pages give 2025-12-09 and 2025-12-12, so they disagree on the day); Chrome and Edge from 118 (caniuse), Firefox 146 (web.dev), Safari 26.2 (explorer, web.dev) |
+| CSS nesting | Baseline Widely available since 2026-06-11 (newly since 2023-12-11). Relaxed syntax: Chrome 120, Edge 120, Firefox 117, Safari 17.2 (Chrome blog). `CSSNestedDeclarations`: Chrome 130, Firefox 132 (BCD) |
+| `@scope` | Baseline Newly available; first shipped in Chrome/Edge 118, Firefox 146, Safari 26.2 (December 2025). The compat data of 2026-12-17 dates the complete feature 2026-03-24 (Chrome 143, Firefox 146, Safari 26.4) |
 
 ### 4.6 The specificity toolbox
 
@@ -243,7 +243,7 @@ A sequence that follows from the measurements (the sequence itself is judgment):
 | `@scope` matching, donut, `:scope`, `&`, inline `@scope`, proximity | Standard | measured |
 | Specificity first, then proximity, then order; layers above scope | Standard | measured |
 | Layers Widely available since 2024-09-14 | Reported | web-features explorer, fetched today |
-| Nesting Newly available since 2023-12-11; relaxed syntax versions; `CSSNestedDeclarations` versions | Reported | explorer, Chrome blog and BCD, fetched today; the current Widely-available label was **not** found |
+| Nesting Widely available since 2026-06-11; relaxed syntax versions; `CSSNestedDeclarations` versions | Reported | explorer, Chrome blog and BCD and web-features (2026-12-17) |
 | `@scope` Baseline Newly available; Chrome/Edge 118, Firefox 146, Safari 26.2 | Reported | explorer (two dates), caniuse, web.dev, fetched today |
 | The official cascade has more steps than the ladder in section 3 | **Spec statement, not re-measured** | L02/L03 |
 | Depth limits, ordering recipes, migration steps | **Engineering judgment** | not measured |
@@ -632,7 +632,7 @@ Predict first, then check. E1–E10 were measured in Chrome 153.
 5. **What is `@scope` for?** Component-local selectors with a boundary (donut) and proximity-based tie-breaking; it does not beat layers or specificity.
 6. **How do you migrate legacy CSS?** Declare layer order, import legacy and vendor CSS into low layers, write new components in higher layers, delete legacy as you go.
 7. **How do you keep specificity low?** Single-class selectors, `:where()` for defaults, layers for groups, `!important` only in utilities.
-8. **What is the support status?** Layers Widely available; nesting Baseline since December 2023 (check the current label); `@scope` Baseline Newly available since December 2025.
+8. **What is the support status?** Layers Widely available; nesting Widely available since June 2026; `@scope` Baseline Newly available since December 2025.
 
 ---
 

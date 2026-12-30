@@ -155,7 +155,7 @@ So an orthogonal box with `auto` height in an `auto`-height parent borrows the v
 
 So: set `dir` and `lang` on the elements that have them, use `:dir()` and `:lang()` in CSS, and avoid `direction` in CSS for document language (MDN's page for `<bdi>` makes the same point about using markup for semantics).
 
-Isolation: the sentence `Best: <name> - 5 pts` with a Hebrew name. In a plain `<span>`, the weak characters after the name (` - 5`) were pulled to the **left** of the name (x 51 against 80, a visual reordering). With `<bdi>` or `unicode-bidi: isolate` they stayed to the **right** (95 against 51), with identical positions in the two isolated cases. `<bdi>` is the HTML way (semantic; defaults to `dir=auto`), `unicode-bidi: isolate` the CSS way; MDN advises the element for authors because browsers may ignore the CSS for non-semantic purposes. Use it for any user-supplied text embedded in a sentence: names, usernames, product titles.
+Isolation: the sentence `Best: <name> - 5 pts` with a Hebrew name. In a plain `<span>`, the weak characters after the name (the space, the hyphen and the digit of `- 5`) were pulled to the **left** of the name (x 51 against 80, a visual reordering). With `<bdi>` or `unicode-bidi: isolate` they stayed to the **right** (95 against 51), with identical positions in the two isolated cases. `<bdi>` is the HTML way (semantic; defaults to `dir=auto`), `unicode-bidi: isolate` the CSS way; MDN advises the element for authors because browsers may ignore the CSS for non-semantic purposes. Use it for any user-supplied text embedded in a sentence: names, usernames, product titles.
 
 ### 4.9 Vertical text (checks 18–21)
 
@@ -202,10 +202,10 @@ These fit `n = min(count, floor((W + gap) / (width + gap)))` with the columns th
 | `writing-mode` | explorer: Widely available since 2019-09-27; MDN: since March 2017, with some parts varying |
 | `writing-mode: sideways-rl`, `sideways-lr` | caniuse lists Edge supported from 132; a WebKit bug for them was still open in a 2020 comment, **current Safari status not verified**. Chrome 153 parses both (measured) |
 | `text-orientation` | explorer: Widely available since 2023-03-16; MDN: across browsers since September 2020 (the two sources differ) |
-| `:dir()` | MDN: Baseline Newly available since December 2023 |
+| `:dir()` | Baseline Widely available since 2026-06-07 (Chrome 120, Firefox 49, Safari 16.4) |
 | `<bdi>` | MDN: Baseline Widely available since January 2020 |
 | `column-span` | MDN: Baseline Widely available since July 2020 |
-| `column-wrap`, `column-height` | Chrome 145 (Chrome blog, January 2026); other engines not researched |
+| `column-wrap`, `column-height` | Chrome 145 only (no Firefox or Safari in the compat data of 2026-12-17) |
 | `vi`, `vb` mapping with writing mode | not researched; see 4.7 |
 
 ### 4.14 Source classification
@@ -587,7 +587,7 @@ Predict first, then check. E1–E12 were measured in Chrome 153 (each is a case 
 **E7.** `grid-template-columns: 40px 40px` with `direction: rtl` in a 300px grid: left edge of each column?
 <details markdown="1"><summary>Answer</summary>260 and 220.</details>
 
-**E8.** A Hebrew name followed by ` - 5` in an LTR sentence: where does ` - 5` go with a plain `span`, and with `bdi`?
+**E8.** A Hebrew name followed by a space and `- 5` in an LTR sentence: where does the `- 5` go with a plain `span`, and with `bdi`?
 <details markdown="1"><summary>Answer</summary>Left of the name; right of the name.</details>
 
 **E9.** 600px box, `column-width: 150px; column-gap: 20px`: number and width of columns? The same in a 300px box with `column-count: 3` too?

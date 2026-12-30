@@ -46,7 +46,7 @@ After this lesson you can:
 | `position`, `top`/`right`/`bottom`/`left`, containing blocks, absolute sizing, `inset` | **Standard** (CSS Positioned Layout Module Level 3 and CSS 2.1). Behaviour measured in Chrome 153 only |
 | `position: sticky` details (scrolling container, per-axis tracking) | **Standard but still being refined**: the CSSWG minuted a resolution that sticky tracks the nearest scrolling container *per axis* (csswg-drafts #865, March 2026). I did not test per-axis cases, only the single-axis cases below |
 | Logical insets (`inset-inline-start`, `inset-block`, `inset-inline`) | **Standard**; MDN lists `inset-inline-start` as Baseline widely available (since April 2021) and caniuse shows Edge 87+ |
-| CSS anchor positioning | **Standard (W3C Working Draft)**; web.dev reports it became Baseline newly available when Firefox 147 shipped (January 2026): Chrome/Edge 125, Safari 26, Firefox 147. The web-features project is still deciding which sub-features count for the Baseline label, so check the exact feature you use |
+| CSS anchor positioning | **Standard (W3C Working Draft)**; web.dev reports it became Baseline newly available when Firefox 147 shipped (January 2026): Chrome/Edge 125, Safari 26, Firefox 147. web-features dates the whole group, including later sub-features, 2026-12-08 (Chrome 157, Firefox 162, Safari 27), so check the exact feature you use |
 | Which properties become containing blocks / stacking contexts | **Standard + implementation**; the tables below are Chrome 153 measurements |
 | Performance and "best practice" notes about fixed/sticky | **Convention/reported**; MDN notes repaint cost when scrolling sticky/fixed content |
 | Tailwind utilities, React portals, Angular overlays | **Framework behaviour**; verify in your version |
@@ -274,7 +274,7 @@ Measured in Chrome 153: `CSS.supports` is true for `anchor-name`, `position-area
 | same + `position-try-fallbacks: flip-block` | 260,**50**,80,30 (**flipped below** the anchor) |
 | anchor `display: none` | 0,0,80,30 (no anchor: the tooltip loses its anchoring) |
 
-Support: Chrome/Edge 125, Safari 26, Firefox 147 (web.dev reports Baseline newly available). Sub-features and fixes landed at different times in different engines, so check each one you use. Anchoring changes **position only**: it does not create an accessible relationship; use the proper roles/`aria-describedby` or the popover API (L21).
+Support: Chrome/Edge 125, Safari 26, Firefox 147 for the core (web.dev reports it as Baseline newly available). Sub-features and fixes landed at different times in different engines, so check each one you use. Anchoring changes **position only**: it does not create an accessible relationship; use the proper roles/`aria-describedby` or the popover API (L21).
 
 ### 4.9 Frameworks
 

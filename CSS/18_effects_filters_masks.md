@@ -44,7 +44,7 @@ After this lesson you can:
 
 | Topic | Status |
 |---|---|
-| `opacity`, `filter` functions, `clip-path` basic shapes, `mix-blend-mode`, `isolation`, `mask-image` | **Standard**; `isolation` Baseline widely available since Jan 2020 and `mix-blend-mode` widely available (MDN); `mask` unprefixed Baseline 2023 (Chrome 120, Dec 2023) |
+| `opacity`, `filter` functions, `clip-path` basic shapes, `mix-blend-mode`, `isolation`, `mask-image` | **Standard**; `isolation` Baseline widely available since Jan 2020 and `mix-blend-mode` widely available (MDN); `mask` unprefixed Baseline widely available since June 2026 (Chrome 120) |
 | `backdrop-filter` | **Standard** (Filter Effects 2); Baseline 2024 newly available since 2024-09-16 (web-features) |
 | `clip-path: shape()` | **Standard**; web-features lists it as Baseline newly available since 2026-02-24 (Chrome 135); check your support floor |
 | `background-blend-mode`, `mask-composite`, `mask-mode` | **Standard**; `CSS.supports` true in Chrome 153; check caniuse for older engines |

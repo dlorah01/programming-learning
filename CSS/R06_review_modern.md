@@ -375,7 +375,8 @@ Build a **catalog strip**: 16:9 slides in a mandatory snap strip, a logical badg
 
 ## Answers (open only after you have attempted every part)
 
-### Part A answers
+<details markdown="1">
+<summary><strong>Part A answers</strong></summary>
 
 **A1.** 1. It changes where the box is **painted** (a matrix around the origin); layout, siblings, `offsetWidth` stay; positive translation grows scrollable overflow, negative does not. 2. Functions apply right to left in the coordinate system they build: translate then rotate moves along the screen x-axis, rotate then translate moves along the rotated axis (B1). 3. Separate properties applied in fixed order translate, rotate, scale, then `transform`, whatever order you write them (B2). 4. A transform makes the element a containing block for fixed and absolute descendants; a fixed child is positioned from the transformed ancestor. 5. It starts when a computed value changes between two style recalculations; not on a new element, not from `auto`, not from `display: none`. 6. Reversal starts a new transition from the current value with a duration shortened to the distance travelled (B3); `display: none` cancels it (`transitioncancel`, no `transitionend`). (L36)
 
@@ -397,7 +398,10 @@ Build a **catalog strip**: 16:9 slides in a mandatory snap strip, a logical badg
 
 **A10.** 51. Unlayered beats layered regardless of specificity; with `!important` the order reverses (layered `!important` beats unlayered `!important`). 52. Block: centres with a width; flex item: absorbs free space on that side; absolute: centres only when both insets are set. 53. `opacity < 1`, transforms, `position` + `z-index`, `isolation` and more; `z-index` compares only within the same stacking context. 54. `flex: 1 1 0%`; `min-width: auto` stops items shrinking below their content, so long words overflow. 55. A fraction of the leftover space; `1fr` has a min of `auto`, `minmax(0, 1fr)` allows shrinking to zero. 56. Where it is **used**, inherited as text; a registered property is typed, computed where declared and animatable. (L02–L35)
 
-### Part B answers (all run in Chrome 153)
+</details>
+
+<details markdown="1">
+<summary><strong>Part B answers (all run in Chrome 153)</strong></summary>
 
 **B1.** `translate(100px) rotate(90deg)` → **[125, -25, 50, 100]** (rotated about the box centre after moving 100 right). `rotate(90deg) translate(100px)` → **[25, 75, 50, 100]** (the translation follows the rotated axis, so it moves down). (L36)
 
@@ -440,7 +444,10 @@ Build a **catalog strip**: 16:9 slides in a mandatory snap strip, a logical badg
 
 **B16.** After a click on the invoker: **(310, 240)** and `:popover-open`, with the UA `inset: 0; margin: auto` untouched: **`position-area` did not need a reset** (measured in the playground of Lesson 44 too, check 33). With `showPopover()` from script (no invoker) it would stay at (0, 0). For the `anchor()` offsets: with the UA margin untouched the box was displaced (**[610, 505]** in the probe, because auto margins centred it in the over-constrained box); with `inset: auto; margin: 0` it was at **[300, 340]**, directly under the anchor (second case). **Correction:** the first version of Lesson 44 claimed `position-area` needs the reset. This review's Part G exposed it (removing the reset changed nothing), and Lesson 44 and the notes were corrected. (L44)
 
-### Part C answers
+</details>
+
+<details markdown="1">
+<summary><strong>Part C answers</strong></summary>
 
 **Defects and fixes (each makes exactly one check pass; the fully fixed page passes 8/8).**
 
@@ -485,7 +492,10 @@ The fully fixed CSS rules:
   /* 8 */ .note { margin-inline-start: 1rem; border-inline-start: 4px solid #357; padding-inline-start: 8px; text-align: start; }
 ```
 
-### Part D answers (15 problems and one correct rule)
+</details>
+
+<details markdown="1">
+<summary><strong>Part D answers (15 problems and one correct rule)</strong></summary>
 
 1. Anchor offsets with no `position-try-fallbacks`, no `@supports` guard and no base position; and if `.menu` is a popover it also needs `inset: auto; margin: 0` (the UA margin displaces `anchor()` offsets; `position-area` does not need it) (L44).
 2. `.item { anchor-name: --item }` repeated in a list: every `.tip` follows the last item; add `anchor-scope: --item` on the item or use unique names (L44).
@@ -504,18 +514,27 @@ The fully fixed CSS rules:
 15. Icon content with no alt text (`"✖"`) is read as the character; use `content: "✖" / "Close"` or hide it from the name (L39).
 16. A fixed-height multicol box with `column-count: 3` overflows sideways if the content is longer; set `column-fill: balance` with auto height or `column-wrap` (L43).
 
-### Part E — Check your explanations
+</details>
+
+<details markdown="1">
+<summary><strong>Part E answers: check your explanations</strong></summary>
 
 1. A transition belongs to the **destination** state: the `:hover` rule carries it, so un-hovering uses the rule without it and snaps. Put `transition` on the base rule. (L36)
 2. During the delay the animation has no effect without a backward fill, so the element shows its base style (visible), then jumps to the first keyframe (`opacity: 0`) and fades. `backwards` applies the first keyframe during the delay. (L37)
 3. A percentage height needs a definite containing-block height; with an auto or `min-height`-only parent the first pass cannot resolve it, so it behaves as `auto`. A fixed height, a stretched flex item or an absolute box with top and bottom supplies the number. (L41)
 4. The tier says who supports it (from dated sources, e.g. Chrome-only `interpolate-size`); the failure mode says what everyone else sees (a snap, versus a broken layout). Together they pick the pattern: a cosmetic loss on a limited feature ships as an enhancement behind `@supports`, a broken-without-it feature needs a tested fallback or a library. (L44)
 
-### Part F — Rapid-fire pointers
+</details>
+
+<details markdown="1">
+<summary><strong>Part F answers: rapid-fire pointers</strong></summary>
 
 1. `transform` does not change layout and is the usual choice for movement; performance claims were **not measured** here. 2. Not measured; say that. 3. `@starting-style` plus `transition-behavior: allow-discrete`. 4. `:focus` any focus; `:focus-visible` keyboard-like focus; `:focus-within` any descendant focus. 5. Native keyboard, label and form behaviour. 6. `aspect-ratio` is one declaration, ignored when both sizes are set. 7. Padding on the container, margin on the target. 8. `margin-inline-start`, `text-align: start`, `float: inline-end`. 9. `position-area` plus `flip-block`, behind `@supports`, with a plain absolute fallback. 10. Tier plus failure mode plus audience data. (L36–L44)
 
-### Part G answers
+</details>
+
+<details markdown="1">
+<summary><strong>Part G answers</strong></summary>
 
 **Reference solution** (replace the TODO comment in the starter's `<style>` with this; all 8 checks pass):
 
@@ -544,6 +563,8 @@ The fully fixed CSS rules:
 **What I changed in the reference, and which checks reacted:** `aspect-ratio: 1 / 1` failed check 1; adding `height: 100px` to `.slide` failed 1; `x proximity` failed 2; removing `scroll-padding-inline` failed 2; `right: 0` instead of `inset-inline-end` failed 3; replacing `interpolate-size` with another declaration failed 4 **and** 5; moving `interpolate-size` out of the media block failed 5; moving the anchor rules out of `@supports` failed 7; removing the base `#tip` position failed 7; `popover` instead of `popover="hint"` failed 8. **One edit failed no check:** deleting `inset: auto; margin: 0` from the `position-area` tooltip, which is why the reset is not claimed to be required there (B16).
 
 **Written answers.** 1. A declared height would fight `aspect-ratio` (both definite, ratio ignored); 157px is right at 280px wide and wrong at any other width. 2. It shrinks the snapport, so snapped slides rest 16px from the edge; set on the container because it describes the container's viewport, while `scroll-margin` describes the target. 3. Animating to `auto` moves a lot of layout, so only people who allow motion get it; others get a jump. 4. The base `#tip` rule with a plain `position: fixed` and insets, outside `@supports`; a browser without `position-area` shows the tooltip at that fixed spot.
+
+</details>
 
 ---
 

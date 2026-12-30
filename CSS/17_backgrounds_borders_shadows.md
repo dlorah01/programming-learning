@@ -47,8 +47,8 @@ After this lesson you can:
 | Background layers, `background-origin/clip/size/position/repeat`, shorthand, borders, `border-radius`, `box-shadow`, `outline` | **Standard** (CSS Backgrounds and Borders 3), widely available |
 | Radius overlap scaling | **Standard** (the algorithm in CSS Backgrounds 3); measured in Chrome 153 |
 | `background-clip: text` | **Standard** in CSS Backgrounds 4 (from a legacy `-webkit-` feature); Chrome 120 unprefixed; web-features lists it as **limited availability**; `-webkit-background-clip: text` works in Chrome, Safari and Firefox (caniuse) |
-| `background-clip: border-area` | **Newer standard value**; `CSS.supports` true in Chrome 153; other engines not verified |
-| `corner-shape` | **Standard** (CSS Borders 4); **limited availability**: Chrome/Edge 139+, Safari no, Firefox no (a caniuse row lists a future Firefox 161; treat as Chromium-only today) |
+| `background-clip: border-area` | **Standard** (CSS Backgrounds 4); Baseline newly available since 2026-12-08 (Chrome 150, Firefox 162, Safari 18.2) |
+| `corner-shape` | **Standard** (CSS Borders 4); **limited availability**: Chrome/Edge 139, Safari 27.3, no Firefox |
 | `filter: drop-shadow()` | **Standard** (Filter Effects); follows the alpha of the rendered element |
 | Elevation scales, radius scales, shadow recipes | **Conventions** |
 | Tailwind utilities, `next/image` interplay | **Framework behaviour**, verify in your version |
@@ -166,7 +166,7 @@ The background is painted only where glyphs are; the text colour must be transpa
 - Contrast checkers can't evaluate it; use colors that pass against the surface (L10), and don't apply to small body text.
 - caniuse notes quirks (stacking context, `<button>` in Safari); test on target browsers.
 
-`background-clip: border-area` paints the background only where the **border** is (so a gradient can colour a transparent border without layer tricks). `CSS.supports('background-clip','border-area')` is true in Chrome 153; I have not verified other engines, so use `@supports` and keep the layered fallback from 4.4.
+`background-clip: border-area` paints the background only where the **border** is (so a gradient can colour a transparent border without layer tricks). `CSS.supports('background-clip','border-area')` is true in Chrome 153; Firefox 162 completed the set on 2026-12-08, so use `@supports` and keep the layered fallback from 4.4.
 
 ### 4.4 Borders
 
@@ -224,7 +224,7 @@ Other rules:
 - **Nested radii:** inner radius ≈ outer radius − the distance (padding/border) between them, otherwise corners look pinched or fat (geometry convention).
 - `overflow: hidden` clips children to the **padding edge's** rounded shape (L13).
 - Backgrounds, borders, outer **and** inset shadows follow the radius; `outline` follows it in current browsers (verify your support floor); `border-image` doesn't.
-- **`corner-shape`** (`round | squircle | bevel | scoop | notch | square`, per corner or shorthand) changes the curve shape. It needs `border-radius` to do anything. It is **Chromium-only for now** (Chrome/Edge 139+; Safari no; Firefox no per web-features), so design the baseline with plain radius and upgrade with `@supports (corner-shape: squircle)`. `CSS.supports('corner-shape','squircle')` is true in Chrome 153.
+- **`corner-shape`** (`round | squircle | bevel | scoop | notch | square`, per corner or shorthand) changes the curve shape. It needs `border-radius` to do anything. It is **not Baseline** (Chrome/Edge 139, Safari 27.3, no Firefox), so design the baseline with plain radius and upgrade with `@supports (corner-shape: squircle)`. `CSS.supports('corner-shape','squircle')` is true in Chrome 153.
 
 ### 4.6 Box shadows
 
@@ -418,7 +418,7 @@ What to notice: `.r80` renders as a circle; the wrapper `.ds` shows a triangle-s
 |---|---|---|
 | Gradient border | layered backgrounds (padding-box/border-box) | Works everywhere; needs a solid top layer |
 | | `border-image` | Simple, ignores radius |
-| | `background-clip: border-area` | Cleanest; not widely available yet |
+| | `background-clip: border-area` | Cleanest; newly available since December 2026 |
 | | pseudo-element with mask | Flexible; more code (L18) |
 | Shadow of a shape | `filter: drop-shadow()` | Follows alpha; creates stacking context/containing block; no spread/inset |
 | | `box-shadow` | Cheap, supports spread/inset; box-shaped |
@@ -451,7 +451,7 @@ What to notice: `.r80` renders as a circle; the wrapper `.ds` shows a triangle-s
 13. **Large animated blurs** (repaint cost); animate a pseudo-element's opacity instead.
 14. **Fractional border widths** expecting exact rendering (measured snapping).
 15. **Using background images for content** (no alt text, no optimization).
-16. **Using `corner-shape` without `border-radius`** (no effect), or as the only styling (Chromium-only).
+16. **Using `corner-shape` without `border-radius`** (no effect), or as the only styling (no Firefox support).
 17. **Dark-mode shadows copied from light mode** (invisible).
 18. **Assuming `outline` always follows the radius in your support floor** without checking.
 
@@ -572,7 +572,7 @@ What to notice: `.r80` renders as a circle; the wrapper `.ds` shows a triangle-s
 
 - Background = layers (first on top, colour only last) + three rectangles (origin `padding-box`, clip `border-box`, size `auto`). The shorthand **resets** the rest.
 - `border-style: none` zeroes the width; keywords are 1/3/5px; fractional widths snap (measured).
-- Radius overlap scaling makes `9999px` a pill; `50%` is an ellipse on non-square boxes; `corner-shape` is Chromium-only for now.
+- Radius overlap scaling makes `9999px` a pill; `50%` is an ellipse on non-square boxes; `corner-shape` is not in Firefox yet.
 - Shadows and outlines are **ink**: no layout, no scrollable overflow, clipped by overflow/clip.
 - `filter` (including `drop-shadow`) creates a containing block for `fixed` descendants (measured), `box-shadow` doesn't.
 - Use `outline` for focus; shadow rings fail in forced colors.
@@ -589,7 +589,7 @@ What to notice: `.r80` renders as a circle; the wrapper `.ds` shows a triangle-s
 - MDN: `background-clip`: <https://developer.mozilla.org/en-us/docs/web/css/background-clip>
 - Can I use: `background-clip: text`: <https://caniuse.com/background-clip-text>
 - Web platform features explorer: `background-clip: text` (limited availability): <https://web-platform-dx.github.io/web-features-explorer/features/background-clip-text>
-- Web platform features explorer: `corner-shape` (limited availability; Chrome 139): <https://web-platform-dx.github.io/web-features-explorer/features/corner-shape>
+- Web platform features explorer: `corner-shape` (limited availability): <https://web-platform-dx.github.io/web-features-explorer/features/corner-shape>
 - Can I use: `corner-shape`: <https://caniuse.com/mdn-css_properties_corner-shape>
 - Smashing Magazine: Beyond border-radius, what the CSS `corner-shape` property unlocks: <https://www.smashingmagazine.com/2026/03/beyond-border-radius-css-corner-shape-property-ui/>
 - CSS-Tricks: `box-shadow` vs `filter: drop-shadow()`: <https://css-tricks.com/?p=261309>

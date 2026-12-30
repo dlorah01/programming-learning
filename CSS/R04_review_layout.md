@@ -374,7 +374,8 @@ Build an **admin shell**: a fixed 800×500 `#app` containing a header, nav, scro
 
 ## Answers (open only after you have attempted every part)
 
-### Part A answers
+<details markdown="1">
+<summary><strong>Part A answers</strong></summary>
 
 **A1.** 1. Main axis follows `flex-direction` (row = inline axis, column = block axis, and `writing-mode`/`direction` decide where the inline axis points); cross is perpendicular. 2. Children are blockified; loose text runs become anonymous flex items. 3. `flex-grow` and `flex-shrink` resolve first and may consume the free space; any positive free space left goes to auto margins before `justify-content`. 4. The item's cross size is `auto` and its cross-axis margins are not `auto`. 5. Nothing (measured in L22). 6. `gap` only appears between items/lines (no outer edge) and does not need first/last rules; margins are per item and can be `auto`. 7. No: Tab order follows the DOM; `reading-flow: flex-visual` can change it in Chrome/Edge 137+ only (L22).
 
@@ -392,7 +393,10 @@ Build an **admin shell**: a fixed 800×500 `#app` containing a header, nav, scro
 
 **A8.** 32. `position` + `z-index`, `opacity < 1`, `transform`, `filter`, `isolation: isolate` (also `will-change` for stacking-context properties and `contain: layout`/`paint`). 33. The padding box of the nearest ancestor that is positioned (or has `transform`, `filter` and similar); otherwise the initial containing block. 34. `#a .b` = (1,1,0); `.c.d.e` = (0,3,0); the first wins. 35. They are adjoining (no padding, border, clearance, BFC between them) and in normal flow. 36. A percentage height against a parent whose height is auto (indefinite) behaves as `auto`. 37. `width`/`height` include padding and border. 38. `overflow` other than `visible`, `display: flow-root`, floats, absolutely positioned boxes, flex/grid items (also `contain`). 39. The right side. 40. Sticky is relative to the nearest scrolling ancestor; an `overflow: hidden` ancestor is that scroller, so there is no scrolling to stick against (and clipping can hide it).  41. `em` is relative to the element's own font size for `padding`, to the parent's for `font-size`; `rem` always to the root.
 
-### Part B answers (all run in Chrome 153)
+</details>
+
+<details markdown="1">
+<summary><strong>Part B answers (all run in Chrome 153)</strong></summary>
 
 **B1.** **80 / 160 / 60**: 240px free after the fixed item, split 1:2 (basis 0%). (L23)
 
@@ -422,7 +426,10 @@ Build an **admin shell**: a fixed 800×500 `#app` containing a header, nav, scro
 
 **B14.** Item 1 at **y = 80** (auto margin pushes it to the bottom, beating `align-items: center`); item 2 at **y = 70** (`flex-end`, 30px tall). (L22)
 
-### Part C answers
+</details>
+
+<details markdown="1">
+<summary><strong>Part C answers</strong></summary>
 
 **Defects and fixes (each makes exactly one check pass; the fully fixed page passes 8/8).**
 
@@ -435,7 +442,10 @@ Build an **admin shell**: a fixed 800×500 `#app` containing a header, nav, scro
 7. `.card { grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; }` so the header, body and footer rows are the parent's rows (L27).
 8. `repeat(4, 1fr)`: four `.2fr` tracks sum to 0.8, leaving 20% unused (L26).
 
-### Part D answers (at least these 15)
+</details>
+
+<details markdown="1">
+<summary><strong>Part D answers (at least these 15)</strong></summary>
 
 1. `1fr 3fr` content columns can blow out: `minmax(0, 1fr) minmax(0, 3fr)`. `100vh` is wrong on mobile browsers with dynamic toolbars: `100dvh`. Also no `grid-template-rows`: the single implicit row is `auto`, so a tall `.main` grows the row instead of scrolling (the same mechanism as the shell table in L28).
 2. A sticky sidebar that stretches never sticks: `align-self: start` (L24, L28).
@@ -454,17 +464,26 @@ Build an **admin shell**: a fixed 800×500 `#app` containing a header, nav, scro
 15. `height: 100%` in an `fr` row without a container height resolves to `auto`; give the grid a definite height, or let the item stretch instead of using a percentage (L25, L28).
 Spiral extra: `100vh` varies with browser toolbars, hence `dvh`.
 
-### Part E — Check your explanations
+</details>
+
+<details markdown="1">
+<summary><strong>Part E answers: check your explanations</strong></summary>
 
 1. Must mention: `1fr` is `minmax(auto, 1fr)` (floor = content minimum); a long unbreakable item sets the floor; use `minmax(0, 1fr)` or let the content wrap.
 2. Must mention: who has the sizing authority (items vs tracks), whether lines align across rows, one vs two dimensions, layering; combine them (grid outside, flex inside).
 3. Must mention: nested grids have independent tracks; subgrid shares the parent's tracks so card headers, bodies and footers align across siblings; the child must span the tracks.
 
-### Part F — Rapid-fire pointers
+</details>
+
+<details markdown="1">
+<summary><strong>Part F answers: rapid-fire pointers</strong></summary>
 
 1. `1 1 0%` / `1 1 auto` / `0 0 auto`. 2. Automatic minimum size; `min-width: 0`. 3. Tracks vs items. 4. `auto-fit` to grow, `auto-fill` to keep the rhythm. 5. Content min/max contributions, then equal share of the leftover. 6. Stretching (or an `overflow` ancestor, or no inset). 7. Subgrid rows. 8. `display: grid; place-items: center`. 9. Spans the explicit grid; fails with implicit columns. 10. `gap` only between items and does not need `:last-child` rules.
 
-### Part G answers
+</details>
+
+<details markdown="1">
+<summary><strong>Part G answers</strong></summary>
 
 **Reference solution** (replace the TODO comment in the starter's `<style>` with this; all 8 checks pass):
 
@@ -487,6 +506,8 @@ Spiral extra: `100vh` varies with browser toolbars, hence `dvh`.
 **What I removed from the reference, and which checks reacted:** removing `overflow: auto` from `#main` failed check 4; removing the wrapper's `overflow-x: auto` failed check 6; removing `margin-inline-start: auto` failed check 3; removing the `#hero > *` layering rule failed check 8. Replacing `minmax(0, 1fr)` by plain `1fr` in the columns or rows did **not** fail any check, because `#main` is itself a scroll container (minimum 0) and the table has its own scroller; `minmax(0, 1fr)` is the belt-and-braces version (L26, L28).
 
 **Written answers.** 1. `#main` (rule `overflow: auto`), with the grid at a fixed height, row `minmax(0, 1fr)`, and the table wrapped in its own horizontal scroller so nothing else grows. 2. The middle column: a wide table would widen a plain `1fr` track; here it cannot because `#main` and `#tablewrap` are scroll containers, and the column is `minmax(0, 1fr)` anyway. 3. Subgrid rows on the widget cards (each card spanning the parent's rows). 4. `#hero > * { grid-area: 1 / 1; }`.
+
+</details>
 
 ---
 

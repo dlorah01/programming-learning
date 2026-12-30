@@ -48,7 +48,7 @@ After this lesson you can:
 | Replaced elements, intrinsic sizes, default 300×150, `object-fit` | **Standard** (CSS2.1, CSS Images 3); `object-fit` supported since Chrome 32, Firefox 36, Safari 10, Edge 79 (web.dev) |
 | `width`/`height` attributes as `aspect-ratio` hint | **Standard** (HTML rendering section) |
 | Containing block rules for `absolute`/`fixed` and the list of properties that create one | **Standard** with **cross-engine inconsistencies** noted by the CSSWG; verify in your targets |
-| `overscroll-behavior`, `scroll-behavior` | **Standard**; not re-verified here |
+| `overscroll-behavior`, `scroll-behavior` | **Standard**; `scroll-behavior` works in Chrome 61, Firefox 36, Safari 15.4. `overscroll-behavior` is not Baseline: the compat data of 2026-12-17 counts Safari as partial |
 | React portals, Angular CDK Overlay, Tailwind utilities | **Framework-specific** |
 
 ---
@@ -126,7 +126,7 @@ Two different regions:
 | `auto` | yes | scrollbars only when needed | yes | BFC |
 
 - **Longhands:** `overflow-x`, `overflow-y` (and logical `overflow-inline`, `overflow-block`); the shorthand `overflow: <x> <y>?` accepts one or two values.
-- **Computed-value rule (the surprise):** if one axis is `visible` or `clip` and the other is **neither**, then `visible` computes to `auto` and `clip` computes to `hidden`. So `overflow-x: hidden; overflow-y: visible` becomes `overflow-y: auto`: you can't have one axis clipped and the other overflowing visibly. (`overflow-x: clip; overflow-y: visible` is allowed.)
+- **Computed-value rule (the surprise):** if one axis is `visible` or `clip` and the other is **neither**, then `visible` computes to `auto` and `clip` computes to `hidden`. So `overflow-x: hidden; overflow-y: visible` becomes `overflow-y: auto`: you can't have one axis clipped and the other overflowing visibly. (`overflow-x: clip; overflow-y: visible` is allowed.) **The `clip` half of this rule now differs by engine.** Measured with `overflow-x: clip; overflow-y: hidden`: Firefox 162 computes `hidden` / `hidden` and both axes scroll from script; Chrome 159 keeps `clip` / `hidden` and only the y axis scrolls. Don't design around either result. The `visible` → `auto` half is the same in both.
 - **Clipping edge:** the **padding box**. Borders aren't clipped by their own element's overflow. The box's own `outline` and `box-shadow` are painted outside and are not clipped by its own overflow, but descendants' shadows, outlines and any content that crosses the padding edge are.
 - **Viewport propagation:** the root element's `overflow` applies to the **viewport**; if the root's value is `visible`, `body`'s value is propagated to the viewport instead (and `body` then behaves as `visible`). That's why `body { overflow: hidden }` can lock page scrolling.
 - **Replaced elements:** the current Overflow 4 draft says overflow applies to replaced elements and recommends a UA default that clips to the content box (images keep the traditional behavior); details are still being worked out.
@@ -257,7 +257,7 @@ An `overflow` ancestor clips a descendant only if that ancestor **lies in the de
 | `object-fit`, `object-position` | supported since Chrome 32 / Firefox 36 / Safari 10 / Edge 79 |
 | `width`/`height` → `aspect-ratio` hint | implemented in modern engines (Chromium, Firefox, WebKit adopted it per bug reports) |
 | Containing-block creation by `transform`/`filter`/`contain`/`will-change` | implemented with known per-property inconsistencies |
-| `overflow-clip-margin` (all longhands) | uneven: a caniuse page lists support in Firefox 148+; check Chromium/Safari status |
+| `overflow-clip-margin` (all longhands) | not Baseline: Chrome 90 (partial), Firefox 102, no Safari |
 
 ---
 
@@ -530,7 +530,7 @@ For `.box { width: 200px; height: 100px; padding: 10px; border: 2px solid; overf
 <details markdown="1">
 <summary>Show answers (try first!)</summary>
 
-**E1.** (a) `overflow-x: hidden`, `overflow-y: auto` (visible becomes auto). (b) both stay: `clip` / `visible`. (c) `overflow-x: hidden`, `overflow-y: auto` (clip becomes hidden because the other axis is neither visible nor clip). (d) `overflow-x: scroll`, `overflow-y: hidden`.
+**E1.** (a) `overflow-x: hidden`, `overflow-y: auto` (visible becomes auto). (b) both stay: `clip` / `visible`. (c) By the classic rule `overflow-x: hidden`, `overflow-y: auto` (clip becomes hidden because the other axis is neither visible nor clip); Firefox 162 gives this, Chrome 159 keeps `clip` / `auto` (4.1). (d) `overflow-x: scroll`, `overflow-y: hidden`.
 
 **E2.** `.title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }`. In a flex row: `.row { display: flex; align-items: center; gap: .5rem } .icon { flex: none; inline-size: 2rem } .title { min-width: 0; flex: 1 }`: `min-width: 0` lets the item shrink below its content width so the truncation can occur.
 

@@ -482,7 +482,8 @@ Build a **product card** page. Start from the skeleton below, write the CSS (and
 
 ## Answers (open only after you have attempted every part)
 
-### Part A answers
+<details markdown="1">
+<summary><strong>Part A answers</strong></summary>
 
 **A1 — Typography**
 
@@ -537,9 +538,12 @@ Build a **product card** page. Start from the skeleton below, write the CSS (and
 37. Adjacent siblings, a parent and its first/last child (no padding/border/clearance/BFC between), and empty blocks collapse. Prevented by padding/border, a BFC (`overflow` other than visible/clip, `flow-root`, float, absolute), flex/grid items, inline-block, clearance. (Lessons 02–13)
 38. The root element, floats, absolute/fixed boxes, inline-blocks, `overflow` other than `visible`/`clip`, `display: flow-root`, flex/grid items (independent formatting contexts), `contain: layout/paint`. (Lessons 02–13)
 39. The containing block's **inline size** (width in horizontal writing modes). (Lessons 02–13)
-40. (a) `overflow-x: hidden`, `overflow-y: **auto**` (visible becomes auto); (b) `overflow-x: **hidden**`, `overflow-y: auto` (clip becomes hidden). (Lessons 02–13)
+40. (a) `overflow-x: hidden`, `overflow-y: **auto**` (visible becomes auto); (b) `overflow-x: **hidden**`, `overflow-y: auto` (clip becomes hidden; Chrome 159 now keeps `clip`, Firefox 162 does not, L13). (Lessons 02–13)
 
-### Part B answers (all run in Chrome 153)
+</details>
+
+<details markdown="1">
+<summary><strong>Part B answers (all run in Chrome 153)</strong></summary>
 
 **B1.** (a) **30px** (20px × 1.5). (b) **60px**: the span inherits the *number* 1.5 and its line-height is 1.5 × 40 = 60; with the same font the strut fits inside it. (L15)
 
@@ -565,7 +569,10 @@ Build a **product card** page. Start from the skeleton below, write the CSS (and
 
 **B12.** `show()`: `:modal` **false**, far corner **not** hit-testable (clipped by the trap). `showModal()`: `:modal` **true**, far corner **hit-testable** (top layer; centred in the viewport); `closedBy` is **`closerequest`**; `.focus()` on an outside button **does not** take focus (inert). (L21)
 
-### Part C answers
+</details>
+
+<details markdown="1">
+<summary><strong>Part C answers</strong></summary>
 
 Before fixing, the script reports **FAIL on all ten**. The causes and one-line fixes (lesson in brackets):
 
@@ -601,7 +608,10 @@ document.getElementById('confirm').showModal();   /* was .show() */
 
 If you fixed 5 first and then 6, your checks should have moved from "modal and footer do not overlap in this viewport" to "top element is footer" to PASS. That is the *ordering lesson*: diagnose containing blocks before stacking.
 
-### Part D answers (at least these 12)
+</details>
+
+<details markdown="1">
+<summary><strong>Part D answers (at least these 12)</strong></summary>
 
 1. `@font-face` has no `font-display`, no `font-weight`/`font-style` descriptors and a single `src` format (L14): add `font-display`, real weight/style ranges, and a metric-matched fallback.
 2. `body { font-family: Brand; font: 16px sans-serif }`: the `font` shorthand **overrides** the family and resets many things (L14); also no generic fallback for `Brand`.
@@ -621,18 +631,27 @@ If you fixed 5 first and then 6, your checks should have moved from "modal and f
 
 *Not a problem:* `inset: 0` in `.modal` is fine for a full-viewport overlay.
 
-### Part E — Check your explanations
+</details>
+
+<details markdown="1">
+<summary><strong>Part E answers: check your explanations</strong></summary>
 
 - **Containing block:** each positioned box is placed relative to a rectangle; for `absolute` it is the padding box of the nearest ancestor that is positioned *or* has `transform`/`filter`/`contain`…; `fixed` normally uses the viewport but a `transform` or `filter` ancestor captures it (measured table in L19). Bug: toolbar moves with the page after an animation wrapper gets a `transform`.
 - **Stacking context:** a sealed painting bundle ordered as a unit among its siblings; `z-index` only sorts siblings of the same context; the 9999 modal inside `z-index: 1` loses to a `z-index: 2` sibling (L20).
 - **Sticky far away:** it sticks to the nearest scrolling ancestor; any ancestor with `overflow` other than `visible`/`clip` becomes that ancestor, even if it doesn't actually scroll (L19). Bug: `overflow-x: hidden` on a page wrapper.
 - **Top layer:** a list of elements above the whole context tree, ordered by entry; escapes ancestors' overflow/transform/clip/stacking; `z-index` doesn't sort it (L21).
 
-### Part F — Rapid-fire pointers
+</details>
+
+<details markdown="1">
+<summary><strong>Part F answers: rapid-fire pointers</strong></summary>
 
 1–2 L19; 3–4 L20; 5 L18; 6 L19 (`overflow-x: clip`); 7 L17; 8 L14; 9 L15; 10 L16; 11–12 L21; 13 L19; 14 L18/L20. If you hesitated on more than four, repeat Part A for that lesson tomorrow.
 
-### Part G answers
+</details>
+
+<details markdown="1">
+<summary><strong>Part G answers</strong></summary>
 
 **Reference solution** (it passes all ten checks in Chrome 153; yours can differ as long as it passes):
 
@@ -707,6 +726,8 @@ If you fixed 5 first and then 6, your checks should have moved from "modal and f
 4. Examples: `-webkit-line-clamp` count and `text-wrap: balance` line limit (6), hit-testing of masks, sticky pinning to the scroller's content edge with padding, popover/dialog focus behaviour, the 28.8px shift of a wide menu to stay inside the viewport. Re-measure in Firefox and Safari before relying on them.
 
 *Measured side note:* a popover wider than its anchor can be shifted to stay inside the viewport (a 160px menu near the left edge ended up left-aligned at 0, not centred), which is why the reference uses a 96px menu.
+
+</details>
 
 ---
 

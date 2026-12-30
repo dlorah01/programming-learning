@@ -46,7 +46,7 @@ After this lesson you can:
 | Exact block/swap **durations**, when downloads start, `local()` name matching, faux-bold look | **Implementation details** (user-agent defined) |
 | `font-display: swap` as the "default" in tutorials, self-hosting over CDNs, WOFF2 only | **Convention** |
 | `next/font`, Angular font inlining, Tailwind font tokens | **Framework-specific** |
-| `ascent-override`/`descent-override`/`line-gap-override`, `ui-sans-serif` & friends | **Limited availability** (see 4.12) |
+| `ascent-override`/`descent-override`/`line-gap-override`, `ui-sans-serif` & friends | Metric overrides: Baseline newly available since 2026-12-14. `ui-*`: **limited availability**, Safari only (see 4.12) |
 | Numbers marked *(measured)* | Measured in headless Chrome 153 with local variable fonts while writing this lesson; re-check in your browsers |
 
 ---
@@ -136,7 +136,7 @@ font-family: "Inter", "Segoe UI", Roboto, system-ui, sans-serif;
 | `serif`, `sans-serif`, `monospace`, `cursive`, `fantasy` | the classic five | universal; what you get **depends on OS and user settings** |
 | `system-ui` | the platform's UI font | broadly supported (Firefox added it in version 92); intended for UI chrome, not long reading text, and some OSes don't let users customize it |
 | `math`, `emoji` | specialized generics | newer; verify before relying on them |
-| `ui-serif`, `ui-sans-serif`, `ui-monospace`, `ui-rounded` | variants of the system UI fonts | **limited availability**: on caniuse, Chrome up to version 154 and Firefox for Android 153 show "Not supported". Treat as Safari-led; always put them *before* a supported fallback |
+| `ui-serif`, `ui-sans-serif`, `ui-monospace`, `ui-rounded` | variants of the system UI fonts | **limited availability**: Safari 13.1 only, no Chrome or Firefox. Always put them *before* a supported fallback |
 
 A common **convention** for UI text with no download:
 
@@ -201,7 +201,7 @@ font: [ <font-style> || <font-variant-css2> || <font-weight> || <font-stretch-cs
 ```
 
 - **`font-family` is a name.** All `@font-face` rules with the same name form **one family**; the weight/style/stretch descriptors tell the matcher which face is which. If you forget `font-weight` for a bold file, the browser thinks it is weight 400 and you get the mismatch described in 4.3.
-- **`src`** is a list tried in order: `url(...)` (optionally followed by `format()` and `tech()` hints so a browser can skip formats it can't use) and `local("Font Name")` (an *installed* font, matched by name). **WOFF2** is the format to ship: it is compressed and supported by current evergreen browsers (confirm on caniuse for your matrix). `local()` is a double-edged tool: it can skip a download, but the installed font may be a different version, and matching by name is inconsistent; it's also used for **metric-matched fallback faces** (4.8). Exact `tech()` support: not verified here, check before depending on it.
+- **`src`** is a list tried in order: `url(...)` (optionally followed by `format()` and `tech()` hints so a browser can skip formats it can't use) and `local("Font Name")` (an *installed* font, matched by name). **WOFF2** is the format to ship: it is compressed and supported by current evergreen browsers (confirm on caniuse for your matrix). `local()` is a double-edged tool: it can skip a download, but the installed font may be a different version, and matching by name is inconsistent; it's also used for **metric-matched fallback faces** (4.8). `tech()` is supported from Chrome 108, Firefox 107 and Safari 17.
 - **Lazy loading.** A declared face is **not downloaded until text using it is rendered** (and, if `unicode-range` is present, until a character in that range is used). *(Measured)* with two faces under the same family name, one with `U+0000-00FF` (a Latin file) and one with `U+0400-04FF` (a Cyrillic file):
 
 ```
@@ -249,7 +249,7 @@ The shift is the difference between fallback and web-font metrics. Tools, from c
   font-family: "Brand Fallback";
   src: local("Arial");
   size-adjust: 107.4%;           /* scales glyph advances AND the metrics of this face */
-  ascent-override: 90.2%;        /* vertical metrics: limited availability, see below */
+  ascent-override: 90.2%;        /* vertical metrics: newly available, see below */
   descent-override: 22.48%;
   line-gap-override: 0%;
 }
@@ -257,7 +257,7 @@ body { font-family: "Brand", "Brand Fallback", sans-serif; }
 ```
 
    - **`size-adjust`** multiplies **all** metrics of that face (advances, baseline tables, and the overrides). It is **Baseline widely available** (all browsers since September 2023). *(Measured)* a face declared with `size-adjust: 50%` rendered the same text at **0.500 ×** the width of the unadjusted face.
-   - **`ascent-override`, `descent-override`, `line-gap-override`** control the vertical metrics that decide line-box height. **Limited availability**: not supported in Safari/iOS Safari at the time of the Baseline data we checked, so treat them as an enhancement; the result is still correct without them (just less shift in Safari).
+   - **`ascent-override`, `descent-override`, `line-gap-override`** control the vertical metrics that decide line-box height. **Baseline newly available since 2026-12-14**, when Safari 27.3 added them (Chrome 87, Firefox 89). Older Safari ignores them, so treat them as an enhancement: the result is still correct, with a little more shift.
    - Frameworks generate these numbers for you (4.13). The example values above are the ones a Chrome team article shows for an Inter-vs-Arial fallback; **compute your own** from your font files (measure average advance widths and read the metrics tables with a font tool).
 2. **`font-size-adjust`** (4.5) on the element so a *fallback* font is scaled to the web font's x-height. It adjusts the visual size; it is not a full metric match like `size-adjust` + overrides.
 3. **Preload the critical font** so the swap happens earlier (or never, with `optional`):
@@ -331,11 +331,11 @@ Fonts carry optional glyph behaviors: ligatures, kerning, small caps, **tabular 
 | `font-display` | Baseline widely available (since Jan 2020) |
 | `size-adjust` (descriptor) | Baseline widely available (since Sept 2023) |
 | `font-size-adjust` | Baseline newly available (since July 2024) |
-| `ascent-override`, `descent-override`, `line-gap-override` | Limited availability (not in Safari at the time of checking) |
+| `ascent-override`, `descent-override`, `line-gap-override` | Baseline newly available since 2026-12-14 (Safari 27.3 was the last) |
 | `font-variation-settings` and variable fonts | Baseline widely available |
 | `system-ui` | broadly supported |
 | `ui-serif`, `ui-sans-serif`, `ui-monospace`, `ui-rounded` | limited (caniuse: unsupported in Chrome ≤ 154) |
-| `font-synthesis`, `tech()` in `src`, `math`/`emoji` generics | **not verified here: check MDN/Baseline** |
+| `font-synthesis`, `tech()` in `src`, `math`/`emoji` generics | `font-synthesis`: Baseline widely available since 2024-07-06. `tech()`: Chrome 108, Firefox 107, Safari 17. `math`: newly available since 2026-03-24. `emoji`: not checked |
 
 ### 4.13 Framework layers
 
@@ -495,7 +495,7 @@ With the **emulated view encapsulation** (Lesson 05, Example E) component styles
 
 1. Style calculation yields the computed font properties: the family list, weight 400, style normal, stretch 100%, size 16px.
 2. For the first family `Brand`, collect its `@font-face` faces; match 400/normal/100% (here the single variable face with range 300–800 matches; the instance is wght=400).
-3. Character by character: `H`, `é`, `l`, `l`, `o`, ` ` are within the face's `unicode-range` → use `Brand`. `漢` is outside it → the browser tries `Brand Fallback` (a scaled `local("Arial")`; Arial has no Han glyph) → then `sans-serif` (the OS's generic). If the generic has no Han glyph the UA looks for **any** installed font that does (system fallback), guided by `lang`.
+3. Character by character: `H`, `é`, `l`, `l`, `o` and the space are within the face's `unicode-range` → use `Brand`. `漢` is outside it → the browser tries `Brand Fallback` (a scaled `local("Arial")`; Arial has no Han glyph) → then `sans-serif` (the OS's generic). If the generic has no Han glyph the UA looks for **any** installed font that does (system fallback), guided by `lang`.
 4. If `Brand`'s file is not loaded, the browser starts the download now (this is the moment of discovery), and runs the `font-display` timeline for text that needs `Brand`.
 5. Glyph advances (from whichever face supplied each character) determine the line's width and the wrap points; the line box height uses the vertical metrics of the fonts involved plus `line-height` (Lesson 15).
 
@@ -659,7 +659,7 @@ request 900  ──►  > 500 → UP (none) → DOWN → 700, UA may add faux bo
 - **E2:** parent → (`bolder`, `lighter`): 300 → (400, 100); 400 → (700, 100); 600 → (900, 400); 700 → (900, 400); 900 → (900, 700). Grandchild with both `bolder`, parent 300: child 400 → grandchild **700**.
 - **E3:** `bold` alone **invalid** (size and family missing); `16px serif` valid; `16px/1.5` **invalid** (no family); `italic bold 16px/1.5 system-ui` valid. After the later `font: 16px serif`, both `font-variation-settings` and `font-variant-numeric` are **`normal`** (reset by the shorthand; measured).
 - **E4:** (1) `swap` or `fallback` (readable text first) with a metric-matched fallback. (2) `block` (a brief invisible icon beats a wrong glyph) while you plan to move to SVG. (3) `optional` + preload (no shift; first visit may use the fallback), or `swap` with an excellent fallback match if the brand font must show. (4) Don't use a font for a logo: use an SVG; if you must, `block`.
-- **E5:** `size-adjust = 520 / 480 = 108.33%`. It scales **all** metrics of that face, including advances and the vertical metrics and overrides. It doesn't make the two fonts' ascent/descent/line-gap proportions equal (different design), so line height can still differ; that's what `ascent-override`, `descent-override` and `line-gap-override` (limited availability) or an explicit `line-height` (Lesson 15) are for.
+- **E5:** `size-adjust = 520 / 480 = 108.33%`. It scales **all** metrics of that face, including advances and the vertical metrics and overrides. It doesn't make the two fonts' ascent/descent/line-gap proportions equal (different design), so line height can still differ; that's what `ascent-override`, `descent-override` and `line-gap-override` (newly available since December 2026) or an explicit `line-height` (Lesson 15) are for.
 - **E6:**
   ```css
   @font-face { font-family: "V"; src: url(v.woff2) format("woff2"); font-weight: 300 800; font-stretch: 75% 100%; font-display: swap; }
@@ -671,7 +671,7 @@ request 900  ──►  > 500 → UP (none) → DOWN → 700, UA may add faux bo
   ```
   For (d) you re-declare nothing: only the custom property changes while the single `font-variation-settings` value (with the `GRAD` entry) stays intact.
 - **E7:** Only the **Latin** file is requested at first render; the **Cyrillic** file is requested **when the script inserts the Cyrillic text** (measured: faces stay `unloaded` until a character in their range is rendered). Risk: the Cyrillic text first shows in a fallback and swaps when the file arrives, shifting that content. Mitigation: preload the Cyrillic file when you know it's coming, or choose `font-display` accordingly.
-- **E8:** (1) Add a **metric-matched fallback face** with `size-adjust` (all browsers). (2) **Preload** the critical file and make sure it's same-origin/cacheable. (3) **Subset** and ship WOFF2 (smaller file arrives sooner). (4) Add `ascent-override`/`descent-override`/`line-gap-override` for the vertical match (**limited availability; Safari didn't support them at the time of checking**). (5) Consider `font-display: optional` for the headline, or `font-size-adjust` for x-height parity.
+- **E8:** (1) Add a **metric-matched fallback face** with `size-adjust` (all browsers). (2) **Preload** the critical file and make sure it's same-origin/cacheable. (3) **Subset** and ship WOFF2 (smaller file arrives sooner). (4) Add `ascent-override`/`descent-override`/`line-gap-override` for the vertical match (**newly available: Safari only from 27.3, December 2026**). (5) Consider `font-display: optional` for the headline, or `font-size-adjust` for x-height parity.
 - **E9:** Expect width/em to be **constant** with `none` at every size and to **change with size** with `auto` (small text gets a wider, sturdier design; large text a tighter one). Measured with DM Sans italic (`opsz` 9–40): 12px → 16.264 (auto) vs 16.370 (none); 40px → 14.692 vs 16.369. It matters because wraps and widths depend on font size nonlinearly with `auto`; use `none` when you need exact, size-independent advance widths.
 - **E10:** (a) `const brand = localFont({ src: './fonts/brand-var.woff2', variable: '--font-brand', display: 'swap' })`, then `<html className={brand.variable}>` and `body { font-family: var(--font-brand), system-ui, sans-serif }`. (b) In **global** styles (`src/styles.css` or an entry listed in `angular.json`), because `@font-face` is document-global and component styles are emulated-encapsulated (and can be loaded late); put the preload `<link>` in `index.html`. (c) Map a theme token to the variable, e.g. Tailwind v4 `@theme { --font-sans: var(--font-brand), system-ui, sans-serif; }` (v3: `theme.extend.fontFamily.sans`).
 </details>
@@ -715,7 +715,7 @@ request 900  ──►  > 500 → UP (none) → DOWN → 700, UA may add faux bo
 - **`font-display` decides what the user sees while waiting**; it does not by itself prevent layout shift. **Metric-matched fallbacks** (`size-adjust`, overrides, `font-size-adjust`) and **preload** do.
 - **Variable fonts** are continuous: prefer `font-weight`/`font-stretch`/`font-optical-sizing`; use `font-variation-settings` only for custom axes, and re-declare the whole list (or use custom properties).
 - The **`font` shorthand resets** variation settings, feature settings, optical sizing, kerning and more; a late `font:` can wipe earlier work.
-- **Check support, don't assume:** `size-adjust` and `font-display` are widely available; metric overrides and `ui-*` generics are not.
+- **Check support, don't assume:** `size-adjust` and `font-display` are widely available; metric overrides are only newly available (December 2026) and `ui-*` generics are Safari only.
 
 ---
 
@@ -727,7 +727,7 @@ request 900  ──►  > 500 → UP (none) → DOWN → 700, UA may add faux bo
 - Chrome for Developers: Controlling font performance with `font-display`: <https://developer.chrome.com/blog/font-display>
 - MDN: `size-adjust` (Baseline widely available since Sept 2023): <https://developer.mozilla.org/docs/Web/CSS/@font-face/size-adjust>
 - web.dev: CSS `size-adjust` for `@font-face`: <https://web.dev/articles/css-size-adjust>
-- Web platform features explorer: font metric overrides (limited availability): <https://web-platform-dx.github.io/web-features-explorer/features/font-metric-overrides>
+- Web platform features explorer: font metric overrides: <https://web-platform-dx.github.io/web-features-explorer/features/font-metric-overrides>
 - web.dev: `font-size-adjust` is now in Baseline (July 2024): <https://web.dev/blog/font-size-adjust>
 - MDN: Variable fonts guide: <https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_fonts/Variable_fonts_guide>
 - MDN: `font-variation-settings` (registered axes and CSS mappings): <https://developer.mozilla.org/en-US/docs/Web/CSS/font-variation-settings>

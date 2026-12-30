@@ -239,8 +239,8 @@ A fluid image inside a grid or flex item inherits the sizing rules from L22–L2
 | `data:` URIs in `srcset` | **Observed, cause unknown** | avoid |
 | `srcset`/`sizes` Widely available since 2019-09-27 | Reported | web-features explorer, fetched today |
 | `<picture>` Widely available | Reported | web-features explorer / MDN-derived page, fetched today |
-| `loading=lazy` Newly available since 2023-12-19 | Reported | web-features explorer, fetched today |
-| Preloading responsive images (`imagesrcset`) Newly available since 2023-12-11 | Reported | web-features explorer; not measured here |
+| `loading=lazy` Widely available since 2026-06-19 | Reported | web-features |
+| Preloading responsive images (`imagesrcset`) Widely available since 2026-06-11 | Reported | web-features; not measured here |
 | `object-fit` support (Chrome 32, Edge 79, Firefox 36, Safari 10) | Reported | web.dev, fetched today |
 | Set `width`/`height` on `<img>` and `<source>`; `sizes` evaluated before download; `fetchpriority` for one image only | Reported | web.dev / MDN, fetched today |
 | Framework image components choose `sizes` for you | **Engineering judgment** | not measured |

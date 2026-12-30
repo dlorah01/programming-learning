@@ -220,9 +220,9 @@ Rules that follow (judgment): override the **semantic** tokens in the theme scop
 | `@property` / registered custom properties | Baseline Newly available since 2024-07-09 (web-features explorer) |
 | `color-scheme` | Baseline Widely available since 2024-08-03 (explorer); MDN: across browsers since January 2022 |
 | `prefers-color-scheme` | Baseline Widely available since 2022-07-15 (explorer) |
-| `light-dark()` | Baseline Newly available since 2024-05-13 (explorer); Chrome 123 released 2024-03-19; one third-party site expects Widely available around November 2026, which I did not confirm |
+| `light-dark()` | Baseline Widely available since 2026-11-13 (newly since 2024-05-13; Chrome 123) |
 
-Baseline's Widely-available label comes 30 months after the Newly-available date (web.dev). By that rule `light-dark()` (2024-05-13) reached it around mid-November 2026, but I did not find a page showing the updated label, so treat it as "probably Widely available now, unconfirmed"; `@property` (2024-07-09) would reach it in January 2027.
+Baseline's Widely-available label comes 30 months after the Newly-available date (web.dev). By that rule `light-dark()` (2024-05-13) reached it around mid-November 2026, and web-features now lists it as Widely available (2026-11-13); `@property` (2024-07-09) would reach it in January 2027.
 
 ### 4.10 Source classification
 
@@ -471,7 +471,7 @@ How to use it: change `inherits` and watch check 2 fail; remove an initial value
 | Unregistered variables | no setup; resolved where used | no type, no animation, late failure |
 | `@property` | type, validation, animation, defined inheritance | resolved where declared; global; needs an initial value |
 | Media query for dark mode | simple, wide support | OS only |
-| `light-dark()` | one declaration, scope-forceable | colours only (measured), Newly available |
+| `light-dark()` | one declaration, scope-forceable | colours only (measured), Widely available since November 2026 |
 | Class/attribute theme | user choice | needs JS or markup, and the semantic-token fix |
 | Sass maps/mixins | compile-time | no runtime switching |
 
@@ -571,7 +571,7 @@ Predict first, then check. Answers were measured in Chrome 153.
 4. **Why does my theme not update a component?** A semantic token was resolved above the theme scope; re-declare it in the scope or declare it on `:root, [data-theme]`.
 5. **How do you animate a gradient?** Register the angle or colour variable, use it in the gradient, transition or animate it.
 6. **What is the difference between `prefers-color-scheme` and `color-scheme`?** The first reads the user's preference; the second declares which schemes an element supports and sets its used scheme.
-7. **What are the support levels?** `@property` and `light-dark()` Baseline Newly available (2024); `color-scheme` and `prefers-color-scheme` Widely available.
+7. **What are the support levels?** `@property` Baseline Newly available (2024); `light-dark()`, `color-scheme` and `prefers-color-scheme` Widely available.
 
 ---
 

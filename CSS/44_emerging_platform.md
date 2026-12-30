@@ -140,7 +140,7 @@ An anchor 20px from the top of the viewport, a fixed 80 × 60 box with `position
 
 ### 4.7 Scrolling and visibility (checks 15, 16)
 
-A fixed anchored box followed its anchor inside a scroller: 140 before and 80 after `scrollTop = 60` (check 15). `position-visibility: anchors-visible`, `always` and `no-overflow` parse in Chrome 153; **`anchors-valid`, `anchor-valid` and `anchor-visible` do not** (check 16). Reported: a Chrome 157 beta note lists `anchor-valid` and `anchor-visible`, and caniuse shows `anchors-valid` unsupported on Chrome for Android 156. The names have changed in the specification more than once, which is exactly why you gate them.
+A fixed anchored box followed its anchor inside a scroller: 140 before and 80 after `scrollTop = 60` (check 15). `position-visibility: anchors-visible`, `always` and `no-overflow` parse in Chrome 153; **`anchors-valid`, `anchor-valid` and `anchor-visible` do not** (check 16). In Chrome 159 `anchor-valid` and `anchor-visible` parse (shipped in 157) and `anchors-valid` still does not; Firefox 162 accepts all six. The names have changed in the specification more than once, which is exactly why you gate them.
 
 ### 4.8 Popover kinds and `interestfor` (checks 17–19)
 
@@ -185,20 +185,20 @@ A **reduced-motion** media query should wrap any opt-in (section 12): an animati
 | `position-try-fallbacks` | Newly available | MDN: Baseline 2026 newly available. caniuse: Chromium 125–127 partial, 128 on supported; Safari 26.0 on supported |
 | `anchor-scope` | Newly available core, **with engine bugs** | OddBird: Chromium 131; WebKit triage bug lists anchor-scope defects |
 | `anchor()` across shadow trees | **Mixed** | Adobe's shadow-DOM report advises a fallback library |
-| `position-visibility` new values | **Experimental** | not in Chrome 153; Chrome 157 beta (reported) |
-| `@container anchored(fallback)` | Limited | Chrome 143 per web.dev; other engines not verified |
+| `position-visibility` new values | Newer names, uneven | `anchor-valid`, `anchor-visible`: Chrome 157, Firefox 162, Safari 27; `anchors-valid`: not in Chrome |
+| `@container anchored(fallback)` | Limited | Chrome 143 only; no Firefox or Safari |
 | `popover` (auto, manual) | see L21 | |
-| `popover=hint` | Limited (Chrome 133 per Chrome blog) | other engines not verified |
+| `popover=hint` | Newly available (2026-12-14) | first in Chrome 133; the compat data of 2026-12-17 lists Chrome 151, Firefox 153, Safari 27.3 |
 | Interest invokers (`interestfor`) | **Limited / experimental** | Chrome intent to ship (September 2025); Chrome guidance says to load a polyfill conditionally |
 | `interpolate-size`, `calc-size()` | **Limited** | explorer: Limited availability, Chrome 129; MDN: not Baseline, experimental; caniuse: Edge 129+, Firefox and Safari not supported (Firefox through 155, Safari through 26.5) |
 | `field-sizing` | Newly available (June 2026) | web.dev: Chrome 123, Firefox 152, Safari 26.2 |
 | Scroll-driven animations | Newly available (October 2026) | web.dev: Firefox 159 enables by default |
-| `sibling-count()` | Newly available (August 2026) | web.dev digest; `sibling-index()` not separately verified |
-| `if()`, `@function`, `@supports at-rule()` | Chrome | Chrome 137 for `if()`; others in the Chrome I/O 2026 post. Other engines not verified |
+| `sibling-count()` | Newly available (August 2026) | web-features: Chrome 138, Firefox 154, Safari 26.2; the same versions for `sibling-index()` |
+| `if()`, `@function`, `@supports at-rule()` | `if()`, `@function`: Limited. `at-rule()`: Newly available (2026-12-14) | `if()`: Chrome 137, Safari 27.3; `@function`: Chrome 139, Safari 27.3; neither in Firefox. `at-rule()`: Chrome 148, Firefox 157, Safari 27.3 |
 | Container scroll-state queries | Limited | caniuse: Chromium 133+, Firefox not supported through 156 |
-| `corner-shape` | Experimental | Chrome I/O 2026 post calls it experimental |
-| `::scroll-marker`, `:target-current` | Chrome (Smashing, December 2025) | other engines not verified |
-| `display: grid-lanes` | **Conflict, unresolved** | a third-party site lists Chrome 147 / Firefox 146 / Safari 26; `CSS.supports('display','grid-lanes')` is **false in Chrome 153** (check 25) |
+| `corner-shape` | Limited | Chrome 139, Safari 27.3; no Firefox |
+| `::scroll-marker`, `:target-current` | Chrome (Smashing, December 2025) | Chrome 135 only in the compat data of 2026-12-17 |
+| `display: grid-lanes` | **Limited** | Safari only (26.4 in BCD, 27.2 in web-features); `CSS.supports('display','grid-lanes')` is false in Chrome 153 (check 25), Chrome 159 and Firefox 162 |
 
 Three notes. First, the tier column is a **reading of other people's tables**; the only thing *measured* is that Chrome 153 parses the syntax (check 25). Second, **parsing is not behaviour**: `CSS.supports` says the engine knows the syntax, not that every case works (the WebKit and Adobe notes above are about behaviour). Third, the same feature appears with different dates in different sources (the Chrome blog gives `anchor-positioning` Chrome 125 in 2024 and MDN gives "Baseline 2026" because Baseline waits for the last core engine).
 
@@ -234,14 +234,14 @@ Three notes. First, the tier column is a **reading of other people's tables**; t
 | Implicit anchor from the invoker, none from `showPopover()` | **Implementation behavior, not researched in the spec** | measured in Chrome |
 | Fallback results and the clamped no-fallback case | Standard for flip and custom options; clamp **mechanism not verified** | measured in Chrome |
 | `@container anchored(fallback)` | Standard draft, Chrome 143 | measured in Chrome |
-| `position-visibility` new names | **Experimental** | measured as unsupported in 153; Chrome 157 beta is reported |
+| `position-visibility` new names | Newer names, uneven support | measured: none in Chrome 153; two of three in Chrome 159; all in Firefox 162 |
 | Popover UA reset needed for `anchor()` offsets, not for `position-area` | Implementation behaviour | measured in Chrome 153 (check 33) |
 | Popover `auto`/`hint`/`manual` stacking | Standard (HTML) for auto/manual; `hint` Chrome 133 | measured in the page |
 | `interestfor` behaviour and delays | **Experimental / Chrome** | measured outside the page, real mouse and keyboard |
 | `interpolate-size` and `calc-size()` interpolation | Standard (CSS Values 5) | measured in the page |
 | `details::details-content` animation | Implementation behaviour | measured, timing-bounded |
 | Support tiers and dates | **Reported** | MDN, caniuse, web-features explorer, web.dev, Chrome blog |
-| `grid-lanes` support | **Conflict unresolved** | third-party list versus Chrome 153 measurement |
+| `grid-lanes` support | Limited | measured false in Chrome 153, 159 and Firefox 162; Safari from compat data |
 | Firefox and Safari behaviour | **Not measured** | |
 | The decision matrix | **Engineering judgment** | |
 
@@ -408,7 +408,7 @@ Save as `emerging-playground.html` and open it. It prints PASS/FAIL per check an
 
     // 17: position-visibility values in this build
     const pv = ['anchors-visible', 'always', 'no-overflow', 'anchors-valid', 'anchor-valid', 'anchor-visible'].map((v) => CSS.supports('position-visibility', v));
-    check('17 position-visibility: anchors-visible/always/no-overflow parse; the 2026 names do not in Chrome 153', eq(pv, [true, true, true, false, false, false]), pv);
+    check('17 position-visibility: anchors-visible/always/no-overflow parse; the last three depend on the version (all false in Chrome 153)', eq(pv.slice(0, 3), [true, true, true]), pv);
 
     // 18-19: popover hint
     const pop = await ascene('', '<div id=A popover>A</div><div id=B popover>B</div><div id=H popover=hint>H</div><div id=M popover=manual>M</div><div id=H2 popover=hint>H2</div>', async (r, g) => {
@@ -449,7 +449,7 @@ Save as `emerging-playground.html` and open it. It prints PASS/FAIL per check an
     check('25 @supports property, not(), and at-rule() queries select the expected branch', eq(sup, [200, 150]), sup);
     const D = { anchor: CSS.supports('top', 'anchor(bottom)'), area: CSS.supports('position-area', 'top'), tryf: CSS.supports('position-try-fallbacks', 'flip-block'), interp: CSS.supports('interpolate-size', 'allow-keywords'), calcsize: CSS.supports('width', 'calc-size(auto, size)'), anchored: CSS.supports('container-type', 'anchored'), sibling: CSS.supports('order', 'sibling-index()'), iffn: CSS.supports('width', 'if(media(width > 1px): 1px; else: 2px)'), corner: CSS.supports('corner-shape', 'squircle'), scrollstate: CSS.supports('container-type', 'scroll-state'), marker: CSS.supports('selector(::scroll-marker)'), current: CSS.supports('selector(:target-current)'), contrast: CSS.supports('color', 'contrast-color(red)'), trim: CSS.supports('text-box-trim', 'trim-both'), fieldsizing: CSS.supports('field-sizing', 'content'), fn: CSS.supports('at-rule(@function)'), scope: CSS.supports('at-rule(@scope)'), random: CSS.supports('width', 'random(1px, 2px)'), lanes: CSS.supports('display', 'grid-lanes'), mixin: CSS.supports('at-rule(@mixin)') };
     window.DETECT = D;
-    check('26 detection map in Chrome 153: 17 features parse; random(), grid-lanes and @mixin do not', Object.values(D).filter(Boolean).length === 17 && !D.random && !D.lanes && !D.mixin, D);
+    check('26 detection map: the 17 features of this lesson parse; random(), grid-lanes and @mixin depend on the version (all false in Chrome 153)', Object.entries(D).every(([k, v]) => v || ['random', 'lanes', 'mixin'].includes(k)), D);
     const si = scene('li{display:block;height:10px;width:calc(sibling-index() * 10px)}', '<ul style="list-style:none;padding:0"><li id=l1></li><li id=l2></li><li id=l3></li></ul>', (r, g) => [1, 2, 3].map((i) => g('l' + i).getBoundingClientRect().width));
     const ifw = scene('#i{height:10px;width:if(media(width > 100px): 70px; else: 20px)}', '<div id=i></div>', (r, g) => g('i').getBoundingClientRect().width);
     check('27 sibling-index() and if(media()) compute real values, not just parse', eq([si, ifw], [[10, 20, 30], 70]), [si, ifw]);
@@ -514,7 +514,7 @@ How to use it: change `position-area: top` in the fallback scene to `bottom` and
 4. **Believing `CSS.supports` proves a feature works** (parsing is not behaviour; 4.10).
 5. **Treating "Baseline newly available" as "safe for everyone"**: it means every core engine's *latest* versions have it; your users may not be on the latest.
 6. **Copying a tier from a blog post without a date**: two lessons in this course changed status within months.
-7. **Using `position-visibility` new names unguarded**: Chrome 153 drops the declaration (check 16).
+7. **Using `position-visibility` new names unguarded**: Chrome 153 drops the declaration, and 159 still drops `anchors-valid` (4.7).
 8. **Expecting `interpolate-size` to animate keyword to keyword** (check 21: no).
 9. **Putting a `@supports` guard before the rule it must override**: the later base rule wins at equal specificity; the guard belongs after (check 27).
 10. **Assuming Firefox and Safari behave like Chrome** because they are listed as supporting: the sources list engine bugs.

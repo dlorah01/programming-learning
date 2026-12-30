@@ -216,7 +216,7 @@ A second check: cssnano printed `@supports(display:grid){…}` with no space aft
 | Parse-time versus computed-time fallback (checks 13 and 14) | Standard behaviour, confirmed in Chrome 153 | in the page |
 | Prefix aliases in Chrome (checks 17 to 19) | Implementation behaviour | in the page |
 | `at-rule()` true for `@keyframes`, `@container`, `@starting-style` in Chrome 153 | Implementation behaviour | in the page |
-| `at-rule()` first shipped in Edge 148 and Firefox 157 | **Reported** | caniuse data page, not re-measured |
+| `at-rule()` first shipped in Chrome/Edge 148, Firefox 157 and Safari 27.3 (Baseline newly available, 2026-12-14) | **Reported** | compat data of 2026-12-17, not re-measured |
 | Baseline "newly" and "widely" definitions, 30 months | **Reported** | web.dev, MDN |
 | Autoprefixer, Lightning CSS, `postcss-preset-env`, cssnano, Sass outputs | Implementation behaviour of those versions | **outside the page**, one run each |
 | Why Lightning CSS keeps or drops a fallback | **Engineering judgment** (inference from the runs) | not confirmed in its documentation |

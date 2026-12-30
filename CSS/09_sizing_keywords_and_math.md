@@ -49,7 +49,7 @@ After this lesson you can:
 | `stretch` keyword | **Standard (Box Sizing 4 draft area)**, newer, prefixed history (`-webkit-fill-available`, `-moz-available`): verify |
 | `calc()`, `min()`, `max()`, `clamp()` | **Standard**, long-available |
 | `round()`, `mod()`, `rem()` | **Standard**, Baseline since May 2024 (checked below) |
-| Typed arithmetic in `calc()` (e.g. length ÷ length → number) | **Standard (Values 4)**, **newer / uneven**: not verified here |
+| Typed arithmetic in `calc()` (e.g. length ÷ length → number) | **Standard (Values 4)**, newer: BCD lists Chrome 140, Firefox 158 and Safari 26; `calc(100px * (200px / 100px))` parses in Chrome 159 and Firefox 162 |
 | `env()` and `safe-area-inset-*` | **Standard (CSS Env 1)**; originated in WebKit (iOS) |
 | `viewport-fit` meta key | **Standard (CSS Round Display / Viewport)**; implementation details vary (see 4.10) |
 | Fluid-type formulas, "max ≤ 2.5× min" | **Conventions** |
@@ -270,9 +270,9 @@ Also: `vw` **includes the scrollbar** (Lesson 08), so the fluid interpolation en
 
 | Family | Functions | Notes |
 |---|---|---|
-| Stepped | `round(strategy?, value, interval?)`, `mod(a, b)`, `rem(a, b)` | **Baseline newly available since May 2024** (Chrome/Edge 125; all major engines per web.dev). `rem()` takes the sign of the dividend, `mod()` of the divisor; `margin: rem(18px, 5px)` → `3px`. The web-platform-dx explorer lists *Widely available* as expected on 2026-11-17: **re-check the current status**. |
+| Stepped | `round(strategy?, value, interval?)`, `mod(a, b)`, `rem(a, b)` | **Baseline widely available since 2026-11-17** (newly since May 2024; Chrome/Edge 125). `rem()` takes the sign of the dividend, `mod()` of the divisor; `margin: rem(18px, 5px)` → `3px`. |
 | Constants | `e`, `pi`, `infinity`, `-infinity`, `NaN` | Valid **only inside math functions**: `line-height: e` is invalid, `calc(e)` is valid; `rotate(1rad * pi)` is invalid because `rotate()` is not a math function, while `rotate(calc(1rad * pi))` works. |
-| Trig / exponential / sign | `sin() cos() tan() asin() acos() atan() atan2() pow() sqrt() hypot() log() exp() abs() sign()` | Part of Values 4. I did not verify per-engine versions in this lesson: check MDN/Baseline before use. |
+| Trig / exponential / sign | `sin() cos() tan() asin() acos() atan() atan2() pow() sqrt() hypot() log() exp() abs() sign()` | Part of Values 4. Baseline (compat data of 2026-12-17): trigonometric widely available since 2025-09-13, exponential widely available since 2026-06-07, `abs()`/`sign()` newly available since 2025-06-26 (Chrome 138, Firefox 118, Safari 15.4). |
 | New / experimental | `calc-size()`, `sibling-index()`, `sibling-count()`, `if()`, `progress()`, `calc-mix()` | Listed in MDN's Values module. Treat as **preview only**; some are covered later (Lessons 38, 44). |
 
 The names `rem()` and `mod()` are **functions**; they are unrelated to the `rem` *unit* from Lesson 08 (`rem(18px, 5px)` is a remainder; `1.5rem` is a length).
@@ -328,7 +328,7 @@ Legacy: iOS 11.0 shipped the same feature as `constant()`; this is obsolete for 
 | `fit-content()` in grid tracks | Widely supported |
 | `fit-content()` on `width` etc. | Newer, engine-by-engine: check |
 | `calc()`, `min()`, `max()`, `clamp()` | Widely available |
-| `round()`, `mod()`, `rem()` | Baseline newly available since 2024-05-17 (Chrome 125); listed as widely available on 2026-11-17: confirm |
+| `round()`, `mod()`, `rem()` | Baseline widely available since 2026-11-17 (Chrome 125, Firefox 118, Safari 17.2) |
 | `env(safe-area-inset-*)` | Supported in modern WebKit, Chromium and Firefox; behavior tied to `viewport-fit` |
 
 ---

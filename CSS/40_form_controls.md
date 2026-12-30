@@ -196,10 +196,10 @@ What the guidance says you lose (reported, not measured): the select does not re
 | Feature | Status |
 |---|---|
 | `appearance` (`auto`, `none`) | MDN: Baseline Widely available, across browsers since March 2022 |
-| `appearance: base-select`, `::picker(select)` | An AWS Builder article checked 2026-09-22 lists Chrome and Edge 135+ shipped, Safari 27.0 shipped, Firefox off by default (experimental), and says it is not Baseline. MDN's guide calls the features limited availability. I did not see a Baseline label on a status page |
-| `accent-color` | **Conflicting snapshots.** MDN and one explorer page: Limited availability, with the explorer blaming Safari for 38 months; another explorer page: Newly available since 2022-03-14; caniuse's newer feature entry: Safari 26.2 and later supported, with older caniuse data showing Safari 15.4 to 26.3 as partial. Chrome 93, Edge 93 and Firefox 92 are consistent in all of them. I did not resolve the Safari status |
-| `:user-valid` / `:user-invalid` | Baseline Newly available since October/November 2023 (web.dev, MDN); Chrome 119, Edge 119, Firefox 88, Safari 16.5 |
-| `field-sizing` | web.dev's June 2026 digest and MDN: Baseline Newly available since June 2026. An earlier MDN snapshot in my search results said Limited availability; the newer one wins on date, but I did not see browser versions |
+| `appearance: base-select`, `::picker(select)` | Limited availability: Chrome/Edge 135 and Safari 27; Firefox 149+ only behind a flag |
+| `accent-color` | Shipped in Chrome/Edge 93, Firefox 92 and Safari 26.2, but web-features still labels it **limited availability** (no Baseline date) |
+| `:user-valid` / `:user-invalid` | Baseline Widely available since 2026-05-02 (Chrome/Edge 119, Firefox 88, Safari 16.5) |
+| `field-sizing` | Baseline Newly available since 2026-06-16 (Chrome/Edge 123, Firefox 152, Safari 26.2) |
 | `:placeholder-shown`, `:indeterminate`, `:checked`, `:in-range`, `:read-only` | not researched |
 | `light-dark()`, `color-scheme` | not researched in this lesson |
 | `<input type="checkbox" switch>` | Chrome 153: not a switch (measured); other browsers not researched |

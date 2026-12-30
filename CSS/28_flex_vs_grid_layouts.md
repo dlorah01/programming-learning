@@ -417,7 +417,7 @@ Predict first, then check. E1–E9 were measured in Chrome 153. E10 is a design 
 
 ## 14. Active recall (without looking)
 
-1. Complete: flex is ____-out, grid is ____-in. What does that mean for sizing authority?
+1. Complete: flex is …-out, grid is …-in. What does that mean for sizing authority?
 2. Give three signals that point to grid and three that point to flex.
 3. What happens to the second line of a wrapping flex row, and how does grid differ?
 4. What do percentages resolve against in flex vs grid?

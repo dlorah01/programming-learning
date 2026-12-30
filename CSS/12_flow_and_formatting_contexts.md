@@ -44,7 +44,7 @@ After this lesson you can:
 | Topic | Status |
 |---|---|
 | Block/inline boxes, anonymous boxes, line boxes, BFC, margin collapsing rules | **Standard** (CSS2.1, CSS Display 3) |
-| Two-value `display` syntax | **Standard** (CSS Display 3); **Baseline newly available since 2023-07-21** (web-platform-dx) |
+| Two-value `display` syntax | **Standard** (CSS Display 3); **Baseline widely available since 2026-01-21** (newly since 2023-07-21) |
 | `display: flow-root` | **Standard**; created to make a BFC without side effects |
 | What exactly triggers a BFC (the list) | **Standard**, plus engine behavior: some triggers (layout/paint containment) follow other specs |
 | "Image descender gap", strut details | **Standard** (CSS2.1 inline formatting) with **font-metric–dependent numbers** (implementation/data dependent) |
@@ -125,7 +125,7 @@ Inside a BFC, each block's **margin box** is placed so its top touches the previ
 | `none` | **no box generated**: element and descendants are not rendered, take no space, aren't in the accessibility tree |
 | `contents` | the element generates **no box of its own** (no background, border, padding, margin) but its **children** do, as if the element's tag were replaced by its contents |
 
-You can write single-value fallbacks next to the two-value form: `display: inline-flex; display: inline flex;`. Two-value `display` has been **Baseline newly available since July 2023**.
+You can write single-value fallbacks next to the two-value form: `display: inline-flex; display: inline flex;`. Two-value `display` has been **Baseline widely available since January 2026**.
 
 Related, but different:
 
@@ -277,7 +277,7 @@ Prefer **one direction** of margin (usually `margin-block-start`), or `gap`, so 
 | Feature | Status |
 |---|---|
 | Block/inline flow, margin collapsing, floats | universal; defined since CSS1/2 |
-| Two-value `display` | Baseline newly available since 2023-07-21 |
+| Two-value `display` | Baseline widely available since 2026-01-21 |
 | `display: flow-root` | broadly implemented (not separately verified) |
 | `display: contents` | broadly implemented; accessibility semantics for some elements vary by version: test |
 | `margin-trim` | unstable (Lesson 11) |

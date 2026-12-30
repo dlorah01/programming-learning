@@ -354,7 +354,8 @@ The checks are about behaviour you can verify: the closed panel stays closed alt
 
 ## Answers (open only after you have attempted every part)
 
-### Part A answers
+<details markdown="1">
+<summary><strong>Part A answers</strong></summary>
 
 **A1 ([45](45_a11y_visual.md))**
 
@@ -431,7 +432,10 @@ The checks are about behaviour you can verify: the closed panel stays closed alt
 7. Layered normal rules lose to unlayered ones.
 8. Anchor positioning with popover; in old browsers it falls back to normal flow positioning if you provide it.
 
-### Part B answers (all run in Chrome 153)
+</details>
+
+<details markdown="1">
+<summary><strong>Part B answers (all run in Chrome 153)</strong></summary>
 
 **B1.** `body` gets 3 children: `<p>a</p><div>b</div><p></p>`. The DOM API gives `<p><div></div></p>` with 1 child.
 
@@ -463,7 +467,10 @@ The checks are about behaviour you can verify: the closed panel stays closed alt
 
 **B15.** `#767676` 4.54 (pass both); `#777777` 4.48 (fails 4.5, passes 3); `#757575` 4.61 (pass both); `#949494` 3.03 (fails 4.5, passes 3); `#0066cc` 5.57 (pass both).
 
-### Part C answers
+</details>
+
+<details markdown="1">
+<summary><strong>Part C answers</strong></summary>
 
 | # | Defect | Cause | Fix |
 |---|---|---|---|
@@ -491,7 +498,10 @@ The checks are about behaviour you can verify: the closed panel stays closed alt
 
 Note for 6: the check tests the declaration. In this page the rows kept their real height without a placeholder (measured, unexplained), so a height check would have passed the defect.
 
-### Part D answers
+</details>
+
+<details markdown="1">
+<summary><strong>Part D answers</strong></summary>
 
 1. **D1.** Keyboard users lose the indicator. Remove it; use `:focus-visible { outline: 2px solid …; outline-offset: 2px; }`.
 2. **D2.** An `opacity: 0` modal is invisible but focusable and clickable. Use `visibility: hidden` (transition `visibility` with a delay) or `inert`.
@@ -502,18 +512,27 @@ Note for 6: the check tests the declaration. In this page the rows kept their re
 7. **D7.** Without `contain-intrinsic-size` skipped posts collapse; anchors and scroll restoration land wrong and the scrollbar jumps. Add `contain-intrinsic-size: auto <estimate>`.
 8. **D8.** The sidebar is static, so `z-index` is ignored; or it sits in a lower stacking context. Add `position`, then inspect the stacking contexts of its ancestors.
 
-### Part E — Check your explanations
+</details>
+
+<details markdown="1">
+<summary><strong>Part E answers: check your explanations</strong></summary>
 
 1. A transform changes paint, not layout, so nothing around it moves; a margin changes layout, so everything after it is repositioned, and layout shift reports that.
 2. The parser throws away only the invalid part and keeps going, so the page renders and no error appears; check in DevTools for crossed-out declarations and validate against the CSSOM.
 3. Five questions: sight, pointer, keyboard, assistive tech, layout. Each hiding method answers them differently (B14).
 4. Reproduce, reduce (delete halves until it still fails), inspect the cascade with Computed and the Styles pane, change one thing, write the minimal case.
 
-### Part F — Rapid-fire pointers
+</details>
+
+<details markdown="1">
+<summary><strong>Part F answers: rapid-fire pointers</strong></summary>
 
 1. Request a visible replacement, `:focus-visible`. 2. Table in B14. 3. Error recovery drops the rule; lint and DevTools. 4. `transform`, `opacity` (compositor). 5. `contain: paint` clips descendants to the box. 6. Layout shift from size-less media and late content; reserve space. 7. No in production; use `<link>` or bundling. 8. `size-adjust` and overrides on a fallback face plus `font-display`. 9. Long feeds help; anchors and find-in-page need placeholders. 10. `min-width`, `flex-basis`, `overflow`. 11. Layers, specificity, `!important`, inline. 12. A three-line reproduction plus expected and actual.
 
-### Part G answers
+</details>
+
+<details markdown="1">
+<summary><strong>Part G answers</strong></summary>
 
 **Reference CSS (the page below is the starter with the CSS added; it passes 8 / 8):**
 
@@ -612,6 +631,8 @@ The last break fails no check, and I do not consider it a defect: the fallback f
 - **G-W2.** `#main` with `isolation: isolate` makes the pinned item's `z-index: 5` local to `main`, which paints at level 0, below the header's `z-index: 1`. Without it the pinned item joins the root stacking context and covers the header (break 4 in the table).
 - **G-W3.** `font-display` belongs to the face that downloads; `size-adjust` belongs to the local fallback face, which is what is shown before the swap.
 - **G-W4.** Assert that computed `contain-intrinsic-size` is not `none` for a row that is off-screen, or compare scroll height before and after scrolling.
+
+</details>
 
 ---
 

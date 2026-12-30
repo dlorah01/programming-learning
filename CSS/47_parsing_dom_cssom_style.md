@@ -140,7 +140,7 @@ CSS Syntax Level 3 (Reported): a byte-order mark wins; otherwise the *fallback* 
 | UTF-8 | `@charset "windows-1252";` | `Ã©` |
 | UTF-8 | HTTP `charset=windows-1252` + `@charset "utf-8"` | `Ã©` (HTTP wins) |
 | UTF-8 | HTTP `charset=utf-8` + `@charset "windows-1252"` | é (HTTP wins) |
-| windows-1252 | ` @charset "utf-8";` with a leading space | `Ã©` (not honoured) |
+| windows-1252 | `@charset "utf-8";` after a leading space | `Ã©` (not honoured) |
 
 This matches the order in the specification, including that the `@charset` must be the very first bytes. The practical rule: serve CSS as UTF-8 and declare it in the HTTP header; the BOM and `@charset` are fallbacks.
 

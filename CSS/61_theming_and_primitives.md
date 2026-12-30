@@ -232,9 +232,9 @@ In forced colours the browser replaced my token colours with its own palette, so
 |---|---|
 | `color-mix()` | web-features: Baseline newly available since 2023-05-09; MDN: widely available, across browsers since May 2023 |
 | Relative colours | web-features: Baseline newly available since 2024-09-16, expected widely available 2027-03-16; Chrome 125 |
-| Container style queries (custom properties) | Chrome 111 and Safari 18; the sources disagree on Firefox (web-features: limited availability, blocked by Firefox; Chrome's guide lists Firefox 151; caniuse listed Firefox 2 to 150 as unsupported and Firefox for Android 153 as supported); Chrome's guidance advises against relying on it for core features until Baseline |
-| `if()` | web-features: limited availability, Chrome 137 (2025-05-27); MDN: not Baseline, experimental; an InfoQ report (August 2025) said exclusive to Chrome 137 and newer |
-| `@function` | shipped in Chrome 139 (Chrome blog, 2025-08-05), after a delay from Chrome 136 |
+| Container style queries (custom properties) | Baseline newly available since 2026-05-19: Chrome 111, Safari 18, Firefox 151 (the last engine) |
+| `if()` | web-features: limited availability: Chrome 137 (2025-05-27), Safari 27.3, no Firefox |
+| `@function` | limited availability: Chrome 139 (2025-08-05), Safari 27.3, no Firefox |
 | `contrast-color()` | specified in CSS Color 5 (W3C working draft); I did not look up its support |
 
 Treat all of these as dated reports. Dates for `light-dark()` and `@property` are in L35.
@@ -336,7 +336,7 @@ Notes: the semantic tokens sit on `:root, [data-theme]` so an island re-resolves
 
 ### 7.1 Playground
 
-Save as `play.html` and open it in Chrome. Each check builds its scene in an iframe (or a shadow root), reads computed styles through canvas conversion where colours are `oklab()` or `oklch()`, and prints PASS or FAIL. Check 1 lists the features your browser lacks. The page ends with `16 / 16` in Chrome 153.
+Save as `play.html` and open it in Chrome. Each check builds its scene in an iframe (or a shadow root), reads computed styles through canvas conversion where colours are `oklab()` or `oklch()`, and prints PASS or FAIL. Check 1 lists the features your browser lacks. The page ends with `16 / 16` in Chrome 153, with the system in **light** mode: check 11 assumes it and fails (`15 / 16`) when the OS is dark.
 
 ```html
 <!doctype html>

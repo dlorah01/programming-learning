@@ -126,7 +126,7 @@ a new `.e` created a `CSSTransition` on `opacity`, with value 0.5 at 500 ms; wit
 transitions ran on `display` and `opacity`; at 0, 500 and 1000 ms the values were `block, 1`, `block, 0.5` and `none, 0`; display flipped to `none` only at the end. Without `allow-discrete` the display was `none` immediately and nothing transitioned. `all 1s linear allow-discrete` also worked (check 15). The spec's general rule is that discrete values flip at 50% progress; for `display` I measured "at the end" (display was still `block` at 999 ms in my first run), so I do not generalize to other discrete properties.
 
 - **Order matters.** `transition-behavior: allow-discrete` written *before* the `transition` shorthand was reset to `normal` and nothing transitioned; after the longhands it worked (check 16). Putting `allow-discrete` inside the shorthand, per property, avoids the problem (web.dev recommends this).
-- **Dialogs and top layer.** For a modal `<dialog>` with `@starting-style` on `dialog[open]`, entry transitioned `opacity` only (0.5 at 500 ms). On `close()`, `display`, `opacity` and `overlay` all started transitions, `display` was still `block` at 500 ms and `open` was already false (check 17). I did not measure whether the dialog stays visually in the top layer and above other content for the whole exit; the `overlay` property and `display` animation were not Baseline when web.dev wrote about them in August 2024, and I did not retrieve their current status.
+- **Dialogs and top layer.** For a modal `<dialog>` with `@starting-style` on `dialog[open]`, entry transitioned `opacity` only (0.5 at 500 ms). On `close()`, `display`, `opacity` and `overlay` all started transitions, `display` was still `block` at 500 ms and `open` was already false (check 17). I did not measure whether the dialog stays visually in the top layer and above other content for the whole exit; the `overlay` property and `display` animation were not Baseline when web.dev wrote about them in August 2024, and still are not: `overlay` is Chrome/Edge only, and Firefox 162 does not transition `display`.
 
 ### 4.6 Same-document view transitions
 
@@ -141,7 +141,7 @@ await vt.finished;   // animations done
 - **Naming.** `view-transition-name: card` makes an element its own group; the same name on an old and a new element (one in each state) makes them one group that morphs. Names must be unique among elements being captured: with two `card` elements, `ready` rejected with `InvalidStateError`, but the update still ran and `finished` resolved (check 21).
 - **Customizing.** Ordinary CSS targets the pseudo-elements: `::view-transition-group(*) { animation-duration: 2s }` changed the group animations to 2000 ms (check 20).
 - **Skipping and failing.** `skipTransition()` made `ready` reject with `AbortError`; the update still ran; `finished` resolved (check 21). If the update callback throws, `ready`, `updateCallbackDone` and `finished` all reject with that error (measured outside the playground).
-- **Types.** `startViewTransition({ update, types: ['slide'] })` made `:active-view-transition-type(slide)` match and `vt.types` equal `["slide"]` in Chrome (check 22). Firefox 144 shipped same-document view transitions without types (web.dev); check support before relying on them.
+- **Types.** `startViewTransition({ update, types: ['slide'] })` made `:active-view-transition-type(slide)` match and `vt.types` equal `["slide"]` in Chrome (check 22). Firefox 144 shipped same-document view transitions without types; it added them in 147 (Chrome 125, Safari 18.2).
 - **Turning it off.** `animation: none` on `::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*)` left no pseudo-element animations running once `ready` resolved, and `finished` still resolved; I measured about 50 ms in one run. `animation: none` on `::view-transition-group(*)` alone also left none, which I did not explain, so use all three (check 23). This is the usual reduced-motion override, and the playground page has it.
 - **Layout.** In my one test `view-transition-name` on a `position: relative` ancestor did not change where its `position: fixed` child was (7px before and after) and left `isolation` at `auto`. I did not measure stacking in general.
 
@@ -160,11 +160,11 @@ I did not measure Angular, React or Next.js router integrations. The facts above
 | Scroll-driven animations (`animation-timeline`, `scroll-timeline`, `view-timeline`) | explorer: Baseline Newly available since 2026-10-27, Widely expected 2029-04-27; Chrome 115, Edge 115, Firefox 159 (2026-10-27), Safari 26. An older snapshot of the same explorer (surfaced by search) showed limited availability, blocked by Firefox since September 2025 |
 | Same-document view transitions (`startViewTransition`, `view-transition-name`) | explorer: Baseline Newly available since 2025-10-14; Chrome 111 (Chrome docs) |
 | `view-transition-class`, `match-element`, `:active-view-transition` | web.dev: Baseline Newly available with Firefox 144 (2025-10-14); the explorer shows `:active-view-transition` Newly available since 2026-01-13 |
-| View transition types | Firefox 144 shipped without them (web.dev); current status not retrieved |
-| Cross-document view transitions | shipped in Chrome in 2024, Safari added support (Chrome blog); I did not retrieve a Baseline label |
+| View transition types | all engines since Firefox 147 (Chrome 125, Safari 18.2) |
+| Cross-document view transitions | Baseline Newly available since 2026-12-08 (Chrome 126, Safari 18.2, Firefox 162) |
 | `@starting-style` | explorer: Baseline Newly available since 2024-08-06, Widely expected 2027-02-06; Chrome 117, Safari 17.5, Firefox 129 |
 | `transition-behavior: allow-discrete` | explorer: Newly available since 2024-08-06 |
-| Animating `display` and `overlay` in all engines | not Baseline in August 2024 (web.dev); current status not retrieved |
+| Animating `display` and `overlay` in all engines | still not Baseline: `display` animates in Chrome 117 and Safari 18 but not in Firefox (the playground's check 15 fails in Firefox 162); `overlay` is Chrome/Edge 117 only |
 
 ### 4.10 Source classification
 
@@ -604,7 +604,7 @@ Predict first, then check. E1–E10 were measured in Chrome 153.
 5. **How do you animate `display: none`?** `transition: display .2s allow-discrete` plus the property transitions.
 6. **How do view transitions work?** Snapshot old state, run the update, snapshot new live, animate the pseudo-element tree; named elements get their own group.
 7. **What breaks a view transition?** Duplicate names, a throwing update callback, or skipping it; the update still runs.
-8. **What is the support situation?** Scroll-driven animations and same-document view transitions are Baseline Newly available (2026-10-27 and 2025-10-14); verify status for types, cross-document and `overlay`.
+8. **What is the support situation?** Scroll-driven animations and same-document view transitions are Baseline Newly available (2026-10-27 and 2025-10-14); cross-document transitions followed on 2026-12-08; `overlay` and animating `display` are still not Baseline.
 9. **How do you respect reduced motion?** Remove or replace the animation in `@media (prefers-reduced-motion: reduce)`, including all three view-transition pseudo-element selectors.
 
 ---

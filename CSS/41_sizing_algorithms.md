@@ -192,10 +192,10 @@ With `content-visibility: auto`, off-screen elements were sized by their `contai
 |---|---|
 | Intrinsic keywords, `fit-content` keyword | covered in L09 |
 | Cyclic percentage treatment | spec text and CSSWG issues; engines reported to differ for min sizes (I measured only Chrome) |
-| `stretch` | explorer: Limited availability. caniuse: partial support in most engines, supported in Chrome for Android 143. A Mozilla intent says other WebKit/Blink-based browsers have shipped the prefixed `-webkit-fill-available` for over a decade and Firefox intended to ship the prefixed form in height and width (September 2025). A blink-dev intent says the three engines' earlier behaviours were not interoperable. In Chrome 153 `stretch` and `-webkit-fill-available` both parse (check 14) |
-| `contain-intrinsic-size` | MDN: Baseline Widely available (across browsers since September 2023); an older explorer snapshot said Newly available since 2023-09-18; caniuse lists Firefox 107 and Safari 17.0 |
+| `stretch` | Limited availability: Chrome/Edge 138 and Safari 27; `CSS.supports` is false for it in Firefox 162, which only accepts `-webkit-fill-available`. A Mozilla intent says other WebKit/Blink-based browsers have shipped the prefixed `-webkit-fill-available` for over a decade and Firefox intended to ship the prefixed form in height and width (September 2025). A blink-dev intent says the three engines' earlier behaviours were not interoperable. In Chrome 153 `stretch` and `-webkit-fill-available` both parse (check 14) |
+| `contain-intrinsic-size` | Baseline Widely available since 2026-03-18 (Chrome 83, Firefox 107, Safari 17) |
 | `contain-intrinsic-size: from-element` | does not parse in Chrome 153; not researched |
-| `calc-size()`, `interpolate-size` | Chrome and Edge 129; Chrome's guide and caniuse list Firefox and Safari as not supported (Firefox 152: no); MDN marks them not Baseline |
+| `calc-size()`, `interpolate-size` | Chrome and Edge 129; Chrome's guide and caniuse list Firefox and Safari as not supported (still so in the compat data of 2026-12-17); MDN marks them not Baseline |
 | `fit-content()` as a `width` | not researched; not parsed in Chrome 153 |
 
 ### 4.11 Source classification

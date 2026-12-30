@@ -503,9 +503,10 @@ The checks verify behaviour: one attribute re-themes the app while the island st
 
 ---
 
-# Answers (open only after you have attempted every part)
+## Answers (open only after you have attempted every part)
 
-### Part A answers
+<details markdown="1">
+<summary><strong>Part A answers</strong></summary>
 
 **A1 — Compatibility and tooling**
 
@@ -594,7 +595,10 @@ The checks verify behaviour: one attribute re-themes the app while the island st
 7. Padding or border on the parent, or a new formatting context (for example `display: flow-root`).
 8. Inline-size containment (and a container for queries): the element's inline size cannot depend on its content.
 
-### Part B answers (all run in Chrome 153)
+</details>
+
+<details markdown="1">
+<summary><strong>Part B answers (all run in Chrome 153)</strong></summary>
 
 1. **B1.** `#a` is **100px** (the invalid `bogus` is dropped at parse time, the next declaration applies). `#b` is **black** `rgb(0, 0, 0)`: `var(--missing)` is valid when parsed and invalid at computed-value time, so the property is unset and inherits, and the earlier `red` is not used. `#c` is **green** (parenthesised operands). `#d` is **black**: `not (…) and (…)` mixes `not` with `and` without parentheses, which is invalid, so the whole rule is dropped. `#e` is **black** (an unknown function is false). `#f` is **green**: `not (unknown-fn(x))` is `not false`.
 2. **B2.** `#a` is **20px**, `#b` is **0px**. The component rule for `.card` is unlayered, so it beats the utility in `@layer utilities` despite the utility's later layer; `.panel` is in `@layer components`, declared before `utilities`, so the utility wins. Component CSS that must be overridable by utilities belongs in an earlier layer.
@@ -609,7 +613,10 @@ The checks verify behaviour: one attribute re-themes the app while the island st
 11. **B11.** In dark mode: `a` **red** (no `color-scheme`, so `light-dark()` returns the light value), `b` **blue** (`light dark` follows the browser), `c` **red** (`light`), `d` **blue** (`dark`), `e` **red** (`only light`), `f` **blue** (an inner `color-scheme: dark` scope). All six values were read in one dark-mode page.
 12. **B12.** `#a` **black** (`rgb(0, 0, 0)`: the style query matches descendants of the element that has the variable, not the element), `#b` **blue** (the descendant matches), `#c` **red** and `#d` **blue** (`if(style(--v: danger))` styles the element that has the variable).
 
-### Part C answers
+</details>
+
+<details markdown="1">
+<summary><strong>Part C answers</strong></summary>
 
 | # | Defect | Cause | Fix |
 |---|---|---|---|
@@ -640,7 +647,10 @@ The checks verify behaviour: one attribute re-themes the app while the island st
 
 **Plausible wrong fixes, each tested at 0 / 8:** `!important` on the dark tokens (1); re-declaring `--card-pad: 16px` on `.card` (2: it kills the ancestor override); `overflow: hidden` on `.preview` (3); `position: fixed` on the aside (4: it leaves the grid); `overflow-x: hidden` on `body` (5); `overflow: hidden` on the form grid, or `min-width: 0` alone (6); `.err { display: none !important }` (7); `margin-top: 0 !important` on the utility (8).
 
-### Part D answers
+</details>
+
+<details markdown="1">
+<summary><strong>Part D answers</strong></summary>
 
 1. **D1.** The nested card inherits `--pad: 24px` from the large card (measured in B10). Fix: `.card { --_pad: var(--pad, 16px); padding: var(--_pad) } .card[data-size="lg"] { --_pad: 24px }`. Cost: two variables, and the underscore is only a convention.
 2. **D2.** An unlayered declaration beats every layer, so the unlayered tokens defeat the layered dark override on the same element (Part C defect 1). Fix: put the tokens in a layer that precedes `theme`.
@@ -651,18 +661,27 @@ The checks verify behaviour: one attribute re-themes the app while the island st
 7. **D7.** One distinct value makes one rule, so a hundred values make a hundred rules (L56). Fix: `width: var(--pct)` in one rule and pass `style={{ "--pct": p.pct + "%" }}`.
 8. **D8.** A popover's computed `top` is `0px`, so the flipped `bottom: anchor(top)` over-constrains and is ignored (L60). Fix: `inset: auto` before the anchored insets.
 
-### Part E — Check your explanations
+</details>
+
+<details markdown="1">
+<summary><strong>Part E answers: check your explanations</strong></summary>
 
 1. Layers are compared before specificity and order, and an unlayered declaration beats every layer; so a "later" layer loses to any unlayered rule. Find out in DevTools by reading the cascade list for the property and seeing which rule is crossed out and which layer each belongs to.
 2. Through documented hooks: custom properties (tokens and component hooks), named parts, and layers so the app's CSS wins by tier rather than by specificity or piercing.
 3. A grid row's `1fr` has an automatic minimum, the size of its content; give the scrolling child `overflow: auto` or use `minmax(0, 1fr)` so the track is bounded and the content scrolls inside it.
 4. Hard constraints first (framework, runtime budget, team skills), then explicit weights, then a small measurement; say which parts are judgment. Do not claim maintenance or scale numbers you did not measure.
 
-### Part F — Rapid-fire pointers
+</details>
 
-1. Where it is supported (Reported: `if()` Chrome 137, `@function` Chrome 139 at the time), whether a fallback exists, what the support policy is. 2. A cascade fallback, then `@supports`, then a build transform with the right targets. 3. By constraints, not taste: CSS Modules are plain CSS with renamed classes, Tailwind trades markup for stylesheet size. 4. Tokens and hooks, parts, layers, and only then piercing. 5. One rule per distinct value against one rule with a custom property. 6. A scroll container or overflow ancestor in the way, a stretched item, or no room. 7. In a wrapper, not on the table. 8. `:user-invalid`, so nothing is flagged before the user acts. 9. Native; scroll lock and animation are yours. 10. `color-scheme`, tokens, a scope attribute, a contrast override in a later layer, a forced-colours border. 11. Private variable (ancestor hooks still work) or registered `inherits: false` (they do not). 12. A contrast contract per theme over token pairs, tested with a deliberately weak token.
+<details markdown="1">
+<summary><strong>Part F answers: rapid-fire pointers</strong></summary>
 
-### Part G answers
+1. Where it is supported (December 2026: `if()` Chrome 137 and Safari 27.3, `@function` Chrome 139 and Safari 27.3, neither in Firefox), whether a fallback exists, what the support policy is. 2. A cascade fallback, then `@supports`, then a build transform with the right targets. 3. By constraints, not taste: CSS Modules are plain CSS with renamed classes, Tailwind trades markup for stylesheet size. 4. Tokens and hooks, parts, layers, and only then piercing. 5. One rule per distinct value against one rule with a custom property. 6. A scroll container or overflow ancestor in the way, a stretched item, or no room. 7. In a wrapper, not on the table. 8. `:user-invalid`, so nothing is flagged before the user acts. 9. Native; scroll lock and animation are yours. 10. `color-scheme`, tokens, a scope attribute, a contrast override in a later layer, a forced-colours border. 11. Private variable (ancestor hooks still work) or registered `inherits: false` (they do not). 12. A contrast contract per theme over token pairs, tested with a deliberately weak token.
+
+</details>
+
+<details markdown="1">
+<summary><strong>Part G answers</strong></summary>
 
 **Reference CSS (paste it into the TODO slot of the starter above; the page then passes 8 / 8):**
 
@@ -744,6 +763,8 @@ Five breaks fail no check, and I do not count them as defects in the reference: 
 - **G-W2.** An island inside a dark scope has no tokens of its own if they were declared on `:root` only, so it inherits the dark values. With `[data-theme]` in the selector the island re-declares the light tokens (the mutation that removed it fails check 1).
 - **G-W3.** The `:has()` rule reacts to the dialog's modal state without script and releases when it closes. It does not reserve the scrollbar width (add `scrollbar-gutter: stable`), and I did not test it on mobile viewports.
 - **G-W4.** Run the page with forced colours emulated (the test runner has an option, as in L61 section 4.11) and read the computed border colour of a button; or look at it in the devtools rendering panel.
+
+</details>
 
 ---
 

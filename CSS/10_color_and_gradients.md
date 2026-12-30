@@ -50,9 +50,9 @@ After this lesson you can:
 | `color-gamut` media feature | **Standard**; Baseline widely available since Feb 2023 (MDN) |
 | `color-mix()` | **Standard** (CSS Color 5, still a Working Draft); Baseline 2023 (web.dev) |
 | Relative color syntax (`from`) | **Standard** (CSS Color 5 WD); listed in web-platform-dx release notes (May 2024); re-check status |
-| `light-dark()` | **Standard** (CSS Color 5 WD); Baseline newly available May 2024 (MDN) |
-| Gradient color-space interpolation (`in oklch …`) | **Standard**; Baseline newly available since 2024-06-11 (web-platform-dx) |
-| `contrast-color()` | **New in the CSS Color 5 Working Draft**: preview only, not verified |
+| `light-dark()` | **Standard** (CSS Color 5 WD); Baseline widely available since 2026-11-13 |
+| Gradient color-space interpolation (`in oklch …`) | **Standard**; Baseline widely available since 2026-12-11 |
+| `contrast-color()` | **CSS Color 5 Working Draft**; Baseline newly available since 2026-04-10 (Chrome 147, Firefox 146, Safari 26) |
 | How out-of-gamut colors are mapped | Spec gives an algorithm; **implementation details vary** |
 | WCAG 2.x contrast thresholds | **Standard** (W3C Recommendation); APCA is a **proposal** for a future WCAG, not a standard |
 | Palette tooling advice, "use OKLCH for scales" | **Convention/recommendation** |
@@ -257,7 +257,7 @@ Modify channels of an **origin color**:
 ### 4.9 Dark mode and system integration
 
 - `color-scheme: light dark;` (on `:root`) tells the browser the page supports both; the UA then adjusts **UA defaults**: system colors, form controls, scrollbars, `Canvas`, and so on. It does **not** restyle your own colors.
-- `light-dark(<color>, <color>)` returns the first color in light mode and the second in dark mode, based on the *used* `color-scheme` of the element: `color: light-dark(#111, #eee)`. **Baseline newly available since May 2024.** It only works if `color-scheme` makes light/dark meaningful; without it, it follows the default (`normal` → light).
+- `light-dark(<color>, <color>)` returns the first color in light mode and the second in dark mode, based on the *used* `color-scheme` of the element: `color: light-dark(#111, #eee)`. **Baseline widely available since November 2026.** It only works if `color-scheme` makes light/dark meaningful; without it, it follows the default (`normal` → light).
 - `@media (prefers-color-scheme: dark)` reads the user's OS/browser preference. Use it to *switch tokens*, or let `light-dark()` do it per property.
 - **Forced colors** (`@media (forced-colors: active)`, e.g. Windows High Contrast): the UA overrides most author colors with system colors. Don't encode meaning only in color; use borders/outlines that survive (`outline` is kept; `box-shadow` is not).
 
@@ -281,7 +281,7 @@ L = 0.2126 R + 0.7152 G + 0.0722 B   where each channel c in [0,1] is linearized
 
 Computed examples (checked by script): black on white = **21:1**; `#767676` on white = **4.54:1** (the lightest neutral gray that passes AA for normal text); `#777777` = 4.48:1 (fails); `#595959` = 7.0:1; pure red `#ff0000` on white = **4.0:1** (fails normal text, passes large text).
 
-**Opacity and alpha change contrast**: ratio is computed on the *composited* result, so a `rgb(0 0 0 / 50%)` text over a busy image can't be reasoned about statically. **APCA** (a perceptual contrast model) is a **proposal** under discussion for WCAG 3, not the legal/standard measure today. `contrast-color()` (pick black/white for contrast automatically) is in the newest Working Draft; treat as **preview**, unverified for support.
+**Opacity and alpha change contrast**: ratio is computed on the *composited* result, so a `rgb(0 0 0 / 50%)` text over a busy image can't be reasoned about statically. **APCA** (a perceptual contrast model) is a **proposal** under discussion for WCAG 3, not the legal/standard measure today. `contrast-color()` (pick black/white for contrast automatically) is still a Working Draft feature, but Baseline newly available since April 2026: give older browsers a fallback colour.
 
 ### 4.11 Gradients
 
@@ -317,7 +317,7 @@ linear-gradient(in oklab, #0af, #fa0)
 - Syntax: `in <rectangular-space>` or `in <polar-space> [shorter | longer | increasing | decreasing] hue`. Polar spaces: `hsl`, `hwb`, `lch`, `oklch`. Hue method defaults to `shorter`.
 - Interpolation uses **premultiplied alpha**.
 - MDN notes the generic default interpolation color space is **Oklab**. For gradients without an `in` clause, long-standing behavior has been sRGB-based and I did **not** verify what current engines do: **always write `in <space>` explicitly** when it matters.
-- **Gradient color-space interpolation is Baseline newly available since 2024-06-11** (web-platform-dx). Write a plain gradient first as a fallback; an engine that doesn't parse `in …` drops the declaration.
+- **Gradient color-space interpolation is Baseline widely available since 2026-12-11** (newly since 2024-06-11). Write a plain gradient first as a fallback; an engine that doesn't parse `in …` drops the declaration.
 - **Hue direction example.** Red (`oklch` hue ≈ 29°) → blue (≈ 264°): the *shorter* arc (≈ 125°) goes through magenta/purple; `longer hue` goes through orange → yellow → green → cyan → blue (the "rainbow" arc).
 
 **Gradients are images.** They appear where `<image>` is allowed; they have **no intrinsic size** (fill the background positioning area, or follow `background-size`); they are **not interpolable** by `transition` directly (animate a registered custom property with `@property`, or stack layers and animate `opacity`: Lessons 36/38); and large smooth gradients can show **banding** (dither with a subtle noise layer or use wider-gamut/`in oklab` if appropriate).
@@ -330,9 +330,9 @@ linear-gradient(in oklab, #0af, #fa0)
 | `color-gamut` media query | Baseline widely available since Feb 2023 |
 | `color-mix()` | Baseline 2023 (newly available April 2023; widely available Oct 2025 per web.dev) |
 | Relative color syntax | Listed in the web-platform-dx May 2024 notes; confirm current status |
-| `light-dark()` | Baseline newly available May 2024 |
-| Gradient `in <space>` interpolation | Baseline newly available since 2024-06-11 |
-| `contrast-color()` | Working Draft only: verify before use |
+| `light-dark()` | Baseline widely available since 2026-11-13 (newly since May 2024) |
+| Gradient `in <space>` interpolation | Baseline widely available since 2026-12-11 (newly since 2024-06-11) |
+| `contrast-color()` | Baseline newly available since 2026-04-10; keep a fallback colour |
 
 ---
 

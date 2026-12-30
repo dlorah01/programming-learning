@@ -195,11 +195,11 @@ The clean page (check 24: a skip link with a reveal rule, an ordinary flex row, 
 
 | Feature | Status |
 |---|---|
-| `reading-flow`, `reading-order` | MDN: Limited availability, experimental. Chrome's post: available from Chrome 137. Chrome 153 accepts every value (check 19). Firefox and Safari: not in the data retrieved |
+| `reading-flow`, `reading-order` | MDN: Limited availability, experimental. Chrome's post: available from Chrome 137. Chrome 153 accepts every value (check 19). No Firefox or Safari support in the compat data of 2026-12-17 |
 | `interactivity` | MDN: Limited availability, experimental. caniuse: Chrome 135 and later only; Firefox and Safari not supported |
 | HTML `inert` | MDN: Baseline Widely available since April 2023 |
-| `hidden="until-found"` | **conflict:** MDN's `beforematch` page: Baseline 2025, newly available since December 2025; the web-features explorer: Limited availability; caniuse: Chrome and Edge supported, Firefox and Safari partial |
-| `content-visibility` | web.dev: Chrome 85, Edge 85, Firefox 125, Safari 18 (older copy); MDN item flagged "some parts may vary" |
+| `hidden="until-found"` | web-features: Limited availability (Chrome 102, Firefox 148, no complete Safari support). MDN's `beforematch` page says Baseline 2025 for the event |
+| `content-visibility` | Baseline Newly available since 2025-09-15 (Chrome 108, Firefox 130, Safari 26) |
 | `checkVisibility()` options | measured in Chrome 153; support not researched |
 
 ### 4.10 Source classification

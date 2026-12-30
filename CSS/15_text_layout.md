@@ -46,14 +46,14 @@ After this lesson you can:
 | Topic | Status |
 |---|---|
 | Line box, half-leading, strut, `line-height` values | **Standard** (CSS 2 visual formatting model, CSS Inline) |
-| `white-space` as a shorthand of `white-space-collapse` + `text-wrap-mode` | **Standard** (CSS Text 4); Baseline newly available (2024) |
+| `white-space` as a shorthand of `white-space-collapse` + `text-wrap-mode` | **Standard** (CSS Text 4); Baseline widely available since 2026-09-19 |
 | `overflow-wrap`, `word-break`, `hyphens`, `<wbr>`, `&shy;` | **Standard** (CSS Text 3 / HTML); `overflow-wrap` widely available since 2018, `hyphens` since Sept 2023 (MDN) |
 | `word-break: break-word` | **Deprecated** keyword (acts like `overflow-wrap: anywhere` + `word-break: normal`) |
 | `text-wrap: balance \| pretty` | **Standard** (CSS Text 4); the property family is Baseline 2024 newly available; line limits and algorithms are **implementation-defined** |
 | `text-wrap-style: avoid-orphans` | **Spec value, not supported in Chrome 153** (measured: `CSS.supports` false) |
-| `hyphenate-limit-chars` | **Standard**, **limited availability** (MDN) |
+| `hyphenate-limit-chars` | **Standard**; Baseline newly available since 2026-12-14 (Chrome 109, Firefox 137, Safari 27.3) |
 | `-webkit-line-clamp` | **Legacy, de facto**: needs `display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden` |
-| `line-clamp` (unprefixed) | **Standard (CSS Overflow 4), limited availability**; **measured: not supported in Chrome 153** |
+| `line-clamp` (unprefixed) | **Standard (CSS Overflow 4), limited availability**; **measured: not supported in Chrome 153 or 159, or Firefox 162** |
 | `text-box`, `text-box-trim`, `text-box-edge` | **Standard** (CSS Inline 3); Chrome 133, Safari 18.2, Firefox 154 → Baseline newly available (web.dev, Aug 2026) |
 | Recommended line-height / measure numbers | **Convention** |
 | Tailwind utility names, `next/font` interplay | **Framework behaviour**, verify in your version |
@@ -188,7 +188,7 @@ The difference between `break-word` and `anywhere` is **not visible in the final
 
 A flex item's automatic minimum size comes from min-content. `break-word` leaves min-content at "the whole URL", so the item cannot shrink; `anywhere` makes min-content tiny, so it can. The other standard fix is `min-width: 0` on the item (L13), which removes the minimum regardless of the wrapping property (I did not re-measure that combination in this lesson; Exercise E6 asks you to).
 
-**Hyphenation: `hyphens: none | manual | auto`.** `manual` (default) breaks only at `&shy;` (soft hyphen) and at hard hyphens `-`. `auto` lets the browser insert hyphens using a **language dictionary**, so the element needs a correct `lang` (MDN: browsers hyphenate only if the language is declared and a dictionary is available; WebKit's behaviour with an undeclared language has differed from Firefox's, per the WebKit bug tracker). `hyphens` is Baseline widely available (since Sept 2023 per MDN). `hyphenate-limit-chars` (min word length and min characters before/after the hyphen, e.g. `6 3 2`) is **limited availability**; in this test `CSS.supports` was true in Chrome 153, and Adrian Roselli reported in January 2025 that it worked only in Chromium.
+**Hyphenation: `hyphens: none | manual | auto`.** `manual` (default) breaks only at `&shy;` (soft hyphen) and at hard hyphens `-`. `auto` lets the browser insert hyphens using a **language dictionary**, so the element needs a correct `lang` (MDN: browsers hyphenate only if the language is declared and a dictionary is available; WebKit's behaviour with an undeclared language has differed from Firefox's, per the WebKit bug tracker). `hyphens` is Baseline widely available (since Sept 2023 per MDN). `hyphenate-limit-chars` (min word length and min characters before/after the hyphen, e.g. `6 3 2`) is **Baseline newly available since 2026-12-14** (Chrome 109, Firefox 137, Safari 27.3).
 
 **Measured, English sentence in a 150px box:** `hyphens: manual` → height **134.34**, `hyphens: auto` → **111.95** (fewer lines). But the made-up word `Supercalifragilisticexpialidocious` in a 120px box was **not** hyphenated with `hyphens: auto` (still `scrollWidth` 242 vs 120). Whether a given word is hyphenated depends on the dictionary and implementation. **Treat `hyphens: auto` as a quality improvement, never as a guarantee that text fits;** pair it with `overflow-wrap`.
 
@@ -584,7 +584,7 @@ What you should see: the first two flex containers overflow their blue border (t
 - MDN: `white-space-collapse`: <https://developer.mozilla.org/en-US/docs/Web/CSS/white-space-collapse>
 - MDN: `text-wrap-mode` (Baseline 2024, newly available): <https://developer.mozilla.org/en-US/docs/Web/CSS/text-wrap-mode>
 - MDN: `hyphens` (Baseline widely available since Sept 2023; `lang` requirement): <https://developer.mozilla.org/en/docs/Web/CSS/hyphens>
-- MDN: `hyphenate-limit-chars` (limited availability): <https://developer.mozilla.org/docs/Web/CSS/hyphenate-limit-chars>
+- MDN: `hyphenate-limit-chars`: <https://developer.mozilla.org/docs/Web/CSS/hyphenate-limit-chars>
 - WebKit Bugzilla 166485 (hyphenation with and without `lang`): <https://bugs.webkit.org/show_bug.cgi?id=166485>
 - Adrian Roselli, Techniques to Break Words: <https://adrianroselli.com/2024/02/techniques-to-break-words.html>
 - web.dev: New to the web platform in August 2026 (text-box Baseline newly available, Firefox 154): <https://web.dev/blog/web-platform-08-2026>

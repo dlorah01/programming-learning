@@ -368,7 +368,8 @@ Build a **themeable catalog**: a fluid page wrapper, a card that becomes two col
 
 ## Answers (open only after you have attempted every part)
 
-### Part A answers
+<details markdown="1">
+<summary><strong>Part A answers</strong></summary>
 
 **A1.** 1. A boolean question about the environment, re-evaluated when it changes; it adds **no specificity** (order decides ties). 2. With no meta, a phone uses a ~980px layout viewport; `width=device-width` uses the device width. Never put `user-scalable=no` (do not block zoom). 3. `min-width: 600` and `max-width: 600` and `(width >= 600px)` match; `(width < 600px)` and `max-width: 599.98px` do not. The range syntax (`(width < 600px)` / `(width >= 600px)`) avoids the overlap; support: Chrome 104, Edge 104, Firefox 102, Safari 16.4 (reported). 4. `em` and `rem` in queries use the initial 16px, not the page's font size: `40em` = 640px. 5. A query without parentheses is `not all`; an unknown feature is kept but false. 6. It fires only when the result flips; `(prefers-reduced-motion: reduce)` (or the bare feature).
 
@@ -382,11 +383,14 @@ Build a **themeable catalog**: a fluid page wrapper, a card that becomes two col
 
 **A6.** 30. Only when the variable is missing: undeclared, set to `initial`, or in a cycle. 31. 0px: the declaration is invalid at computed-value time; the earlier `10px` is not used, and the fallback would not help either. 32. On the element that declares it. 33. Yes; `--c: ;` is valid, so the fallback is not used and `color` is IACVT (black, the inherited default). 34. In a media query, a selector, a property name, as a whole declaration, and inside `url()`. 35. `style.setProperty('--x', v)`, `getComputedStyle(el).getPropertyValue('--x')`, `style.removeProperty('--x')`; `el.style['--x']` is `undefined`.
 
-**A7.** 36. `syntax`, `inherits` and `initial-value` (the last may be omitted only with `syntax: '*'`). Ignored: no initial value, a relative initial value such as `2em`, no `syntax`, and a rule inside a shadow root. 37. It behaves like `unset`: `inherits: true` takes the parent's value, `inherits: false` takes the initial value. 38. A registered property has a type, so the browser can interpolate it; an unregistered one is text and flips at the midpoint (and no transition is created). 39. `color-scheme: light dark` on an ancestor, plus a user preference for dark. `color-scheme: dark` also changes the default text colour, `Canvas` and `CanvasText` (Chrome values in L35). 40. Unregistered: where it is used. Registered `<color>`: where it is declared. 41. A semantic token such as `--a: var(--b)` is resolved on the element that declares it; re-declare it in the theme scope (`.root, .dark { --a: var(--b) }`). 42. `@property` and `light-dark()`: Baseline Newly available (2024-07-09 and 2024-05-13); `color-scheme` Widely available since 2024-08-03; `prefers-color-scheme` Widely available since 2022-07-15 (all reported in L35).
+**A7.** 36. `syntax`, `inherits` and `initial-value` (the last may be omitted only with `syntax: '*'`). Ignored: no initial value, a relative initial value such as `2em`, no `syntax`, and a rule inside a shadow root. 37. It behaves like `unset`: `inherits: true` takes the parent's value, `inherits: false` takes the initial value. 38. A registered property has a type, so the browser can interpolate it; an unregistered one is text and flips at the midpoint (and no transition is created). 39. `color-scheme: light dark` on an ancestor, plus a user preference for dark. `color-scheme: dark` also changes the default text colour, `Canvas` and `CanvasText` (Chrome values in L35). 40. Unregistered: where it is used. Registered `<color>`: where it is declared. 41. A semantic token such as `--a: var(--b)` is resolved on the element that declares it; re-declare it in the theme scope (`.root, .dark { --a: var(--b) }`). 42. `@property`: Baseline Newly available (2024-07-09); `light-dark()`: Widely available since 2026-11-13; `color-scheme` Widely available since 2024-08-03; `prefers-color-scheme` Widely available since 2022-07-15 (all reported in L35).
 
 **A8.** 43. Importance (and origin), then specificity, then source order. 44. `width` includes padding and border, so the content box is what remains. 45. The automatic minimum size (`min-width: auto`) is the content's minimum; set `min-width: 0` or make the item a scroll container. 46. `1fr` is `minmax(auto, 1fr)`, so a content-based floor can blow out the grid; the safe form is `minmax(0, 1fr)`. 47. Any of `position` + `z-index`, `opacity < 1`, `transform`, `filter`, `isolation: isolate`, `contain: layout` or `paint`. 48. A stretched item is as tall as its row, so it has nothing to scroll past: `align-self: start`.
 
-### Part B answers (all run in Chrome 153)
+</details>
+
+<details markdown="1">
+<summary><strong>Part B answers (all run in Chrome 153)</strong></summary>
 
 **B1.** `(min-width: 600px)` **true**; `(max-width: 600px)` **true**; `(width < 600px)` **false**; `(width >= 600px)` **true**; `(max-width: 599.98px)` **false**. The first two overlap at exactly 600. (L29)
 
@@ -416,7 +420,10 @@ Build a **themeable catalog**: a fluid page wrapper, a card that becomes two col
 
 **B14.** Browser light: (a) red, (b) red, (c) red. Browser dark: (a) **red** (no `color-scheme`), (b) **blue**, (c) **red** (the inner `light` scope). (L35)
 
-### Part C answers
+</details>
+
+<details markdown="1">
+<summary><strong>Part C answers</strong></summary>
 
 **Defects and fixes (each makes exactly one check pass; the fully fixed page passes 8/8).**
 
@@ -429,7 +436,10 @@ Build a **themeable catalog**: a fluid page wrapper, a card that becomes two col
 7. A typo in the name (`--Gap` against `var(--gap, 4px)`): rename the declaration to `--gap`; also valid: write `var(--Gap, 4px)` (names are case-sensitive) (L34).
 8. The semantic token `--a` was resolved on `.root8`: re-declare it where `--b` changes, `.root8, .dark8 { --a: var(--b); }` (run), or put `--a: var(--b)` into `.dark8` (run) (L35).
 
-### Part D answers (at least these 18)
+</details>
+
+<details markdown="1">
+<summary><strong>Part D answers (at least these 18)</strong></summary>
 
 1. A `max-width` desktop-first query hides the nav; prefer mobile-first with `min-width` and no overrides to undo (L29).
 2. The two queries overlap at exactly 768px, and equal-weight rules then fall to source order; use range syntax, `(width <= 768px)` and `(width > 768px)` (L29).
@@ -451,17 +461,26 @@ Build a **themeable catalog**: a fluid page wrapper, a card that becomes two col
 18. `light-dark()` accepted colours only in my measurement, so the `width` declaration is invalid: use a media query or tokens (L35).
 Spiral extra: a `data-theme` toggle should also set `color-scheme`, so that the browser's own UI follows (L35).
 
-### Part E — Check your explanations
+</details>
+
+<details markdown="1">
+<summary><strong>Part E answers: check your explanations</strong></summary>
 
 1. Must mention: unlayered rules sit above all layers in the normal cascade; layer order only ranks layered rules among themselves; fix by layering everything and declaring the order once; `!important` reverses it.
 2. Must mention: registered = typed, validated, computed where declared, animatable, with an initial value; unregistered = text resolved where used; for instance `2em` (20px vs 40px) or `light-dark()` in a nested scheme.
 3. Must mention: the component's own box, not the viewport; reuse in different places; descendants only; containment cost (width 0 for flex items).
 
-### Part F — Rapid-fire pointers
+</details>
+
+<details markdown="1">
+<summary><strong>Part F answers: rapid-fire pointers</strong></summary>
 
 1. Mobile-first: base for the smallest case, `min-width` adds; fewer overrides. 2. `height: auto` and `max-width: 100%`; width and height attributes or `aspect-ratio`. 3. The slot width the image will have. 4. Self query, a non-container ancestor, an inline box. 5. Declare the order, `@import … layer(legacy)`, new code in higher layers, delete legacy as you go. 6. `&` takes the most specific item of its list. 7. A `var()` result invalid for its property: `unset` behaviour, no earlier fallback. 8. `color-scheme` + `light-dark()` tokens + a `data-theme` attribute that forces `color-scheme`. 9. Custom properties and `::part()`. 10. Single-class selectors, `:where()` for defaults, layers for groups, `!important` only in utilities.
 
-### Part G answers
+</details>
+
+<details markdown="1">
+<summary><strong>Part G answers</strong></summary>
 
 **Reference solution** (replace the TODO comment in the starter's `<style>` with this; all 8 checks pass, with the browser in light and in dark mode):
 
@@ -493,6 +512,8 @@ Spiral extra: a `data-theme` toggle should also set `color-scheme`, so that the 
 **What I changed in the reference, and which checks reacted:** removing the `@property` rule failed check 2; moving `.btn` out of the layer failed check 3; removing `container-type` failed check 5; removing the `[data-theme]` rules failed check 6; replacing `light-dark()` with a fixed colour failed check 6; removing the layer statement failed check 1; reordering the statement to `utilities, reset, base, components` failed checks 1 and 8; replacing the `width` of `#page` by `700px` failed check 8; flattening **both** nested rules (the title and the `@container`) failed check 4. Removing only the `.card__title` nesting still passes 8/8, because the nested `@container` also counts. Moving `.u-hidden` out of its layer **still passes** 8/8: an unlayered utility beats the layers, so check 8 does not enforce the layer, and nothing here would catch it later.
 
 **Written answers.** 1. On `body`, using the used scheme there (`html[data-theme]` sets `color-scheme` and it inherits); a registered `<color>` would be computed once on `:root`, so a nested scope with another scheme would keep `:root`'s colour. 2. Unlayered rules beat every layer: an unlayered `.card { display: grid }` would beat the layered `.u-hidden` and the card would stay visible. 3. `--btn-bg` would be resolved on `:root` (stale): setting `--accent` on `#scope` would not reach it; declare the token where it is used or on `:root, #scope`. 4. Removing `container-type: inline-size` from `#wrap`: the query would have no container; check 4 passes because `.card` also contains a nested `@container`.
+
+</details>
 
 ---
 

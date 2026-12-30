@@ -146,10 +146,10 @@ Under emulated `prefers-reduced-motion: reduce`, `matchMedia('(prefers-reduced-m
 | Feature | Status |
 |---|---|
 | `forced-colors` | MDN: Baseline Widely available, across browsers since September 2022; explorer: Widely available since 2025-03-12 (Chrome 89, Firefox 89, Edge 79) |
-| `forced-color-adjust` | caniuse: Chromium 79+, Firefox 113+; a translated MDN page labels it Limited availability; Safari not retrieved |
+| `forced-color-adjust` | Chrome 89, Firefox 113, no Safari |
 | `prefers-contrast` | explorer: Widely available since 2024-11-30 (Chrome 96, Firefox 101); caniuse lists Safari 14.5+ |
 | `prefers-reduced-transparency` | explorer: Limited (Chrome 119, Firefox no) |
-| `contrast-color()` | **conflict:** web.dev (April 2026) says Baseline Newly available (Chrome 147, Firefox 146, Safari 26); MDN and the explorer snippets say Limited availability. Chrome 153 parses it (check 19) |
+| `contrast-color()` | Baseline Newly available since 2026-04-10 (Chrome 147, Firefox 146, Safari 26). Chrome 153 parses it (check 19) |
 | `prefers-reduced-motion` | see L37 |
 
 ### 4.10 Source classification

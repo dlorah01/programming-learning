@@ -161,10 +161,10 @@ Remove or reduce? That is design judgment. A safe rule of thumb (judgment, not m
 |---|---|
 | CSS animations (`animation`, `@keyframes`) | Baseline Widely available since 2018-03-30 (web-features explorer); MDN: `@keyframes` available across browsers since September 2015 |
 | `@keyframes` duplicates | MDN: the last one encountered is used, and they do not cascade |
-| `animation-composition` | explorer: Newly available since 2023-07-04 (Chrome 112); the explorer's January 2026 release notes list it as now Widely available; Edge 112 and Firefox 115 support it (caniuse). I did not retrieve a Safari version |
+| `animation-composition` | Baseline Widely available since 2026-01-04 (Chrome/Edge 112, Firefox 115, Safari 16) |
 | Web Animations API | Baseline Widely available since 2023-03-16 (explorer) |
 | `prefers-reduced-motion` | Baseline Widely available since 2022-07-15 (explorer); MDN: across browsers since January 2020; the bare form is equivalent to `reduce` (MDN) |
-| `animation-timeline` and scroll/view timelines | limited availability, Baseline blocked by Firefox since September 2025 (explorer; L38) |
+| `animation-timeline` and scroll/view timelines | Baseline Newly available since 2026-10-27, when Firefox 159 shipped it (L38) |
 
 ### 4.14 Source classification
 
@@ -447,7 +447,7 @@ How to use it: remove `both` from `.bar`'s `animation` and watch check 19; delet
 | Transition (L36) | state-to-state, interruptible, one line | needs a trigger and a before-change style |
 | Keyframe animation | autoplay, multi-step, repeat, sequencing | not reversible by itself; name changes restart it |
 | Web Animations API | full control: pause, reverse, `finished` | more JavaScript; separate API (Widely available) |
-| Scroll-driven animation (L38) | tied to scroll | limited availability |
+| Scroll-driven animation (L38) | tied to scroll | newly available (October 2026) |
 | View transitions (L38) | page and state changes | separate lesson |
 | JavaScript per-frame updates | arbitrary logic | main-thread cost (not measured here) |
 
@@ -491,7 +491,7 @@ How to use it: remove `both` from `.bar`'s `animation` and watch check 19; delet
 - Use individual transform properties when several animations act on one element.
 - Write the reduced-motion alternative alongside the animation, and keep essential feedback.
 - Do not put essential information in a finishing animation; have a fallback if you rely on `animationend`.
-- Verify `animation-composition` support for your Baseline target (Safari not retrieved).
+- `animation-composition` is Baseline Widely available since January 2026.
 
 ---
 

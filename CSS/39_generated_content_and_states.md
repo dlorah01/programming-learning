@@ -150,7 +150,7 @@ A CSS-only tooltip:
 | `content` | Baseline Widely available; across browsers since July 2015 (MDN) |
 | Alt text for generated content (`content: x / "alt"`) | explorer: Baseline Newly available since 2024-07-09, Widely expected 2027-01-09; Safari 17.4, Firefox 128 (caniuse). Chrome guidance: put a single-value fallback first |
 | `:focus-visible` | explorer: Widely available since 2024-09-14; MDN: across browsers since March 2022 |
-| `::marker` | explorer: **Limited availability**: Chrome 86, Edge 86, Firefox 80, Safari listed as not supported (a WebKit bug). A 2020 blink-dev post says Firefox and Safari had already shipped `::marker` and that it accepts only a small set of properties. I did not resolve the difference (the explorer entry bundles sub-features) |
+| `::marker` | Baseline Newly available since 2026-12-14 (Chrome/Edge 86, Firefox 80, Safari 27.3). Only a small set of properties applies to it |
 | `::selection`, counters, `pointer-events`, `:focus-within` | not researched |
 | `popover="hint"`, `interestfor`, `interest-delay` | MDN documents interest invokers with no Baseline label in the page I read; I did not retrieve a status; Chrome 153 supports them |
 | `::scroll-marker` and `::scroll-marker-group` | explorer: limited availability (not covered here) |
@@ -398,7 +398,7 @@ How to use it: remove the page's `:focus-visible` rule and replace it with `butt
 | `pointer-events: none` | click-through | does not disable keyboard or script |
 | `disabled` / `inert` | actually disables | different semantics (not measured here) |
 | CSS tooltip | simple | hover and focus only if you write both; name side effects |
-| `popover="hint"` / `interestfor` | UA behaviour, top layer | newer; support not retrieved |
+| `popover="hint"` / `interestfor` | UA behaviour, top layer | `popover="hint"` newly available (December 2026); `interestfor` Chrome only |
 
 ---
 

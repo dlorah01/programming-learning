@@ -232,7 +232,7 @@ Review comment: removing the outline on `:focus` removes the indicator for keybo
 | plus `50px` | — | **168** | — |
 | plus `100px` | 100 for the skipped | **181** | about 19,800 (19,772 and 19,808 in two runs) |
 
-Findings: (1) layout containment (part of `content-visibility: auto`) stops margins collapsing through the box, so 56 becomes 88; check it when you add the property to an existing page. (2) Without a placeholder size nothing was skipped here. The number skipped grows with the placeholder (0, 40, 168, 181 for 1, 10, 50 and 100px). **Engineering inference, supported by that monotone result but not isolated by a separate experiment:** a skipped box with a tiny size lets every later section sit close to the viewport, so the browser judges them all relevant and renders them. Lesson 51's measured cost (about 61 ms against 492 ms for 4,000 cards) is the reason to use it, with `contain-intrinsic-size: auto <estimate>`. Reported: `content-visibility` Baseline newly available 2024-10-30 (Lesson 51).
+Findings: (1) layout containment (part of `content-visibility: auto`) stops margins collapsing through the box, so 56 becomes 88; check it when you add the property to an existing page. (2) Without a placeholder size nothing was skipped here. The number skipped grows with the placeholder (0, 40, 168, 181 for 1, 10, 50 and 100px). **Engineering inference, supported by that monotone result but not isolated by a separate experiment:** a skipped box with a tiny size lets every later section sit close to the viewport, so the browser judges them all relevant and renders them. Lesson 51's measured cost (about 61 ms against 492 ms for 4,000 cards) is the reason to use it, with `contain-intrinsic-size: auto <estimate>`. Reported: `content-visibility` is Baseline newly available (Lesson 51).
 
 ### 4.14 P2 — Layout thrash (check P2)
 
@@ -420,7 +420,7 @@ CSS.supports('width', '10 px');                                     // false: wh
 
 ### 7.1 Playground
 
-Save as `play.html` and open it in Chrome. Each check builds its scenario in an iframe, measures it and compares with the answers in section 4. The page ends with `15 / 15` in Chrome 153. The timing check (P2) can fail on a very slow or heavily loaded machine; it only asks for a factor of ten.
+Save as `play.html` and open it in Chrome. Each check builds its scenario in an iframe, measures it and compares with the answers in section 4. The page ends with `15 / 15` in Chrome 153 with classic scrollbars. Check D2 needs a scrollbar that takes space: on macOS with overlay scrollbars it fails, which is the expected difference (System Settings → Appearance → Show scroll bars: Always). The timing check (P2) can fail on a very slow or heavily loaded machine; it only asks for a factor of ten.
 
 ```html
 <!doctype html>

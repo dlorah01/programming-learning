@@ -241,8 +241,8 @@ During a `scale(2)` transition at the midpoint: painted width `150`, `offsetWidt
 |---|---|
 | `transform`, `transition-timing-function` | Baseline Widely available; available across browsers since September 2015 (MDN) |
 | 3D transforms | Baseline Widely available since 2024-09-14 (web-features explorer) |
-| Individual `translate`, `rotate`, `scale` | shipped in Chrome 104 (web.dev); web.dev says it is available in all three engines; I did not retrieve the explorer's Baseline label |
-| `linear()` easing | Baseline Newly available since 2023-12-11; the explorer expected Widely available on 2026-06-11, which has passed, and I did not find a page showing the updated label |
+| Individual `translate`, `rotate`, `scale` | Baseline Widely available since 2025-02-05 (Chrome 104, Firefox 72, Safari 14.1) |
+| `linear()` easing | Baseline Widely available since 2026-06-11 (newly since 2023-12-11) |
 | `transition-behavior`, `allow-discrete` | specified in CSS Transitions Level 2; support not researched |
 
 ### 4.15 Source classification
@@ -534,7 +534,7 @@ How to use it: swap the order of two functions and watch check 3 fail; set the c
 | Web Animations API / JS | full control | more JavaScript |
 | `transform` vs `top`/`left` | no layout change | layout and scrollable overflow follow only partly (4.1) |
 | Individual properties vs `transform` | independent changes and transitions | newer; Chrome 104 first |
-| `linear()` | any curve | long values; Newly available |
+| `linear()` | any curve | long values; Widely available since June 2026 |
 | Scroll-driven animation and view transitions (L38) | scroll and page-level effects | separate lesson |
 
 ---

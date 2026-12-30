@@ -139,7 +139,7 @@ CSS touches the three differently. LCP: render-blocking CSS and fonts (L50). CLS
 
 ### 4.9 Other engines (Reported; not measured)
 
-I measured Chrome only. MDN lists `contain` and `content-visibility` as widely available; web.dev reported `content-visibility` as Baseline Newly available on 2024-10-30. Timings, placeholder behaviour and the skipped-state events may differ in Safari and Firefox.
+I measured Chrome only. `contain` is Baseline Widely available. `content-visibility` is Newly available: web.dev reported 2024-10-30 and web-features now gives 2025-09-15 (Chrome 108, Firefox 130, Safari 26). Timings, placeholder behaviour and the skipped-state events may differ in Safari and Firefox.
 
 ### 4.10 Source classification
 
