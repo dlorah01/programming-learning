@@ -80,10 +80,10 @@ const obj = { name: "X", regular: function () { return this.name; }, arrow: () =
 const { regular, arrow } = obj;
 console.log(obj.regular(), obj.arrow(), regular(), arrow());
 ```
-> `"X" undefined undefined undefined`.
+> `"X" undefined undefined undefined` in Node, in a non-strict CommonJS file. In strict code `regular()` throws a `TypeError` instead, and in an ES module `obj.arrow()` already does, because `this` itself is `undefined` there.
 > - `obj.regular()` → **implicit binding** (Ch.3 §3.2 rule 3): the object left of the dot at call time (`obj`) becomes `this` → `"X"`.
 > - `obj.arrow()` → arrow functions have **no own `this`**; they lexically inherit whatever `this` was in scope at the moment the arrow was *defined* — here, the top level of the module/script, not `obj` — so implicit binding never applies, regardless of how it's called → `undefined`.
-> - `regular()` (destructured off `obj`, then called plain) → the object context is lost entirely at the moment of destructuring; calling it as a bare `regular()` triggers **default binding** (rule 4), which is `undefined` in strict mode → `undefined`.
+> - `regular()` (destructured off `obj`, then called plain) → the object context is lost entirely at the moment of destructuring; calling it as a bare `regular()` triggers **default binding** (rule 4). In sloppy mode `this` is the global object, so it reads `globalThis.name` → `undefined` in Node (`""` in a browser, where `window.name` exists). In strict mode `this` is `undefined`, so reading `.name` throws a `TypeError`.
 > - `arrow()` → same as `obj.arrow()` — its `this` was fixed lexically at definition and is completely unaffected by how or where it's later called → `undefined`.
 > *Key insight this proves:* regular functions determine `this` from the **call site** (how you invoke them); arrow functions determine it from the **definition site** (where they're written) — these are fundamentally different resolution mechanisms, not just a stylistic difference.
 
@@ -103,9 +103,9 @@ function debounce(fn, delay) {
 
 **4. Curried, memoized `add(a)(b)(c)`.**
 ```js
-function curry(fn) {
+function curry(fn, arity = fn.length) {
   return function curried(...args) {
-    return args.length >= fn.length ? fn(...args) : (...more) => curried(...args, ...more);
+    return args.length >= arity ? fn(...args) : (...more) => curried(...args, ...more);
   };
 }
 function memoize(fn) {
@@ -116,10 +116,10 @@ function memoize(fn) {
     return cache.get(key);
   };
 }
-const add = curry(memoize((a, b, c) => a + b + c));
+const add = curry(memoize((a, b, c) => a + b + c), 3); // memoize returns (...args) => ..., whose length is 0
 add(1)(2)(3); // 6, cached on subsequent identical calls
 ```
-> *Why `curry` works:* `fn.length` reports the function's declared arity (number of named parameters) — `curried` keeps accumulating arguments via closures until it has at least that many, at which point it finally invokes the original function. Each partial call (`curried(...args, ...more)`) is itself a new closure remembering everything accumulated so far — this is the same closure mechanism from §3.4, just chained. `memoize` wraps the *innermost* function so that once all three arguments are known, repeated identical full calls hit the cache instead of recomputing.
+> *Why `curry` works:* `fn.length` reports the function's declared arity (number of named parameters) — `curried` keeps accumulating arguments via closures until it has at least that many, at which point it finally invokes the original function. The arity is passed explicitly here because `memoize` returns a function with a rest parameter, whose `length` is `0`; without the `3`, `add(1)` would call the function straight away. Each partial call (`curried(...args, ...more)`) is itself a new closure remembering everything accumulated so far — this is the same closure mechanism from §3.4, just chained. `memoize` wraps the *innermost* function so that once all three arguments are known, repeated identical full calls hit the cache instead of recomputing.
 
 ---
 
@@ -145,10 +145,10 @@ function myFreeze(obj) {
   Object.keys(obj).forEach(key => {
     Object.defineProperty(obj, key, { writable: false, configurable: false });
   });
-  return obj;
+  return Object.preventExtensions(obj); // no new properties either
 }
 ```
-> *Mechanism:* every property has a descriptor (Ch.4 §4.2) controlling whether it can be reassigned (`writable`) or have its descriptor changed/be deleted (`configurable`). Setting both to `false` for every own key replicates the essential behavior of `Object.freeze` — note this is intentionally **shallow**, exactly like the real `Object.freeze`, since it only touches the object's own top-level property descriptors, not any nested objects those properties might reference (this is exactly why Ch.12's self-assessment question 7 exists).
+> *Mechanism:* every property has a descriptor (Ch.4 §4.2) controlling whether it can be reassigned (`writable`) or have its descriptor changed/be deleted (`configurable`). Setting both to `false` for every own key protects the existing properties, and `Object.preventExtensions` stops new ones from being added; together they replicate the essential behavior of `Object.freeze` — note this is intentionally **shallow**, exactly like the real `Object.freeze`, since it only touches the object's own top-level property descriptors, not any nested objects those properties might reference (this is exactly why Ch.12's self-assessment question 7 exists).
 
 **4. `Proxy`-based observable object.**
 ```js
@@ -230,9 +230,9 @@ console.log("F");
 ```
 > Output: **A, F, C, E, D, B.**
 > *Step by step:* the call stack runs all synchronous code first — `A` and `F` print immediately, while both `Promise.resolve().then(...)` calls merely **schedule** their callbacks on the microtask queue without running them yet (Ch.6 §6.1's algorithm: sync code always finishes completely first).
-> Once the stack is empty, the event loop drains the **entire** microtask queue before touching any macrotask. The queue at this point holds, in order: [C's callback, E's callback]. C runs first, printing `"C"`, and its `return Promise.resolve()` schedules a **new** microtask for D's callback — but that new microtask goes to the *back* of the current queue. E's callback was already sitting ahead of it (queued before C ever ran), so E runs next, printing `"E"`. Only after E is done does D's newly-scheduled continuation run, printing `"D"`.
+> Once the stack is empty, the event loop drains the **entire** microtask queue before touching any macrotask. The queue at this point holds, in order: [C's callback, E's callback]. C runs first, printing `"C"`, and returns a promise. The promise that `.then` created must now **adopt** that returned promise, and this takes two extra microtasks: one to call the returned promise's `.then`, and another to run the callback that resolves the outer promise. D's callback is queued only after that. E's callback was already in the queue, so it runs next, printing `"E"`; then the adoption finishes and D runs, printing `"D"`.
 > Only once the microtask queue is **completely** empty (no more C/D/E-style work left) does the event loop finally pull the macrotask — `setTimeout`'s callback — off the macrotask queue, printing `"B"` last.
-> *The one rule this whole trace hinges on:* microtasks scheduled *during* microtask draining still get drained in the same pass, but they go to the back of the line — so ordering among microtasks depends on exactly *when* each was scheduled, not just which `.then()` appears first in the source.
+> *The two rules this trace hinges on:* microtasks scheduled *during* draining still run in the same pass, but go to the back of the line; and returning a promise from a `.then` callback delays the next `.then` by two extra microtasks compared with returning a plain value. With a longer chain next to it, such as `.then(1).then(2).then(3).then(4)` in place of E, the order would be C, 1, 2, 3, D, 4.
 
 **2. Fix `forEach` with `await` inside (doesn't actually await).**
 ```js
@@ -436,6 +436,8 @@ function deepFreeze(obj) {
       return (typeof value === "object" && value !== null) ? deepFreeze(value) : value;
     },
     set() { throw new TypeError("Cannot mutate frozen object"); },
+    deleteProperty() { throw new TypeError("Cannot mutate frozen object"); },
+    defineProperty() { throw new TypeError("Cannot mutate frozen object"); },
   });
 }
 ```
@@ -496,9 +498,9 @@ function intersectWithCounts(a, b) {
 4. **Interleaved trace:** all currently-queued synchronous code runs to completion first (the call stack must be empty) → then the **entire** microtask queue drains, including any new microtasks scheduled by microtasks that ran during this same drain → only once no microtasks remain does the event loop pull and run the next single macrotask, then the cycle repeats.
 5. **Circular references and GC:** mark-and-sweep collectors determine garbage by walking **reachability from roots**, not by counting incoming references — an unreachable cycle is still correctly identified as unreachable (nothing outside the cycle points to it) and gets swept, regardless of how many references the cycle's members hold on each other internally.
 6. **Tree shaking ESM vs. CJS:** ESM requires `import`/`export` to be static, top-level declarations with literal (non-computed) specifiers — this lets a bundler compute the complete, exact dependency/usage graph purely by reading the code, without executing any of it. CommonJS's `require()` is a normal function call that can be fully dynamic and conditional (`require(someComputedPath)`), so a bundler can't safely prove which parts of a module are unused without actually running it — so it conservatively keeps everything.
-7. **`Object.freeze` is shallow:** it only locks the descriptors of the object's own, immediate top-level properties (`writable`/`configurable` set to false) — it has no awareness of, and doesn't recurse into, any nested object or array that those properties happen to reference, which remains just as mutable as if it had never been frozen at all.
+7. **`Object.freeze` is shallow:** it only locks the descriptors of the object's own, immediate top-level properties (`writable`/`configurable` set to false) and blocks adding new ones — it has no awareness of, and doesn't recurse into, any nested object or array that those properties happen to reference, which remains just as mutable as if it had never been frozen at all.
 8. **Debounce vs. throttle:** debounce collapses a burst of calls into exactly one, fired only after activity has fully stopped for the specified delay; throttle allows execution to repeat, but caps it to at most once per fixed interval, continuing to fire periodically throughout ongoing activity rather than waiting for it to end.
-9. **No TCO in V8:** although the ECMAScript spec explicitly permits engines to implement proper tail-call optimization (reusing the current stack frame instead of pushing a new one for a call in tail position), V8 has never shipped this optimization — meaning even code written in a deliberately tail-recursive style can still overflow the call stack on deep recursion in real Chrome/Node environments, despite being spec-legal. Production code with unbounded or very deep recursion depth should be rewritten iteratively or via trampolining rather than relying on the spec's permission alone.
+9. **No TCO in V8:** although the ECMAScript spec has required proper tail calls in strict mode since ES6 (reusing the current stack frame instead of pushing a new one for a call in tail position), V8 has never shipped this optimization — meaning even code written in a deliberately tail-recursive style can still overflow the call stack on deep recursion in real Chrome/Node environments, even though the spec says it shouldn't. Safari's JavaScriptCore is the major engine that does implement it. Production code with unbounded or very deep recursion depth should be rewritten iteratively or via trampolining rather than relying on the spec alone.
 10. **`new Foo()` → prototype chain lookup:** `new` creates a fresh object, links its internal `[[Prototype]]` to `Foo.prototype`, and runs `Foo`'s body with `this` bound to that new object (Ch.5 §5.1's four steps). Later, calling `instance.method()` first checks whether `method` exists as an **own** property directly on `instance` — if not found, it walks the `[[Prototype]]` chain (`Foo.prototype`, then whatever `Foo.prototype`'s own `[[Prototype]]` points to, typically `Object.prototype`, then `null`), returning the first match found, or `undefined`/a `TypeError` if the chain is exhausted with nothing found.
 
 ---

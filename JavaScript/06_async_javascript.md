@@ -112,7 +112,7 @@ console.log("F");
 // A, F: sync code runs first.
 // Then microtask queue drains: first .then callback (C) runs, scheduling a NEW microtask
 // for its own continuation — but E (already queued before C ran) is next in line ahead of D,
-// because D was only queued once C's returned promise resolved (an extra microtask tick later).
+// because D was only queued once C's returned promise resolved (two extra microtask ticks later).
 // Only after ALL microtasks are exhausted does the macrotask (B) run.
 ```
 Walking through *why* E comes before D (not just knowing the answer) is what separates a strong candidate from someone who memorized the output.

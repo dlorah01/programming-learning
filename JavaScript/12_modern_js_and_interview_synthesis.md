@@ -185,7 +185,7 @@ If you can give a confident, mechanism-level (not just "the answer is X") explan
 6. Why can bundlers tree-shake ES Modules but not CommonJS?
 7. Why is `Object.freeze` shallow, and what does that imply for nested state?
 8. What's the mechanical difference between debounce and throttle, and when would you choose each?
-9. Why does V8 not implement tail call optimization despite it being spec-legal?
+9. Why does V8 not implement tail call optimization despite the spec requiring it?
 10. Trace, from `new Foo()` down to method lookup, exactly what the prototype chain does.
 
 If any of these still feel shaky, revisit that chapter's §-numbered section directly — every answer above links back to specific sections across Chapters 1–11.

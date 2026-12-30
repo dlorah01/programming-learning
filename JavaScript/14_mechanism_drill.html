@@ -155,7 +155,7 @@ timer.start();
     options: ["3", "0 — it never increments", "NaN", "undefined"],
     correct: 1,
     mech: "this in a plain function callback",
-    explain: "The callback passed to <code>setInterval</code> is a <b>regular function</b>, not an arrow function, so it gets its own <code>this</code> determined by how IT is called — not by where it's written. setInterval invokes it as a bare function call (default binding), so <code>this</code> is <code>undefined</code> (strict) or the global object, never <code>timer</code>. <code>this.seconds++</code> either throws quietly-ignored errors or increments a stray global property — <code>timer.seconds</code> itself stays 0. The fix is an arrow function, which lexically inherits <code>this</code> from <code>start()</code>'s scope."
+    explain: "The callback passed to <code>setInterval</code> is a <b>regular function</b>, not an arrow function, so it gets its own <code>this</code> determined by how IT is called — not by where it's written. The timer calls it on its own, not as <code>timer.something()</code>: browsers set <code>this</code> to <code>window</code> (even in strict mode) and Node to its <code>Timeout</code> object, never <code>timer</code>. <code>this.seconds++</code> increments a stray property on that other object — <code>timer.seconds</code> itself stays 0. The fix is an arrow function, which lexically inherits <code>this</code> from <code>start()</code>'s scope."
   },
   {
     tag: "ch04/proto.js:53",

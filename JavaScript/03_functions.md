@@ -506,10 +506,10 @@ function factorial(n) {
 }
 ```
 
-**Tail Call Optimization (TCO) — important nuance:** ES6 spec *allows* engines to optimize tail-position recursive calls to avoid growing the stack, but **V8 has never shipped this** — so in practice, deep recursion in Node/Chrome can still overflow the stack even in "tail call" form. Know this for interviews: it's a commonly cited "spec says X, but real engines do Y" gotcha.
+**Tail Call Optimization (TCO) — important nuance:** the ES6 spec *requires* that tail-position calls in strict mode don't grow the stack, but **V8 has never shipped this** (Safari's JavaScriptCore has) — so in practice, deep recursion in Node/Chrome can still overflow the stack even in "tail call" form. Know this for interviews: it's a commonly cited "spec says X, but real engines do Y" gotcha.
 
 ```js
-// "Tail-recursive" form — spec-legal for TCO, but V8 does NOT optimize this
+// "Tail-recursive" form — in strict mode the spec requires TCO here, but V8 does NOT do it
 function factorialTCO(n, acc = 1) {
   if (n <= 1) return acc;
   return factorialTCO(n - 1, n * acc); // tail position, but still overflows in V8 for large n
