@@ -78,8 +78,8 @@ Three-phase commit adds a phase to reduce blocking but depends on timing assumpt
 | Approach | How | Guarantee | Cost |
 |---|---|---|---|
 | Keep it in one database | Modular monolith, one transaction | Full ACID | Coupled storage |
-| Outbox | Write state and message atomically; deliver later | Eventual, at-least-once | Consumers must deduplicate ([Lesson 57](00_roadmap.md)) |
-| Saga | Local transactions plus compensations | Eventual; intermediate states visible | Compensation design ([Lesson 58](00_roadmap.md)) |
+| Outbox | Write state and message atomically; deliver later | Eventual, at-least-once | Consumers must deduplicate ([Lesson 57](57_outbox_cdc_schema_evolution.md)) |
+| Saga | Local transactions plus compensations | Eventual; intermediate states visible | Compensation design ([Lesson 58](58_sagas_choreography_orchestration.md)) |
 | Reservation (try, confirm, cancel) | Hold resource with expiry, then confirm | No oversell, temporary holds | Expiry and confirm races |
 | Reconciliation | Compare and repair | Detects what others miss | Delay, manual cases |
 

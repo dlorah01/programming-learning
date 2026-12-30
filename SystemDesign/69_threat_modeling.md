@@ -109,7 +109,7 @@ Use a coarse scale: likelihood and impact as low, medium or high. Precise-lookin
 - **Defense in depth:** independent layers, so one failure is contained.
 - **Least privilege:** each identity gets only what it needs. The API role cannot alter the schema.
 - **Deny by default:** a new route is closed until opened.
-- **Fail closed** for authorization. (Lesson 41's rate limiter may fail open; decide per control.)
+- **Fail closed** for authorization. (Lesson 42's rate limiter may fail open; decide per control.)
 - **Minimize data:** data you do not keep cannot leak.
 - **Plan for detection and recovery,** not only prevention.
 

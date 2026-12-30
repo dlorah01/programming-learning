@@ -151,7 +151,7 @@ after heal the slot holder is Luis
 
 In AP mode **Ana was told "CONFIRMED" and then her booking vanished**. That is the real cost: not divergence itself but a promise broken silently. In CP mode she got an honest error.
 
-Limits of this toy: copying to a majority is **not** enough for linearizability. A real system also has to handle leadership, partial writes and recovery, which is consensus ([Lesson 49](00_roadmap.md)). The toy also assumes an instantaneous, clean partition.
+Limits of this toy: copying to a majority is **not** enough for linearizability. A real system also has to handle leadership, partial writes and recovery, which is consensus ([Lesson 49](49_consensus_raft_paxos.md)). The toy also assumes an instantaneous, clean partition.
 
 **Extend:** replace the overwrite on heal with a conflict list that records both claims and picks who must be contacted.
 
@@ -169,7 +169,7 @@ Limits of this toy: copying to a majority is **not** enough for linearizability.
 
 | Scenario | Symptom | Mitigation |
 |---|---|---|
-| Both sides promoted | Two primaries | Quorum and fencing ([Lesson 50](00_roadmap.md)) |
+| Both sides promoted | Two primaries | Quorum and fencing ([Lesson 50](50_leader_election_leases_fencing.md)) |
 | Synchronous standby down | All writes hang | Several candidate standbys; documented fallback |
 | Flapping link | Repeated mode changes | Hysteresis before switching back |
 | Reconciliation never tested | Corrupted data after heal | Partition drills, conflict metrics |

@@ -9,6 +9,8 @@ title: "Roadmap — Software Architecture & System Design"
 **Current position:** all 123 lessons delivered (exercises, projects and milestones pending your confirmation).
 **Progress:** 123 of 123 lessons delivered.
 
+**Re-check (30 December 2026):** the runnable Node, SQL and shell labs were run again on macOS with Node 22.13, PostgreSQL 16 and 18, and Redis. Results matched the lessons; timings depend on the machine. The Docker lab, and the Kubernetes, Terraform, k6 and NestJS samples, were not run.
+
 ## How this roadmap works
 
 - **Next lesson** = the lowest-numbered lesson with status `Pending`.

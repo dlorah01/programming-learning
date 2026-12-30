@@ -71,7 +71,7 @@ series: route, method, status = 720 | plus clinic_id = 1440000
 
 The first line of the output shows percentiles; the second shows that 30 routes × 4 methods × 6 status codes is 720 series, and adding `clinic_id` for 2,000 clinics makes 1,440,000. A histogram multiplies that again by its bucket count. Rule: IDs with unbounded or large value sets go in spans and logs, not in metric labels.
 
-**Percentiles do not average.** Node A served 9,900 requests with p99 = 50 ms. Node B served 100 with p99 = 3,000 ms. The average of the two p99s is 1,525 ms; the p99 of all 10,000 requests is 50 ms. Ship histogram buckets, add them across instances, then compute the percentile (with bucket-width error). Note the other lesson in the same numbers: the global p99 hides that everyone routed to node B had a bad time, so also break down by instance and by tenant tier.
+**Percentiles do not average.** Node A served 9,900 requests with p99 = 50 ms. Node B served 100 with p99 = 3,000 ms. The average of the two p99s is 1,525 ms; if none of node A's requests took longer than 50 ms, the p99 of all 10,000 requests is still 50 ms, because node B's 100 requests are only 1% of the total. Ship histogram buckets, add them across instances, then compute the percentile (with bucket-width error). Note the other lesson in the same numbers: the global p99 hides that everyone routed to node B had a bad time, so also break down by instance and by tenant tier.
 
 ### 3.3 Traces
 
@@ -102,7 +102,7 @@ flowchart LR
 
 **Failure points.** A full SDK buffer drops data; an overloaded Collector drops data; a slow backend must never slow a booking. Export asynchronously, bound the queues, and alert on dropped telemetry.
 
-**Versions to verify.** JS SDK 3.0 was [announced on 5 November 2026](https://opentelemetry.io/blog/2026/otel-js-sdk-3-0/): it requires Node 22.15.0 or later, merges tracing packages into `@opentelemetry/sdk-trace`, and reports the Logs signal as stable. Some documentation pages may still describe the earlier state. This lab ran with `@opentelemetry/sdk-trace` 3.2.0 and `@opentelemetry/api` 1.10.0 on Node 22.24.0. Most tutorials online still show the 2.x setup.
+**Versions to verify.** JS SDK 3.0 was [announced on 5 November 2026](https://opentelemetry.io/blog/2026/otel-js-sdk-3-0/): it requires Node 22.15.0 or later, merges tracing packages into `@opentelemetry/sdk-trace`, and reports the Logs signal as stable. Some documentation pages may still describe the earlier state. This lab ran with `@opentelemetry/sdk-trace` 3.2.0 and `@opentelemetry/api` 1.10.0 on Node 22.24.0. Most tutorials online still show the 2.x setup. On an older Node (22.13), npm installs 2.12.2 instead; the lab gives the same result there.
 
 ### 3.5 RED and USE
 

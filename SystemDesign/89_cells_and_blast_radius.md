@@ -153,7 +153,7 @@ sequenceDiagram
   Note over S: keep read-only until retention ends
 ```
 
-The source must reject writes after the switch, so a stale router cache cannot write to the old cell. This is fencing (Lesson 47). Jobs in the old queue need a plan too.
+The source must reject writes after the switch, so a stale router cache cannot write to the old cell. This is fencing (Lesson 50). Jobs in the old queue need a plan too.
 
 ## 6. Failure scenario: the cells that fell together
 

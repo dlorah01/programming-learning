@@ -139,7 +139,7 @@ Check permission on connect and on **every update**, and disconnect users when a
 
 ## 8. Failure scenario: the server dies after "saved"
 
-The server acknowledged updates held only in memory, then crashed. Fix: acknowledge after durable append, let clients keep unacknowledged updates and resend them, and make applying them idempotent. When another server takes over a document, make sure the old one can no longer write (Lesson 47).
+The server acknowledged updates held only in memory, then crashed. Fix: acknowledge after durable append, let clients keep unacknowledged updates and resend them, and make applying them idempotent. When another server takes over a document, make sure the old one can no longer write (Lesson 50).
 
 ## 9. Trade-offs, production and mistakes
 

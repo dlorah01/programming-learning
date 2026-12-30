@@ -76,7 +76,7 @@ What a provider bills for a cancelled request varies. Check it.
 
 ### 3.3 Routing
 
-Send easy, high-volume tasks to a cheaper model and hard ones to a stronger one. Decide with rules first. Verify each route on your own examples (Lesson 113). A fallback to another model changes behavior, so test it before you need it.
+Send easy, high-volume tasks to a cheaper model and hard ones to a stronger one. Decide with rules first. Verify each route on your own examples (Lesson 111). A fallback to another model changes behavior, so test it before you need it.
 
 ### 3.4 Caching
 

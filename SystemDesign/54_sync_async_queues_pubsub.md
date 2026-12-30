@@ -172,7 +172,7 @@ For this product at this size, a PostgreSQL outbox and worker is a sound default
 | Scenario | Effect | Mitigation |
 |---|---|---|
 | Consumers slower than producers | Growing backlog | Alert on **age** of oldest message, scale, shed |
-| Poison message | Endless retry | Retry limit and dead-letter ([Lesson 56](00_roadmap.md)) |
+| Poison message | Endless retry | Retry limit and dead-letter ([Lesson 56](56_consumers_ordering_retries_dlq.md)) |
 | Broker unavailable | Producers block or lose | Outbox buffers |
 | Stale work | Reminder sent after the appointment | Expiry check before acting |
 | Retry storm | Provider stays down | Backoff with jitter, concurrency limit |

@@ -184,7 +184,7 @@ spec:
   selector: { matchLabels: { app: api } }
 ```
 
-Note `maxReplicas: 12`. With a pool of 10 connections per pod, 12 pods open up to 120 connections, plus surge pods during a rollout. Derive the maximum from the database, not from hope (Lesson 36).
+Note `maxReplicas: 12`. With a pool of 10 connections per pod, 12 pods open up to 120 connections, plus surge pods during a rollout. Derive the maximum from the database, not from hope (Lesson 39).
 
 ### In NestJS (not run)
 

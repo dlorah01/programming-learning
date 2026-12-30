@@ -98,7 +98,7 @@ A detector turns silence into a suspicion, using heartbeats or probes. It can be
 - **Completeness** problem: a dead node is not suspected (or only late).
 - **Accuracy** problem: a live node is suspected.
 
-In a fully asynchronous system you cannot have perfect detection, because slow and dead look the same. Chandra and Toueg (1996) formalized this with unreliable failure detectors. The related FLP result (1985) shows that no deterministic protocol can guarantee consensus terminates in an asynchronous system if even one process may crash. Practical systems use timing assumptions that usually hold, which you will meet again in [Lesson 49](00_roadmap.md).
+In a fully asynchronous system you cannot have perfect detection, because slow and dead look the same. Chandra and Toueg (1996) formalized this with unreliable failure detectors. The related FLP result (1985) shows that no deterministic protocol can guarantee consensus terminates in an asynchronous system if even one process may crash. Practical systems use timing assumptions that usually hold, which you will meet again in [Lesson 49](49_consensus_raft_paxos.md).
 
 Improvements on a single fixed timeout:
 
@@ -252,13 +252,13 @@ Cost of one false suspicion decides the timeout. Removing an instance from a loa
 | Stop serving when isolated | No conflicting writes | Unavailable for that side |
 | Keep serving when isolated | Available | Divergence to reconcile |
 
-The last two rows lead to [Lesson 47](00_roadmap.md) on CAP and PACELC.
+The last two rows lead to [Lesson 47](47_cap_and_pacelc.md) on CAP and PACELC.
 
 ## 8. Failure scenarios
 
 | Scenario | Symptom | Mitigation |
 |---|---|---|
-| Long pause on a lease holder | It resumes and keeps acting | Fencing tokens ([Lesson 50](00_roadmap.md)) |
+| Long pause on a lease holder | It resumes and keeps acting | Fencing tokens ([Lesson 50](50_leader_election_leases_fencing.md)) |
 | Zone partition | Each side thinks the other died | Quorum; minority stops writing |
 | Gray failure | Green checks, red users | Judge by real-request errors and latency |
 | Overload | Heartbeats late, nodes evicted, load shifts, more evictions | Separate health traffic, cap evictions |

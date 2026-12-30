@@ -107,7 +107,7 @@ The fork is a detected conflict; the merge node records that both were seen. Cos
 | Single log or partition | Total order within it | Order across partitions |
 | Hybrid logical clock | Causality, close to physical time | Conflict detection |
 | Time-ordered IDs (UUIDv7, RFC 9562) | Index locality, rough creation order | Commit or causal order |
-| Fencing token | Rejects stale writers | Time ([Lesson 50](00_roadmap.md)) |
+| Fencing token | Rejects stale writers | Time ([Lesson 50](50_leader_election_leases_fencing.md)) |
 
 ## 5. Example: the appointment edit
 
@@ -229,7 +229,7 @@ This does not skip late commits, but it also gives **no strict order**, especial
 |---|---|---|
 | Clock stepped backward | Negative durations, odd expiries | Monotonic clock for durations |
 | Skewed client clock | Stale edit wins | Server-assigned versions |
-| Watermark polling | Lost events, no error | State column, or a log-based change feed ([Lesson 57](00_roadmap.md)) |
+| Watermark polling | Lost events, no error | State column, or a log-based change feed ([Lesson 57](57_outbox_cdc_schema_evolution.md)) |
 | Token expiry with skew | Random rejections | Small documented leeway, monitor offset |
 | Cross-partition events | Cancel processed before create | Same partition key, versions, tolerant consumers |
 

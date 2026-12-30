@@ -81,7 +81,7 @@ Choose by duration, shape of load and control needed. Lambda suits short event w
 
 ### 3.3 Data
 
-Start with PostgreSQL unless access patterns say otherwise. DynamoDB rewards knowing the queries in advance: partition key design is the architecture, and a hot key is a limit (Lesson 33). Multi-AZ is for availability; read replicas are for read scale; neither is a backup.
+Start with PostgreSQL unless access patterns say otherwise. DynamoDB rewards knowing the queries in advance: partition key design is the architecture, and a hot key is a limit (Lesson 34). Multi-AZ is for availability; read replicas are for read scale; neither is a backup.
 
 ### 3.4 Messaging
 

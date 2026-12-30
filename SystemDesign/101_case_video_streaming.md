@@ -91,7 +91,7 @@ for spec in 360:600k 720:2000k; do
     -b:v $rate -maxrate $rate -bufsize $rate -g 120 -keyint_min 120 -sc_threshold 0 \
     -f hls -hls_time 4 -hls_playlist_type vod -hls_segment_filename "v$h/s%02d.ts" v$h/index.m3u8
   end=$(date +%s.%N)
-  echo "${h}p: $(ls v$h/*.ts | wc -l) segments, $(du -cb v$h/*.ts | tail -1 | awk '{printf "%.1f MB", $1/1e6}'), encoded in $(echo "$end - $start" | bc | awk '{printf "%.0f", $1}') s for 20 s of video"
+  echo "${h}p: $(ls v$h/*.ts | wc -l) segments, $(cat v$h/*.ts | wc -c | awk '{printf "%.1f MB", $1/1e6}'), encoded in $(echo "$end - $start" | bc | awk '{printf "%.0f", $1}') s for 20 s of video"
 done
 echo; head -8 v720/index.m3u8
 ```

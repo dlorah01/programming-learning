@@ -313,7 +313,7 @@ import http from 'node:http';
 
 const server = http.createServer((_q, res) => res.end('ok'));
 server.keepAliveTimeout = 200;
-server.keepAliveTimeoutBuffer = 0; // available in newer Node releases
+server.keepAliveTimeoutBuffer = 0; // Node 22.19+ and 24.6+
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const socket = net.connect(server.address().port);
 const started = performance.now();
@@ -325,7 +325,7 @@ socket.on('end', () => {
 });
 ```
 
-On the test machine the server closed after about 212 ms. A client that writes its next request at that moment is in the race of section 4.1.
+On the test machine the server closed after about 212 ms. `keepAliveTimeoutBuffer` arrived in Node 22.19 and 24.6; before that the setting does nothing and a fixed second is added, so Node 22.13 closed after about 1,212 ms. A client that writes its next request at that moment is in the race of section 4.1.
 
 ## 10. Trade-offs
 

@@ -79,20 +79,21 @@ if (process.argv[2] === 'server') {
   const port = await new Promise((r) => child.once('message', r));
   const base = `http://127.0.0.1:${port}`;
   const latencies = [], pending = [], t0 = performance.now();
-  let inWindow = 0;
+  let inWindow = 0, failed = 0;
   for (let i = 0; i < rate * seconds; i++) {
     const due = t0 + (i * 1000) / rate;
     if (due - performance.now() > 1) await new Promise((r) => setTimeout(r, due - performance.now()));
     pending.push(fetch(base).then((r) => r.text()).then(() => {
       latencies.push(performance.now() - due);
       if (performance.now() - t0 <= seconds * 1000) inWindow++;
-    }));
+    }).catch(() => failed++));
   }
-  const stats = await (await fetch(`${base}/stats`)).json();
+  let stats; // retried, because an overloaded server may drop this request too
+  while (!stats) stats = await fetch(`${base}/stats`).then((r) => r.json()).catch(() => null);
   await Promise.all(pending);
   latencies.sort((a, b) => a - b);
   console.log(`POOL=${POOL} CPU_MS=${CPU_MS} offered ${rate}/s -> completed ${Math.round(inWindow / seconds)}/s, ` +
-    `p99 ${latencies[Math.floor(latencies.length * 0.99)].toFixed(0)} ms, mean pool wait ${stats.wait.toFixed(0)} ms, event loop ${(100 * stats.loop).toFixed(0)}%`);
+    `p99 ${latencies[Math.floor(latencies.length * 0.99)].toFixed(0)} ms, mean pool wait ${stats.wait.toFixed(0)} ms, event loop ${(100 * stats.loop).toFixed(0)}%` + (failed ? `, failed ${failed}` : ''));
   child.kill();
 }
 ```
@@ -124,6 +125,8 @@ Node 22, 2 cores, 10 s of open load:
 - At pool 5, reducing CPU alone barely helps: CPU was not the binding limit.
 - Low event loop use with high pool wait points away from CPU.
 - "Completed" counts only responses inside the 10 s window; the rest finished later, long after real users would have left.
+
+On macOS some connections may also be dropped at `POOL=20 CPU_MS=3`, because the system queues few waiting connections (128 by default). The script then prints `failed`.
 
 The simulated query never slows down under concurrency. A real database would, so a bigger pool is not a free fix.
 

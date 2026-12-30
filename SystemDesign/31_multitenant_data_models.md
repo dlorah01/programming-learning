@@ -113,7 +113,7 @@ echo "migration across 1000 schemas: $(( ($(date +%s%N)-start)/1000000 )) ms"
 $B/pg_ctl -D $D/data stop >/dev/null; rm -rf $D
 ```
 
-**Run** on PostgreSQL 16, empty tables:
+**Run** on PostgreSQL 16, empty tables. On macOS with the EDB installer, set `B=/Library/PostgreSQL/18/bin` and add it to `PATH`; PostgreSQL 18 gave nearly the same figures there.
 
 | | Database size | Rows in `pg_class` |
 |---|---|---|

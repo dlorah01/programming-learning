@@ -153,7 +153,7 @@ Support reports that one clinic's export contained another clinic's appointments
 <details markdown="1"><summary>Discussion (after all four)</summary>
 
 - **First action:** disable the export with its flag, or roll back. Do not wait for proof of the cause.
-- Raising the pool size would move the pressure to the database (Lesson 36).
+- Raising the pool size would move the pressure to the database (Lesson 40).
 - Long-term: run exports as asynchronous jobs from a replica or a separate pool with a limit, and keep transactions short.
 - Evidence 4 is a **second, more serious incident**: possible personal data exposure. Disable the feature at once, preserve logs, find every affected export, involve whoever handles legal notification, and do not speculate to customers. A rollback that restores availability does not close it.
 - Detection gaps: no alert on pool saturation, no per-route transaction duration, no cross-tenant test.

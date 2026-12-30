@@ -390,7 +390,7 @@ No answers are given. Send yours for feedback.
 - RFC 9113 (HTTP/2): https://www.rfc-editor.org/rfc/rfc9113
 - RFC 9114 (HTTP/3), RFC 9000 (QUIC): https://www.rfc-editor.org/rfc/rfc9114 and https://www.rfc-editor.org/rfc/rfc9000
 - RFC 8446 (TLS 1.3), RFC 8470 (early data), RFC 8996 (old versions): https://www.rfc-editor.org/rfc/rfc8446
-- Node.js QUIC documentation: https://nodejs.org/api/quic.html
+- Node.js QUIC documentation (in the source repository): https://github.com/nodejs/node/blob/main/doc/api/quic.md
 - CA certificate lifetime timeline (DigiCert summary of SC-081): https://www.digicert.com/faq/tls-ssl-certificate-validity
 - Let's Encrypt, 64-day certificates: https://letsencrypt.org/2026/10/07/64-day-certs.html
 - PostgreSQL libpq SSL support: https://www.postgresql.org/docs/current/libpq-ssl.html

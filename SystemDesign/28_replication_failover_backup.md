@@ -141,7 +141,7 @@ $B/pg_ctl -D $D/replica stop >/dev/null; $B/pg_ctl -D $D/base stop >/dev/null
 rm -rf $D
 ```
 
-**Run** on PostgreSQL 16 (one machine, artificial 2 s apply delay):
+**Run** on PostgreSQL 16 (one machine, artificial 2 s apply delay). On macOS with the EDB installer, set `B=/Library/PostgreSQL/18/bin` and add it to `PATH`; PostgreSQL 18 gave the same results there.
 
 - Replica immediately after commit: **0 rows**; caught up after about **2.0 s**.
 - After the mistaken `DELETE`, primary and replica both had **0** rows.

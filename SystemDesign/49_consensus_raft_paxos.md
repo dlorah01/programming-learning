@@ -99,7 +99,7 @@ sequenceDiagram
 
 Responsibilities: the leader orders, followers persist, each node applies committed entries to its state machine in order. Failure points: a lost message (retried), the leader dying before replying (the client gets an unknown outcome and must retry idempotently), and slow disks, since votes and entries must be persisted before answering.
 
-**Reads:** a partitioned old leader may not know it was replaced. A linearizable read must confirm leadership with a majority, or rely on a lease with timing assumptions ([Lesson 50](00_roadmap.md)).
+**Reads:** a partitioned old leader may not know it was replaced. A linearizable read must confirm leadership with a majority, or rely on a lease with timing assumptions ([Lesson 50](50_leader_election_leases_fencing.md)).
 
 ### 4.3 Paxos
 
