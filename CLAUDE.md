@@ -78,6 +78,21 @@ Lessons stay plain Markdown. Don't put styling, scripts or layout HTML in them; 
 - Saved marks are keyed by file and card position, so add new cards after existing ones when possible; inserting one earlier shifts the marks. Progress and marks live in each browser (`localStorage`, `pl:*`).
 - Every track has cards. The TypeScript exercises reference (`17_exercises_reference.md`) is plain worked answers on purpose, and Python's `21_answer_key_00_18.md` only links to each module's solutions.
 
+## Visual rules
+
+`programming-learning`, `languages-learning` and `english-learning` (sibling folders, one site each) must look the same. A visual change in one goes into the other two in the same round of work. New lessons need none of this: they take the design on their own.
+
+- **Colors:** use the variables at the top of `style.scss` (`--bg`, `--panel`, `--up`, `--line`, `--ink`, `--strong`, `--dim`, `--teal`, `--accent`, `--hover`), with the same values in the three sites. A new color needs a dark and a light value. Fixed colors are only for filled buttons and badges, which keep dark text in both themes.
+- **Contrast:** text at least 4.5:1 against its background, in both themes.
+- **Theme:** opens dark; the "Claro" / "Oscuro" button in the header switches it and the browser remembers it. Diagrams are redrawn with the `DARK` and `LIGHT` palettes in `reader.js`.
+- **Header, left to right:** ☰ (narrow screens), back link (not on the home), site name, search, theme, A−, A+.
+- **Home:** title, intro, "Continuar donde lo dejaste", "A repasar", then the courses. Each course bar uses the course's accent.
+- **Widths:** the outline hides at 1180px, the sidebar moves behind ☰ at 860px, search becomes a magnifier at 480px. Nothing may scroll sideways at 375px, except inside code, tables and diagrams.
+- **Type:** IBM Plex Sans for text, IBM Plex Mono for code.
+- **Different on purpose:** course badges with initials here, flags in `languages-learning`; `english-learning` is a single course, so its home has the sidebar, and its text is larger (19px, not 17px). Don't "fix" these.
+- **Only here:** runnable code, syntax colors (`.highlight`, dark and light) and `JavaScript/14_mechanism_drill.html`, a standalone page with its own copy of the colors. It follows the saved theme but not `style.scss`, so update it by hand.
+- **Porting:** the other two share identical reader files with each other, not with this repo. Port the change by hand to one and copy it to the other.
+
 ## Checking and publishing
 
 - Pushing to `master` deploys through the GitHub Pages workflow (Jekyll 3.10, kramdown, Ruby Sass: no `min()`/`max()` with mixed units in `style.scss`).
