@@ -42,7 +42,7 @@ Nothing to register: a new `NN_snake_name.md` with front matter shows up in the 
 
 1. Create `<Track>/` with `_config.yml`, `index.md`, `00_roadmap.md`, and lessons.
 2. Add a `.lang-card` to root `index.md` (badge code, name, meta line, status `complete` or `planned`). Its `href` must be the folder name: progress is looked up by it.
-3. Add a `.lang-badge.<code>` color rule and a `[data-track="<Track>"]` accent, one for dark and one for light, in `assets/css/style.scss`.
+3. Add a `.lang-badge.<code>` color rule and a `[data-track="<Track>"], .lang-card[href="<Track>"]` accent, one for dark and one for light, in `assets/css/style.scss`.
 4. If the display name differs from the folder (`SystemDesign` → "System Design"), add it to `NAMES` in `assets/js/reader.js` and to the sidebar heading in `_layouts/default.html`.
 
 ## How Markdown becomes reader features

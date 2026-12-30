@@ -417,7 +417,7 @@
     ready.then(({ of }) => all('.lang-card[href]').forEach(card => {
       const pr = progress(of(card.getAttribute('href').replace(/\/$/, '')));
       if (!pr.total) return;
-      card.insertAdjacentHTML('beforeend', `${meter(pr, getComputedStyle(card.querySelector('.lang-badge')).backgroundColor)}<span class="count" lang="es">${pr.n} de ${pr.total}</span>`);
+      card.insertAdjacentHTML('beforeend', `${meter(pr)}<span class="count" lang="es">${pr.n} de ${pr.total}</span>`);
     }));
     addEventListener('pageshow', e => { if (e.persisted) location.reload(); }); // progress may have changed
   }

@@ -19,22 +19,22 @@
   --out: #ebe2d2; --hover: #14493f;
 }
 
-/* Accent per track */
-[data-track="JavaScript"] { --accent: #f0d95a; }
-[data-track="Python"] { --accent: #7fb2dd; }
-[data-track="TypeScript"] { --accent: #79a9e0; }
-[data-track="Rust"] { --accent: #dea584; }
-[data-track="CSS"] { --accent: #91a5ee; }
-[data-track="Databases"] { --accent: #86b0cf; }
-[data-track="SystemDesign"] { --accent: #b79be3; }
+/* Accent per track: its page and its card on the hub */
+[data-track="JavaScript"], .lang-card[href="JavaScript"] { --accent: #f0d95a; }
+[data-track="Python"], .lang-card[href="Python"] { --accent: #7fb2dd; }
+[data-track="TypeScript"], .lang-card[href="TypeScript"] { --accent: #79a9e0; }
+[data-track="Rust"], .lang-card[href="Rust"] { --accent: #dea584; }
+[data-track="CSS"], .lang-card[href="CSS"] { --accent: #91a5ee; }
+[data-track="Databases"], .lang-card[href="Databases"] { --accent: #86b0cf; }
+[data-track="SystemDesign"], .lang-card[href="SystemDesign"] { --accent: #b79be3; }
 [data-theme="light"] {
-  [data-track="JavaScript"] { --accent: #77600a; }
-  [data-track="Python"] { --accent: #2b6394; }
-  [data-track="TypeScript"] { --accent: #2f5fa8; }
-  [data-track="Rust"] { --accent: #9a4a22; }
-  [data-track="CSS"] { --accent: #4a56b0; }
-  [data-track="Databases"] { --accent: #35637f; }
-  [data-track="SystemDesign"] { --accent: #6f4aa8; }
+  [data-track="JavaScript"], .lang-card[href="JavaScript"] { --accent: #77600a; }
+  [data-track="Python"], .lang-card[href="Python"] { --accent: #2b6394; }
+  [data-track="TypeScript"], .lang-card[href="TypeScript"] { --accent: #2f5fa8; }
+  [data-track="Rust"], .lang-card[href="Rust"] { --accent: #9a4a22; }
+  [data-track="CSS"], .lang-card[href="CSS"] { --accent: #4a56b0; }
+  [data-track="Databases"], .lang-card[href="Databases"] { --accent: #35637f; }
+  [data-track="SystemDesign"], .lang-card[href="SystemDesign"] { --accent: #6f4aa8; }
 }
 
 * { box-sizing: border-box; min-width: 0; }
@@ -197,7 +197,7 @@ dialog::backdrop { background: rgba(8, 7, 6, .79); }
 #resume a:hover { background: #ecb072; }
 #resume b { display: block; font-size: 21px; line-height: 1.3; }
 .lang-grid { margin: 32px 0; border-bottom: 1px solid var(--line); }
-.lang-card { display: grid; grid-template-columns: 48px minmax(0, 1.4fr) minmax(0, 1fr) 92px; column-gap: 18px; align-items: center; padding: 16px 10px; border-top: 1px solid var(--line); }
+.lang-card { --c: var(--accent); display: grid; grid-template-columns: 48px minmax(0, 1.4fr) minmax(0, 1fr) 92px; column-gap: 18px; align-items: center; padding: 16px 10px; border-top: 1px solid var(--line); }
 article .lang-card { color: inherit; text-decoration: none; }
 .lang-card:hover { background: var(--panel); }
 .lang-card.is-planned { cursor: default; opacity: .6; }
@@ -213,7 +213,7 @@ article .lang-card { color: inherit; text-decoration: none; }
 .lang-meta { grid-column: 2; margin: 0; font-size: 14.5px; color: var(--dim); line-height: 1.45; }
 .lang-card .meter { grid-column: 3; grid-row: 1 / 3; margin: 0; }
 .lang-card .count { grid-column: 4; grid-row: 1 / 3; text-align: right; font-size: 14.5px; color: var(--dim); }
-.lang-status { grid-column: 4; font-size: 14px; color: var(--dim); }
+.lang-status { grid-column: 4; grid-row: 1 / 3; text-align: right; font-size: 14px; color: var(--dim); }
 .lang-status.complete { display: none; }
 
 @media (max-width: 1180px) {
@@ -229,7 +229,7 @@ article .lang-card { color: inherit; text-decoration: none; }
   #back + #home, #find kbd { display: none; }
   #content { padding-top: 28px; }
   .lang-card { grid-template-columns: 48px minmax(0, 1fr) auto; }
-  .lang-card .count { grid-column: 3; }
+  .lang-card .count, .lang-status { grid-column: 3; }
   .lang-card .meter { grid-column: 1 / -1; grid-row: 3; margin-top: 12px; }
 }
 @media (max-width: 480px) {
