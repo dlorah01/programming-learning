@@ -306,14 +306,14 @@ impl<T: Default> S { fn make() -> i32 { 1 } }
 fn main() {}
 ```
 
-✓ `` error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates`: `T `` appears nowhere the compiler could deduce it from, so the impl can never be selected. And an unused parameter ✓:
+✓ `` error[E0207]: the type parameter `T` is not constrained by the impl trait, self type, or predicates ``: `T` appears nowhere the compiler could deduce it from, so the impl can never be selected. And an unused parameter ✓:
 
 ```rust
 struct Wrapper<T> { n: u32 }
 fn main() {}
 ```
 
-✓ `` error[E0392]: type parameter `T` is never used ``. If you want a marker type, hold a `PhantomData<T>` (Lesson 15, and Lesson 22 for variance). Wrong argument counts give ✓ `E0107` (`struct takes 1 generic argument but 2 generic arguments were supplied`; `missing generics for enum `Option``).
+✓ `` error[E0392]: type parameter `T` is never used ``. If you want a marker type, hold a `PhantomData<T>` (Lesson 15, and Lesson 22 for variance). Wrong argument counts give ✓ `E0107` (`struct takes 1 generic argument but 2 generic arguments were supplied`; `` missing generics for enum `Option` ``).
 
 ---
 
@@ -604,7 +604,7 @@ It does not compile. Fix it, step by step, and explain what each error is tellin
 <details markdown="1">
 <summary>Solution</summary>
 
-**Stage 1.** ✓ `` error[E0599]: no associated function or constant named `default` found for type parameter `T``: the body calls `T::default() ``, but `T` has no `Default` bound. Add `T: Default`.
+**Stage 1.** ✓ `` error[E0599]: no associated function or constant named `default` found for type parameter `T` ``: the body calls `T::default()`, but `T` has no `Default` bound. Add `T: Default`.
 
 **Stage 2.** ✓ With only `T: Default`: `` error[E0369]: cannot add `T` to `T` `` and `` error[E0369]: cannot divide `T` by `usize` ``. The body uses `+` and `/` and the type doesn't promise them. Add `T: Add<Output = T>`; for the division the real problem is deeper:
 

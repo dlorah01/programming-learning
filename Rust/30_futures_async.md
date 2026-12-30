@@ -202,7 +202,7 @@ impl Future for FlagFuture {
 
 ## 4. `async fn`, `async` blocks, and `.await`
 
-- `async fn f(args) -> T` is sugar for `fn f(args) -> impl Future<Output = T>`; **calling it runs none of the body** ✓ (`work();` alone gives `warning: unused implementer of `Future` that must be used`, note "futures do nothing unless you `.await` or poll them").
+- `async fn f(args) -> T` is sugar for `fn f(args) -> impl Future<Output = T>`; **calling it runs none of the body** ✓ (`work();` alone gives `` warning: unused implementer of `Future` that must be used ``, note "futures do nothing unless you `.await` or poll them").
 - `async { … }` creates an anonymous future; `async move { … }` moves captured variables in.
 - `.await` is only allowed inside async context ✓: `` error[E0728]: `await` is only allowed inside `async` functions and blocks ``.
 - A future is not its output ✓: `let n: i32 = f() + 1;` gives `` error[E0369]: cannot add `{integer}` to `impl Future<Output = i32>` ``. Forgetting `.await` is the most common beginner error and, thanks to those diagnostics, a cheap one.

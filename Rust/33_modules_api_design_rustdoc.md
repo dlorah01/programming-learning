@@ -362,7 +362,7 @@ Now the doctest passes only if compilation fails **with E0616**. If a refactor m
 
 ### 6.2 Linking, lints and hiding
 
-- **Intra-doc links**: ``[`Version::parse`]`` and ``[`crate::Op`]`` resolve to the item and stay correct when it moves. ✓ A broken one warns: `unresolved link to `missing_fn``.
+- **Intra-doc links**: ``[`Version::parse`]`` and ``[`crate::Op`]`` resolve to the item and stay correct when it moves. ✓ A broken one warns: `` unresolved link to `missing_fn` ``.
 - `#![warn(missing_docs)]` (or `deny`) makes every public item need docs. ✓ `warning: missing documentation for a function`. `semverlab` uses `deny`.
 - `#![warn(unreachable_pub)]` flags `pub` items that cannot actually be reached from outside (a `pub fn` in a private module that is not re-exported). It is a nice reminder to use `pub(crate)`; I ran it on `semverlab` and it printed no warning (from memory how it treats `pub` trait/enum members).
 - `#[doc(hidden)]` removes an item from the generated docs but **does not make it private**: callers can still use it and you can still break them. ✓ The hidden function was absent from `index.html` and no page was generated for it. It is for items that must be `pub` for a macro expansion to work, not a way to hide implementation details.

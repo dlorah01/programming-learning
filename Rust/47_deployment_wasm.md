@@ -16,7 +16,7 @@ Verified while writing this lesson with `rustc 1.97.0 (2d8144b78 2026-07-07)`, `
 2. Docker's daemon was not running; I started `dockerd` by hand (storage driver `vfs`, cgroup v1, no bridge network, containers on `--network host`). I could build and run images only from `FROM scratch` (a registry was not needed). I did not use Kubernetes, a cloud, a registry, or any other CPU architecture or operating system.
 3. I could not open the documentation sites; rules stated without ✓ are from memory and are listed in the closing paragraph.
 
-**Not tested at all:** `musl` targets, cross-compiling to other targets, Windows/macOS, Kubernetes, `wasmtime`, the WebAssembly component model, wasm threads and SIMD, `wasm-opt`/Binaryen (not installed), browsers (only Node), GitHub Actions or any CI service, TLS/HTTPS termination, metrics systems. Timings are single measurements on one shared virtual machine. **Nothing here makes a deployment secure**; hardening flags and sandboxes reduce exposure, and the lesson says what each one does and does not do.
+**Not tested at all:** `musl` targets, cross-compiling to other targets, Windows, Kubernetes, `wasmtime`, the WebAssembly component model, wasm threads and SIMD, `wasm-opt`/Binaryen (not installed), browsers (only Node), GitHub Actions or any CI service, TLS/HTTPS termination, metrics systems. Timings are single measurements on one shared virtual machine. **Nothing here makes a deployment secure**; hardening flags and sandboxes reduce exposure, and the lesson says what each one does and does not do.
 
 Builds on [Lesson 46](46_databases_config_auth_jobs.md) (configuration, secrets, graceful pool shutdown, jobs), [Lesson 45](45_http_apis.md) (HTTP, timeouts, limits), [Lesson 44](44_cli_serialization.md) (exit codes, `--version`), [Lesson 43](43_observability_ci_supply_chain.md) (logging, CI, `cargo-audit`, `cargo-deny`, reproducible builds), [Lesson 42](42_performance_engineering.md) (release profiles, LTO, `panic = "abort"`), [Lesson 41](41_benchmarking_profiling.md) (measuring), [Lesson 38](38_no_std_embedded_miri.md) (`no_std`, Miri), [Lesson 37](37_maybeuninit_ffi.md) (the C ABI, `extern "C"`), [Lesson 36](36_unsafe_raw_pointers.md) (raw pointers), [Lesson 27](27_threads_channels.md) (threads) and [Lesson 28](28_atomics_memory_ordering.md) (atomics). Lesson 48 is next; it appears here only as plain text.
 
@@ -139,7 +139,9 @@ Rules, each with a test: names without the `SHIPLAB_` prefix are ignored; a miss
 
 ### 3.4 Limits at the edge ✓
 
-Same ideas as Lesson 45, in a std-only server: the request line is at most 8,192 bytes and the whole head at most 16,384 (✓ tests pin both limits exactly: accepted at the limit, refused one byte over, including an unterminated head); a connection cap (`MAX_CONNS`; the next client gets `503 busy`; ✓ slots are released when connections close); a read timeout so a silent client is dropped (✓ with a 150 ms setting the connection was closed after between 120 ms and 3 s); one request per connection (`Connection: close`), which keeps the accept loop and the drain logic simple at the cost of connection setup per request. Each connection gets a thread; a bound on the number of connections is what bounds the number of threads.
+Same ideas as Lesson 45, in a std-only server: the request line is at most 8,192 bytes and the whole head at most 16,384 (✓ tests pin both limits exactly: accepted at the limit, refused one byte over, including an unterminated head); a connection cap (`MAX_CONNS`; the next client gets `503 busy`; ✓ slots are released when connections close); a read timeout so a silent client is dropped (✓ with a 150 ms setting the connection was closed after between 120 ms and 3 s); one request per connection (`Connection: close`), which keeps the accept loop and the drain logic simple at the cost of connection setup per request. Each connection gets a thread; a bound on the number of connections is what bounds the number of threads (plus at most 16 short-lived ones that say "busy").
+
+**Refusing politely takes work.** Closing a socket that still holds unread input makes the kernel send a TCP reset, and a reset can throw away the reply before the client reads it. The first version of `shipd` wrote `503 busy` and closed at once: every test passed on Linux, but on macOS ✓ the client usually received the headers and an empty body (9 of 12 runs failed). `refuse` therefore sends the reply, closes only the sending half, and discards input for at most 100 ms before closing. It runs outside the accept loop, so a silent client cannot delay the others, and at most 16 refusals run at once.
 
 ### 3.5 Graceful shutdown ✓
 
@@ -989,7 +991,7 @@ pub fn query_param<'a>(query: &'a str, key: &str) -> Option<&'a str> {
 //! The accept loop, the router and the graceful drain.
 
 use std::io::{ErrorKind, Read, Write};
-use std::net::{TcpListener, TcpStream};
+use std::net::{Shutdown, TcpListener, TcpStream};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
@@ -1000,6 +1002,10 @@ use crate::{RUSTC, TARGET, VERSION, exit};
 
 /// Longest delay `/slow` will honor, so a client cannot park a thread forever.
 pub const MAX_SLOW_MS: u64 = 5_000;
+/// How long a refused client's leftover input is discarded before closing.
+const LINGER: Duration = Duration::from_millis(100);
+/// Most "busy" replies in progress at once; beyond this, just hang up.
+const MAX_REFUSING: usize = 16;
 
 /// What the router decided to answer.
 #[derive(Debug, PartialEq, Eq)]
@@ -1080,6 +1086,21 @@ fn write_reply(stream: &mut TcpStream, reply: &Reply) {
     let _ = stream.flush();
 }
 
+/// Answers a client whose request was not read to the end.
+///
+/// Closing a socket that still has unread input makes the kernel send a reset,
+/// and a reset can destroy the reply before the client reads it. So: send the
+/// reply, close our sending half, then discard input for a bounded time.
+fn refuse(mut stream: TcpStream, reply: &Reply) {
+    let _ = stream.set_nonblocking(false);
+    let _ = stream.set_read_timeout(Some(LINGER));
+    write_reply(&mut stream, reply);
+    let _ = stream.shutdown(Shutdown::Write);
+    let deadline = Instant::now() + LINGER;
+    let mut sink = [0u8; 1024];
+    while Instant::now() < deadline && matches!(stream.read(&mut sink), Ok(n) if n > 0) {}
+}
+
 /// Decrements the in-flight counter when a connection ends, however it ends.
 struct InFlight(Arc<AtomicUsize>);
 
@@ -1103,10 +1124,10 @@ fn handle(mut stream: TcpStream, cfg: &Config, draining: &AtomicBool, _guard: In
             }
             Ok(None) => {}
             Err(ParseError::TooLarge) => {
-                return write_reply(&mut stream, &Reply::new(431, "too large\n"));
+                return refuse(stream, &Reply::new(431, "too large\n"));
             }
             Err(ParseError::Malformed) => {
-                return write_reply(&mut stream, &Reply::new(400, "bad request\n"));
+                return refuse(stream, &Reply::new(400, "bad request\n"));
             }
         }
         match stream.read(&mut chunk) {
@@ -1124,6 +1145,7 @@ fn handle(mut stream: TcpStream, cfg: &Config, draining: &AtomicBool, _guard: In
 pub fn serve(listener: &TcpListener, cfg: &Config, shutdown: &AtomicBool) -> i32 {
     listener.set_nonblocking(true).expect("set_nonblocking");
     let in_flight = Arc::new(AtomicUsize::new(0));
+    let refusing = Arc::new(AtomicUsize::new(0));
     let draining = Arc::new(AtomicBool::new(false));
     let mut drain_started: Option<Instant> = None;
     loop {
@@ -1140,9 +1162,16 @@ pub fn serve(listener: &TcpListener, cfg: &Config, shutdown: &AtomicBool) -> i32
             }
         }
         match listener.accept() {
-            Ok((mut stream, _)) => {
+            Ok((stream, _)) => {
                 if in_flight.load(Ordering::SeqCst) >= cfg.max_conns {
-                    write_reply(&mut stream, &Reply::new(503, "busy\n"));
+                    if refusing.load(Ordering::SeqCst) < MAX_REFUSING {
+                        refusing.fetch_add(1, Ordering::SeqCst);
+                        let guard = InFlight(refusing.clone());
+                        std::thread::spawn(move || {
+                            let _guard = guard;
+                            refuse(stream, &Reply::new(503, "busy\n"));
+                        });
+                    }
                     continue;
                 }
                 in_flight.fetch_add(1, Ordering::SeqCst);
@@ -1648,7 +1677,7 @@ fn connections_beyond_the_limit_get_503_and_recover_afterwards() {
     let hold1 = TcpStream::connect(d.addr).unwrap();
     let hold2 = TcpStream::connect(d.addr).unwrap();
     std::thread::sleep(Duration::from_millis(100));
-    assert_eq!(get(d.addr, "/healthz").0, 503);
+    assert_eq!(get(d.addr, "/healthz"), (503, "busy\n".into()));
     drop((hold1, hold2));
     std::thread::sleep(Duration::from_millis(150));
     assert_eq!(get(d.addr, "/healthz").0, 200, "slots are released");

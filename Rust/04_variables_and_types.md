@@ -236,7 +236,7 @@ An out-of-range literal is rejected (deny-by-default lint `overflowing_literals`
 fn main() { let x: u8 = 256; println!("{x}"); }
 ```
 
-✓ `error: literal out of range for `u8``, "the literal `256` does not fit into the type `u8` whose range is `0..=255`".
+✓ `` error: literal out of range for `u8` ``, "the literal `256` does not fit into the type `u8` whose range is `0..=255`".
 
 ### 4.3 `bool`, `char`, unit, never
 

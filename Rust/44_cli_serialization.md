@@ -267,7 +267,7 @@ By default `serde` **ignores unknown fields**. ✓ A reader struct with only `id
 
 Other tools from the same family, all ✓ run:
 
-- `#[serde(tag = "type", rename_all = "snake_case")]` on an enum gives an *internally tagged* representation: `{"type":"logout","user":"a","secs":5}`; a unit variant is `{"type":"ping"}`. Errors name the problem: `unknown variant `explode`, expected one of `login`, `logout`, `ping``, and `missing field `type``.
+- `#[serde(tag = "type", rename_all = "snake_case")]` on an enum gives an *internally tagged* representation: `{"type":"logout","user":"a","secs":5}`; a unit variant is `{"type":"ping"}`. Errors name the problem: `` unknown variant `explode`, expected one of `login`, `logout`, `ping` ``, and `` missing field `type` ``.
 - `#[serde(untagged)]` tries each variant in order and on failure says only `data did not match any variant of untagged enum Either`, with no position or reason. Use it only when no tag is possible.
 - `#[serde(alias = "nick", default = "anon")]` accepts an old name and supplies a default; `#[serde(flatten)] rest: BTreeMap<String, Value>` captures the leftover keys (`{"id":1,"nick":"n","color":"red","n":2}` gave `name: "n"` and `rest: {"color": ..., "n": ...}`).
 - `Option<T>` fields accept both a missing key and `null` as `None`.

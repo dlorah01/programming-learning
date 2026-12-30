@@ -979,6 +979,7 @@ fn count_byte_known_values_and_boundaries() {
     for f in [
         count_byte_scalar,
         count_byte_swar,
+        #[cfg(target_arch = "x86_64")]
         count_byte_sse2,
         count_byte,
     ] {
@@ -1006,6 +1007,7 @@ fn count_byte_every_length_around_the_chunk_sizes() {
         let expected = data.iter().filter(|&&b| b == 7).count();
         assert_eq!(count_byte_scalar(&data, 7), expected, "scalar {len}");
         assert_eq!(count_byte_swar(&data, 7), expected, "swar {len}");
+        #[cfg(target_arch = "x86_64")]
         assert_eq!(count_byte_sse2(&data, 7), expected, "sse2 {len}");
     }
 }
@@ -1027,6 +1029,7 @@ proptest! {
     fn count_byte_variants_agree(data in proptest::collection::vec(any::<u8>(), 0..300), needle in any::<u8>()) {
         let expected = count_byte_scalar(&data, needle);
         prop_assert_eq!(count_byte_swar(&data, needle), expected);
+        #[cfg(target_arch = "x86_64")]
         prop_assert_eq!(count_byte_sse2(&data, needle), expected);
         prop_assert_eq!(count_byte(&data, needle), expected);
     }
@@ -1035,6 +1038,7 @@ proptest! {
     fn count_byte_agree_on_few_distinct_values(data in proptest::collection::vec(0u8..3, 0..300), needle in 0u8..3) {
         let expected = count_byte_scalar(&data, needle);
         prop_assert_eq!(count_byte_swar(&data, needle), expected);
+        #[cfg(target_arch = "x86_64")]
         prop_assert_eq!(count_byte_sse2(&data, needle), expected);
     }
 
@@ -1235,16 +1239,19 @@ fn bytes() {
         .collect();
     let expected = count_byte_scalar(&data, 3);
     assert_eq!(count_byte_swar(&data, 3), expected);
-    assert_eq!(count_byte_sse2(&data, 3), expected);
     let (a, _) = bench(31, || count_byte_scalar(black_box(&data), 3));
     let (b, _) = bench(31, || count_byte_swar(black_box(&data), 3));
-    let (c, _) = bench(31, || count_byte_sse2(black_box(&data), 3));
     println!(
-        "count_byte over 1 MiB (count {expected}): scalar {a:.0} ns ({:.2} GiB/s) | swar {b:.0} ns ({:.2} GiB/s) | sse2 {c:.0} ns ({:.2} GiB/s)",
+        "count_byte over 1 MiB (count {expected}): scalar {a:.0} ns ({:.2} GiB/s) | swar {b:.0} ns ({:.2} GiB/s)",
         n as f64 / a,
-        n as f64 / b,
-        n as f64 / c
+        n as f64 / b
     );
+    #[cfg(target_arch = "x86_64")]
+    {
+        assert_eq!(count_byte_sse2(&data, 3), expected);
+        let (c, _) = bench(31, || count_byte_sse2(black_box(&data), 3));
+        println!("  sse2 {c:.0} ns ({:.2} GiB/s)", n as f64 / c);
+    }
 }
 
 fn join() {

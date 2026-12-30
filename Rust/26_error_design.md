@@ -794,7 +794,7 @@ Caused by:
     1: invalid digit found in string
 ```
 
-**4.** For `"host = x\nbroken line"`: `error: line 2: expected `key = value`, got "broken line"` (✓ typed version). For `"host = x"`: `error: missing key `port`` (✓). The trade-off: the typed version lets a caller distinguish `BadLine` from `MissingKey` and react; the `anyhow` version is shorter and reads well but a caller can only downcast or print.
+**4.** For `"host = x\nbroken line"`: `` error: line 2: expected `key = value`, got "broken line" `` (✓ typed version). For `"host = x"`: `` error: missing key `port` `` (✓). The trade-off: the typed version lets a caller distinguish `BadLine` from `MissingKey` and react; the `anyhow` version is shorter and reads well but a caller can only downcast or print.
 
 </details>
 
@@ -1418,7 +1418,7 @@ Mutation checks (each applied to a copy, then `cargo test --lib`):
 **Design notes.**
 
 - **Two layers on purpose.** `config` and `retry` expose *typed* errors for callers to match on; `app` uses `anyhow` because its callers are people. The typed error is still reachable from the `anyhow` value (✓ `downcast_ref::<ConfigError>()` in a test, and `root_cause()` reaches `NetError::Refused`).
-- **`Display` per layer, chain for the rest.** `Invalid` prints `invalid value "80x" for `port``; its source `ValueError::NotANumber` prints `not a number`; *its* source is the std `ParseIntError`. Reporters print the chain (`{e:#}` or `error_chain`) instead of each layer repeating its cause.
+- **`Display` per layer, chain for the rest.** `Invalid` prints `` invalid value "80x" for `port` ``; its source `ValueError::NotANumber` prints `not a number`; *its* source is the std `ParseIntError`. Reporters print the chain (`{e:#}` or `error_chain`) instead of each layer repeating its cause.
 - **Boxing the temporary error** in the private `number()` helper (`Result<u32, Box<ConfigError>>`) keeps that helper's `Result` small and avoids a clippy lint about large error variants; the public API returns `ConfigError` directly.
 - **`retry` is pure control flow.** It does not sleep; `backoff_ms` computes the delay, and the caller decides how to wait (blocking thread, async sleep). No jitter or clock: it would need a random source and time (Lessons 31 and 52).
 - **Known gaps.** `parse_all` is unbounded (Section 11); `boundary::catch` cannot help under `panic = "abort"`; `NetError` is simulated, not real I/O; there is no logging (Lesson 43), and the HTTP status classification of Exercise 7 is not implemented.

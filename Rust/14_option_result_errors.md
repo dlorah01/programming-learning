@@ -260,7 +260,7 @@ fn f(s: &str) -> Result<i32, MyErr> { let n = s.parse::<i32>()?; Ok(n) }
 fn main() { println!("{:?}", f("1")); }
 ```
 
-✓ `` error[E0277]: `?` couldn't convert the error to `MyErr``: "the trait `From<ParseIntError> `` is not implemented for `MyErr`" and a note "`MyErr` needs to implement `From<ParseIntError>`". (If you write `let n: i32 = s.parse()?` with the type on the binding instead, ✓ the compiler reports a different code: `` error[E0271]: type mismatch resolving `<i32 as FromStr>::Err == MyErr` ``, because inference is steered by the annotation. Annotating the turbofish on `parse` gives the clearer message.)
+✓ `` error[E0277]: `?` couldn't convert the error to `MyErr` ``: "the trait `From<ParseIntError>` is not implemented for `MyErr`" and a note "`MyErr` needs to implement `From<ParseIntError>`". (If you write `let n: i32 = s.parse()?` with the type on the binding instead, ✓ the compiler reports a different code: `` error[E0271]: type mismatch resolving `<i32 as FromStr>::Err == MyErr` ``, because inference is steered by the annotation. Annotating the turbofish on `parse` gives the clearer message.)
 
 ### `main` can return a `Result`
 

@@ -150,7 +150,7 @@ macro_rules! bad { ($e:expr $t:ty) => { }; }
 fn main() { }
 ```
 
-✓ `error: `$e:expr` is followed by `$t:ty`, which is not allowed for `expr` fragments` with `= note: allowed there are: `=>`, `,` or `;``. Put a separator between them, or use `tt`.
+✓ `` error: `$e:expr` is followed by `$t:ty`, which is not allowed for `expr` fragments `` with `` = note: allowed there are: `=>`, `,` or `;` ``. Put a separator between them, or use `tt`.
 
 When no rule matches you get a generic message ✓:
 
@@ -276,7 +276,7 @@ fn main() { let x = v!(); println!("{x}"); }
 
 ✓ Two errors: `macro expansion ignores `2` and any tokens following` and `trailing semicolon in macro used in expression position` (a deny-by-default future-compatibility lint, `semicolon_in_expressions_from_macros`). Wrap multi-statement expansions in `{{ ... }}` when you want a value.
 
-Conversely, a macro that expands to `let a = 1; let b = 2;` works in statement position, but the bindings follow hygiene (§5) and unused-variable warnings point at the macro ✓ (`this warning originates in the macro `two_stmts``).
+Conversely, a macro that expands to `let a = 1; let b = 2;` works in statement position, but the bindings follow hygiene (§5) and unused-variable warnings point at the macro ✓ (`` this warning originates in the macro `two_stmts` ``).
 
 ---
 
@@ -338,7 +338,7 @@ fn main() {
 }
 ```
 
-✗ `` error[E0425]: cannot find value `hidden` in this scope `` (`this error originates in the macro `decl_hidden``); `decl!(x, 5)` works.
+✗ `` error[E0425]: cannot find value `hidden` in this scope `` (`` this error originates in the macro `decl_hidden` ``); `decl!(x, 5)` works.
 
 ### 5.2 Labels, `return`, `self`
 
@@ -508,7 +508,7 @@ macro_rules! late { () => { 1 }; }
 
 ## 8. Debugging macros
 
-1. **Read the error's origin.** Messages say `this error originates in the macro `name`` ✓. The note continues with `-Z macro-backtrace` (nightly only, not run) to show the expansion chain.
+1. **Read the error's origin.** Messages say `` this error originates in the macro `name` `` ✓. The note continues with `-Z macro-backtrace` (nightly only, not run) to show the expansion chain.
 2. **See the expansion**: `cargo expand` (an external tool, not installed here) or `cargo rustc -- -Zunpretty=expanded` (nightly). Without either, test the macro on tiny inputs and use `stringify!`.
 3. **`stringify!` and `concat!`** build text at compile time ✓:
 

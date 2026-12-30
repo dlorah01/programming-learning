@@ -86,7 +86,7 @@ fn main() {
 }
 ```
 
-✓ `` error[E0502]: cannot borrow `count` as immutable because it is also borrowed as mutable`: `inc `` holds `&mut count` until its last use, which comes after the `println!`.
+✓ `` error[E0502]: cannot borrow `count` as immutable because it is also borrowed as mutable ``: `inc` holds `&mut count` until its last use, which comes after the `println!`.
 
 ### 2.1 `move`: force by-value capture
 

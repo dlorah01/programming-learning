@@ -9,8 +9,8 @@ title: "Lesson 38 — no_std, embedded basics, and Miri"
 
 Verified while writing this lesson with `rustc 1.97.0 (2d8144b78 2026-07-07)`, `cargo 1.97.0`, `clippy 0.1.97`, `rustfmt 1.9.0-stable` and `valgrind`, on x86-64 Linux. As before, ✓ marks outputs, diagnostics and measurements I actually ran; unmarked statements are documented behavior I did not run. Everything is **stable Rust**. Two limits you should know about up front:
 
-- **I could not install any embedded target** (`rustup target add thumbv7em-none-eabihf` failed in this sandbox) and there is no emulator or board here. Nothing in this lesson was cross-compiled or run on a microcontroller. The `no_std` *language* behavior is real and was run on x86-64 Linux, including genuine freestanding executables that do not link `std` or a C library; the *hardware* parts (§7) are from memory.
-- **Miri is not installed and I could not install it** (`rustup component add miri` failed again). §8 teaches Miri from documentation-level memory and says so; no Miri output appears in this lesson. What I used instead: the standard library's debug checks and `valgrind`.
+- **There is no emulator or board here**, so nothing in this lesson was *run* on a microcontroller. The library `nostdlab` was cross-compiled later, on another machine: ✓ `cargo build --target thumbv7em-none-eabihf` and `--target thumbv6m-none-eabi` both succeed, with and without the `alloc` feature. The `no_std` *language* behavior is real and was run on x86-64 Linux, including genuine freestanding executables that do not link `std` or a C library; the *hardware* parts (§7) are from memory.
+- **Miri was not available on the Linux machine** used for most of this lesson, where I used the standard library's debug checks and `valgrind` instead. The Miri results in §8 were run later on macOS (Apple Silicon) with `nightly` 1.103.0 (2026-12-29).
 
 I could not open the Rust documentation sites, so rules stated without ✓ are from memory; the closing paragraph lists them.
 
@@ -337,22 +337,41 @@ Registers pack several fields into one word. `get_bits`/`set_bits` in the crate 
 
 ## 8. Miri
 
-**Miri** is an interpreter for Rust's mid-level IR that executes your program step by step and reports undefined behavior it can *prove happened on that execution*. It is distributed as a `rustup` component for the **nightly** toolchain (from memory). Usage, as documented:
+**Miri** is an interpreter for Rust's mid-level IR that executes your program step by step and reports undefined behavior it can *prove happened on that execution*. It is distributed as a `rustup` component for the **nightly** toolchain. Usage ✓:
 
 ```text
-rustup +nightly component add miri
+rustup toolchain install nightly --component miri,rust-src
 cargo +nightly miri test
 cargo +nightly miri run
 MIRIFLAGS="-Zmiri-strict-provenance" cargo +nightly miri test
 ```
 
-**I could not run any of this**: `rustup component add miri` failed in this sandbox, so everything here is from memory and should be checked against the Miri README. What it is documented to detect (from memory):
+What it detects. ✓ Each row is a program of a few lines that `rustc` accepts, run natively and under Miri:
 
-- out-of-bounds and use-after-free accesses, including through raw pointers;
-- reads of uninitialized memory and invalid values (a `bool` that is not 0 or 1, a dangling reference, an invalid enum discriminant);
-- misaligned pointer dereferences;
-- violations of the **aliasing rules** (Stacked Borrows by default; Tree Borrows is an alternative model selected by a flag);
-- data races between threads, memory leaks reported at exit, and some misuse of `unsafe` APIs such as `from_raw_parts`.
+| Mistake | Native debug run (macOS) | Miri |
+|---|---|---|
+| read through a raw pointer after `drop` | prints a garbage number | `memory access failed: ... has been freed, so this pointer is dangling` |
+| `MaybeUninit::<u32>::uninit().assume_init()` | prints a garbage number | `constructing invalid value of type u32: encountered uninitialized memory, but expected an integer` |
+| `transmute::<u8, bool>(3)` | prints `true` | `constructing invalid value of type bool: encountered 0x03, but expected a boolean` |
+| dereference of a misaligned `*const u32` | panics (`misaligned pointer dereference`, a debug check) | `accessing memory based on pointer with alignment 1, but alignment 4 is required` |
+| write through a raw pointer while a `&mut` made from it is still used | prints a plausible `3` | `attempting a read access using <tag> ... but that tag does not exist in the borrow stack for this location` |
+| two threads doing `N += 1` on a `static mut` | exits normally | ``Data race detected between (1) non-atomic write on thread `main` and (2) non-atomic read ...`` |
+| `mem::forget(Box::new(1))` | exits normally | `memory leaked` (an error at exit, although leaking is not UB) |
+
+The first six are reported as `Undefined Behavior`. Only the misaligned read complains natively. The fifth is a violation of the **aliasing rules**, the kind that no other tool in this lesson checks:
+
+```rust
+fn main() {
+    let mut x = 1;
+    let p: *mut i32 = &mut x;
+    let r = unsafe { &mut *p };
+    unsafe { *p = 2 }; // writes through `p` while `r` is still used below
+    *r += 1;
+    println!("{x}");
+}
+```
+
+Stacked Borrows is the default aliasing model; ✓ the alternative, Tree Borrows (`-Zmiri-tree-borrows`), rejects this program too.
 
 What it cannot do:
 
@@ -362,7 +381,7 @@ What it cannot do:
 - Its aliasing model is still being refined, so some code that Miri rejects may be allowed later, and the reverse. Treat a Miri error as "this is at best a risk; read the report".
 - Hardware-dependent behavior (real MMIO, interrupts) is outside its model.
 
-**How I would use it on `nostdlab`** (not run): `RingBuffer`, `FixedString` and `reg` are pure Rust with `unsafe` blocks over `MaybeUninit`, `from_utf8_unchecked`, and volatile accesses to ordinary memory, which is exactly Miri's target. I would run `cargo +nightly miri test` on the whole suite, then add `-Zmiri-many-seeds` for randomized scheduling if threads were involved (from memory). The tools I *did* run are weaker: valgrind found no errors in the test binary ✓, but valgrind does not check aliasing, validity (an invalid `bool`) or alignment the way Miri is documented to.
+**On `nostdlab` ✓**: `RingBuffer`, `FixedString` and `reg` are pure Rust with `unsafe` blocks over `MaybeUninit`, `from_utf8_unchecked`, and volatile accesses to ordinary memory, which is exactly Miri's target. `cargo +nightly miri test` passes on the whole suite in about 3 seconds, also with `-Zmiri-strict-provenance` and with `--features alloc` under eight seeds (`-Zmiri-many-seeds=0..8`, which varies scheduling and addresses). So does `rawlab` from Lesson 36. This is stronger evidence than the clean valgrind run ✓, because valgrind does not check aliasing, validity (an invalid `bool`) or alignment.
 
 Other tools in the same family (all from memory, not run): AddressSanitizer/ThreadSanitizer on nightly, `cargo-fuzz` for crashing inputs, and `loom` for exploring thread interleavings of your own synchronization.
 
@@ -1470,7 +1489,7 @@ encoded 8 bytes, queued 8, crc=0x29b1
 
 (exit status 0, and `ldd free` says `not a dynamic executable` ✓).
 
-**Verification ✓.** `cargo fmt --check`, `cargo clippy --all-targets --locked -- -D warnings` and `cargo test --locked` pass **both** without features (17 integration tests, 1 doctest) and with `--features alloc` (18 integration tests, 1 doctest); `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --all-features` passes. The integration test binary under `valgrind --leak-check=full --errors-for-leak-kinds=definite` reported no errors (exit status 0). The CRC check value `0x29B1` matched on the first run. **Not run:** Miri, any embedded target, big-endian, or 32-bit targets (so the `usize` arithmetic in the frame code was not tested at 32 bits).
+**Verification ✓.** `cargo fmt --check`, `cargo clippy --all-targets --locked -- -D warnings` and `cargo test --locked` pass **both** without features (17 integration tests, 1 doctest) and with `--features alloc` (18 integration tests, 1 doctest); `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --all-features` passes. The integration test binary under `valgrind --leak-check=full --errors-for-leak-kinds=definite` reported no errors (exit status 0). The CRC check value `0x29B1` matched on the first run. Miri is clean and the library builds for two Cortex-M targets (§8 and the notes at the top). **Not run:** the code on an embedded target, big-endian, or 32-bit targets (so the `usize` arithmetic in the frame code was not tested at 32 bits).
 
 **Mutation checks ✓** (each applied to a copy with its own target directory, tests run with `--features alloc`):
 
@@ -1516,7 +1535,7 @@ Totals: 16 mutants, 15 caught, 1 equivalent. M4 is only "caught" because the tes
 - Without a heap, design for fixed capacity and fallible operations; `core::fmt::Write` formats into your own buffer (✓).
 - Device registers need volatile access; a `&u8` or a plain load is allowed to be read once (✓ the assembly), and volatile is neither atomic nor ordering (Lessons 28 and 36).
 - Features must be additive; build and test with and without them (✓).
-- Miri is the tool for detecting UB in the `unsafe` parts that are pure Rust; it is partial evidence, slow, and cannot run hardware or foreign code. I could not run it here, so use the Miri README as the authority.
+- Miri is the tool for detecting UB in the `unsafe` parts that are pure Rust; it is partial evidence, slow, and cannot run hardware or foreign code. ✓ `nostdlab` and `rawlab` pass under it.
 - Tests, valgrind and review catch different things (✓ M4: leak invisible to assertions).
 
 **Connections.** [Lesson 37](37_maybeuninit_ffi.md) supplies `MaybeUninit` and the drop-guard thinking used by `RingBuffer`; [Lesson 36](36_unsafe_raw_pointers.md) supplies volatile, `SAFETY` comments and the UB catalogue Miri targets; [Lesson 28](28_atomics_memory_ordering.md) is how interrupts and main code share flags; [Lesson 19](19_generics_and_bounds.md) covers const generics behind fixed capacity; [Lesson 15](15_newtype_typestate.md) is the pattern behind HAL pins; [Lesson 33](33_modules_api_design_rustdoc.md) covers features and docs; [Lesson 26](26_error_design.md) shaped `FrameError`. Next: Lesson 39 covers unit and integration tests and doc tests.
@@ -1534,4 +1553,4 @@ Totals: 16 mutants, 15 caught, 1 equivalent. M4 is only "caught" because the tes
 - `rustup` documentation for adding targets and components: <https://rust-lang.github.io/rustup/>
 - Clippy lint list (`std_instead_of_core`, `alloc_instead_of_core`, `undocumented_unsafe_blocks`): <https://rust-lang.github.io/rust-clippy/master/>
 
-The URLs above are the standard documentation locations; I did not open them during this session (the sandbox cannot reach the documentation sites), so if a link has moved, search for the page title. Unchecked or from memory: **all of the Miri material in §8** (installation, flags, the list of detected errors, its limitations and the aliasing models) because Miri is not installed here; all embedded-hardware details in §7 (target triples, `cortex-m-rt`, `memory.x`, `svd2rust`, PAC/HAL/BSP layering, `embedded-hal`, Embassy, `critical-section`, `heapless`, `embedded-alloc`, `probe-rs`, atomic availability on small cores) because I could not install a target or run an emulator; that `core::error::Error` stabilized in 1.81; the Substrate/Solana `no_std` statements in §1; the claim that `compiler_builtins` provides `mem*` on bare-metal targets; the list of what `core` and `alloc` contain (I verified `Vec`, `println!` and `HashMap` are missing and `BTreeMap`, `Box`, `format!`, `String` are present); `HashMap`'s hasher reason; third-party tools (`cargo bloat`, `cargo-fuzz`, `loom`, sanitizers); and any statement about `loom`. The freestanding Linux demos are an unsupported-looking setup chosen only because no embedded target was available; real firmware uses a startup crate and linker script. Exercise answers 5, 6 and 8 combine ✓-run facts with reasoning from memory. Everything marked ✓ was run on this machine's `rustc 1.97.0` (x86-64 Linux), with `valgrind` as installed in the sandbox.
+The URLs above are the standard documentation locations; I did not open them during this session (the sandbox cannot reach the documentation sites), so if a link has moved, search for the page title. Unchecked or from memory: Miri's limitations as listed in §8 (the detections and flags shown there were run ✓); all embedded-hardware details in §7 (target triples, `cortex-m-rt`, `memory.x`, `svd2rust`, PAC/HAL/BSP layering, `embedded-hal`, Embassy, `critical-section`, `heapless`, `embedded-alloc`, `probe-rs`, atomic availability on small cores) because I could not install a target or run an emulator; that `core::error::Error` stabilized in 1.81; the Substrate/Solana `no_std` statements in §1; the claim that `compiler_builtins` provides `mem*` on bare-metal targets; the list of what `core` and `alloc` contain (I verified `Vec`, `println!` and `HashMap` are missing and `BTreeMap`, `Box`, `format!`, `String` are present); `HashMap`'s hasher reason; third-party tools (`cargo bloat`, `cargo-fuzz`, `loom`, sanitizers); and any statement about `loom`. The freestanding Linux demos are an unsupported-looking setup chosen only because no embedded target was available; real firmware uses a startup crate and linker script. Exercise answers 5, 6 and 8 combine ✓-run facts with reasoning from memory. Everything marked ✓ was run on this machine's `rustc 1.97.0` (x86-64 Linux), with `valgrind` as installed in the sandbox.

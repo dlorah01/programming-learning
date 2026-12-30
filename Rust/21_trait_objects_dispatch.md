@@ -191,7 +191,7 @@ impl Tr for S { fn name(&self) -> String { "S".into() } }
 fn main() { let b: Box<dyn Tr> = Box::new(S); println!("{}", b.consume()); }
 ```
 
-✓ `error: the `consume` method cannot be invoked on a trait object`, pointing at "this has a `Sized` requirement".
+✓ `` error: the `consume` method cannot be invoked on a trait object ``, pointing at "this has a `Sized` requirement".
 
 Other receivers are allowed: a method may take `self: Box<Self>` (also `Rc<Self>`, `Arc<Self>`, `Pin<..>`), which is how you write a consuming method on a boxed trait object, such as state machines ✓:
 
@@ -500,8 +500,8 @@ Try each before opening the answer. They are not marked complete unless you tell
    }
    ```
    `Vec<T>: Clone` needs `T: Clone`, and `Box<dyn Shape>: Clone` now holds.
-5. ✓ `` error[E0277]: `dyn Speak` cannot be sent between threads safely`: a bare `dyn Speak `` makes no promise about `Send`. Fix 1: annotate the box, `Box<dyn Speak + Send + Sync>` (✓ it compiled and the thread printed `woof`; `Send` alone suffices to move it). Fix 2: make it a supertrait, `trait Speak: Send + Sync`, so every implementor must be thread-safe (✓ the challenge's `Plugin: ... + Send + Sync` worked this way in the debugging challenge).
-6. ✓ `` error[E0308]: `if` and `else` have incompatible types`: `impl Speak `` stands for **one** hidden concrete type, but the branches return `Dog` and `Cat`. Smallest fix: return `Box<dyn Speak>` and box each branch (✓ printed `woof meow`; call syntax `pick(true).speak()` is unchanged). Alternatives: an enum `Pet { Dog, Cat }` implementing `Speak` (no allocation, closed set), or two functions.
+5. ✓ `` error[E0277]: `dyn Speak` cannot be sent between threads safely ``: a bare `dyn Speak` makes no promise about `Send`. Fix 1: annotate the box, `Box<dyn Speak + Send + Sync>` (✓ it compiled and the thread printed `woof`; `Send` alone suffices to move it). Fix 2: make it a supertrait, `trait Speak: Send + Sync`, so every implementor must be thread-safe (✓ the challenge's `Plugin: ... + Send + Sync` worked this way in the debugging challenge).
+6. ✓ `` error[E0308]: `if` and `else` have incompatible types ``: `impl Speak` stands for **one** hidden concrete type, but the branches return `Dog` and `Cat`. Smallest fix: return `Box<dyn Speak>` and box each branch (✓ printed `woof meow`; call syntax `pick(true).speak()` is unchanged). Alternatives: an enum `Pet { Dog, Cat }` implementing `Speak` (no allocation, closed set), or two functions.
 7. ✓ `struct Holder<'a> { s: Box<dyn Speak + 'a> }` with `fn make<'a>(d: &'a Dog) -> Holder<'a>`. Without it, `Holder { s: Box<dyn Speak> }` means `+ 'static`, and the compiler says `error: lifetime may not live long enough` ("coercion requires that `'a` must outlive `'static`"). Both versions were run.
 8. ✓ `fn find<R: Any>(items: &[Box<dyn Any>]) -> Option<&R> { items.iter().find_map(|i| i.downcast_ref::<R>()) }` returned `Some(5)` for `find::<u8>` on a vector holding `5u8`. Without the bound: `` error[E0310]: the parameter type `R` may not live long enough ``, because `Any` is only implemented for `'static` types and `downcast_ref` needs that; `R: Any` implies `R: 'static`.
 
@@ -544,7 +544,7 @@ impl Clone for Box<dyn Plugin> {
 
 **Stage 2.** ✓ With `fn describe<P: Plugin>(p: &P) -> String` and the call `describe(&*b)` (where `b: Box<dyn Plugin>`): `` error[E0277]: the size for values of type `dyn Plugin` cannot be known at compilation time ``. `&*b` is a `&dyn Plugin`, so `P` would be `dyn Plugin`, but every type parameter is implicitly `Sized`. Relax it (Lesson 19 §2.2): `fn describe<P: Plugin + ?Sized>(p: &P) -> String { p.name() }`.
 
-**Stage 3.** ✓ `std::thread::spawn(move || b.name())` fails with `` error[E0277]: `dyn Plugin` cannot be sent between threads safely`: a `dyn Plugin `` promises nothing about `Send`. Make the guarantee part of the trait, so no implementor can forget it:
+**Stage 3.** ✓ `std::thread::spawn(move || b.name())` fails with `` error[E0277]: `dyn Plugin` cannot be sent between threads safely ``: a `dyn Plugin` promises nothing about `Send`. Make the guarantee part of the trait, so no implementor can forget it:
 
 ```rust
 trait Plugin: PluginClone + Send + Sync { fn name(&self) -> String; }

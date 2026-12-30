@@ -340,7 +340,7 @@ impl Drop for Handle { fn drop(&mut self) {} }
 struct P(u32);
 ```
 
-✓ `` error[E0277]: the trait bound `P: Clone` is not satisfied`: `Clone `` is a supertrait of `Copy`, so you derive both (`#[derive(Clone, Copy)]`).
+✓ `` error[E0277]: the trait bound `P: Clone` is not satisfied ``: `Clone` is a supertrait of `Copy`, so you derive both (`#[derive(Clone, Copy)]`).
 
 **Design points.**
 

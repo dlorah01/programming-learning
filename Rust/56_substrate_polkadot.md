@@ -319,7 +319,7 @@ My first `decode` computed the low bits of the prefix as `(u16::from(first) << 2
 
 ## 6. The extrinsic ✓
 
-An *extrinsic* is anything that comes from outside the chain: in practice, a transaction. The wire form in this model (format version 4, from memory the current one at the time of writing):
+An *extrinsic* is anything that comes from outside the chain: in practice, a transaction. The wire form in this model (format version 4, still accepted and still the default of the `subxt` client in the 0.44 release I looked at; the SDK has added a version 5, where a *general* transaction has no signature field and a transaction extension carries the signature):
 
 ```text
 compact(length of the rest)

@@ -91,7 +91,7 @@ fn main() {
 }
 ```
 
-✓ Output `true` and `true`. The first is `true` here only by luck of the allocator (it extended the allocation in place); the language does not promise either result, which is the point. The second is `true` for a stronger reason: the capacity was never exceeded, so no reallocation was needed.
+✓ Output `true` and `true` on x86-64 Linux, but `false` and `true` on an Apple Silicon Mac. The first is only luck of the allocator (on Linux it extended the allocation in place); the language does not promise either result, which is the point. The second is `true` for a stronger reason: the capacity was never exceeded, so no reallocation was needed.
 
 And this is the compile-time guard against the first case:
 
@@ -222,7 +222,7 @@ fn main() {
 }
 ```
 
-✓ `error[E0507]: cannot move out of index of `Vec<String>``: moving would leave a hole in the vector. Take the value out in a way that leaves something valid behind ✓:
+✓ `` error[E0507]: cannot move out of index of `Vec<String>` ``: moving would leave a hole in the vector. Take the value out in a way that leaves something valid behind ✓:
 
 ```rust
 fn main() {

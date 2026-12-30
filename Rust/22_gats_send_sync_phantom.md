@@ -74,7 +74,7 @@ fn main() {
 
 Two syntax rules:
 
-- **`where Self: 'a` is required on the trait declaration** in this shape. Leave it out and the compiler stops you ✓: `error: missing required bound on `Item``, with a note that "this bound is currently required to ensure that impls have maximum flexibility".
+- **`where Self: 'a` is required on the trait declaration** in this shape. Leave it out and the compiler stops you ✓: `` error: missing required bound on `Item` ``, with a note that "this bound is currently required to ensure that impls have maximum flexibility".
 - Write the same `where Self: 'a` in the impl; it simply restates that the borrowed data outlives the lent item.
 
 ### 2.3 GATs with type parameters, and iterators over containers
@@ -345,7 +345,7 @@ fn main() {
 }
 ```
 
-✓ `` error[E0597]: `owned` does not live long enough`: since `s `` is declared `&'static str` and `&mut` is invariant, `assign` would need `'a = 'static`, so `&owned` would have to be borrowed for `'static`. Drop the annotation (`let mut s: &str = "static";`) and it compiles and prints `short-lived` ✓, because `s` can then simply have the shorter type. `Cell<T>` (interior mutability) is invariant for the same reason ✓: returning `Cell<&'static str>` as `Cell<&'a str>` gives `error: lifetime may not live long enough`.
+✓ `` error[E0597]: `owned` does not live long enough ``: since `s` is declared `&'static str` and `&mut` is invariant, `assign` would need `'a = 'static`, so `&owned` would have to be borrowed for `'static`. Drop the annotation (`let mut s: &str = "static";`) and it compiles and prints `short-lived` ✓, because `s` can then simply have the shorter type. `Cell<T>` (interior mutability) is invariant for the same reason ✓: returning `Cell<&'static str>` as `Cell<&'a str>` gives `error: lifetime may not live long enough`.
 
 ### 5.3 Contravariant: the direction flips
 

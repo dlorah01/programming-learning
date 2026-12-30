@@ -337,7 +337,7 @@ fn main() {
 }
 ```
 
-✓ Two errors, both `E0277`: ``Receiver<u8>` cannot be shared between threads safely`` (the `assert_sync` on the `Receiver`) and ``Rc<u8>` cannot be sent between threads safely`` (required for `Sender<Rc<u8>>` to be `Send`). The `Sender` lines for `u8` compile: a `Sender<T>` is `Send` and `Sync` when `T: Send`, and a `Receiver` is `Send` but **not `Sync`**: one consumer. Two threads cannot both call `rx.recv()` through a shared reference ✓ (`E0277` "`Receiver<i32>` cannot be shared between threads safely" when two scoped threads borrow `rx`). If you want several consumers you wrap the receiver in a `Mutex` (below) or use a multi-consumer channel from a crate such as `crossbeam-channel` (not used here).
+✓ Two errors, both `E0277`: `` `Receiver<u8>` cannot be shared between threads safely `` (the `assert_sync` on the `Receiver`) and `` `Rc<u8>` cannot be sent between threads safely `` (required for `Sender<Rc<u8>>` to be `Send`). The `Sender` lines for `u8` compile: a `Sender<T>` is `Send` and `Sync` when `T: Send`, and a `Receiver` is `Send` but **not `Sync`**: one consumer. Two threads cannot both call `rx.recv()` through a shared reference ✓ (`E0277` "`Receiver<i32>` cannot be shared between threads safely" when two scoped threads borrow `rx`). If you want several consumers you wrap the receiver in a `Mutex` (below) or use a multi-consumer channel from a crate such as `crossbeam-channel` (not used here).
 
 ---
 

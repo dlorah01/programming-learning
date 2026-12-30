@@ -77,7 +77,7 @@ fn first_word(s: &str) -> &str { let owned = s.to_uppercase(); &owned[..1] }
 fn main() { println!("{} {}", make(), first_word("abc")); }
 ```
 
-✓ Both functions fail with `` error[E0515]: cannot return reference to local variable `s` `` / `cannot return value referencing local variable `owned``. A local is dropped when the function returns (Lesson 08), so a reference to it would dangle. Fixes: return the **owned** value (`String`), or return a reference derived from an *input* (not from a local you built), or return `Cow` when you sometimes need to allocate (Lesson 16). No amount of lifetime annotation can fix this; an annotation cannot make `owned` live longer.
+✓ Both functions fail with `` error[E0515]: cannot return reference to local variable `s` `` / `` cannot return value referencing local variable `owned` ``. A local is dropped when the function returns (Lesson 08), so a reference to it would dangle. Fixes: return the **owned** value (`String`), or return a reference derived from an *input* (not from a local you built), or return `Cow` when you sometimes need to allocate (Lesson 16). No amount of lifetime annotation can fix this; an annotation cannot make `owned` live longer.
 
 ---
 
@@ -117,7 +117,7 @@ fn pick<'a>(x: &'a str, y: &str) -> &'a str { if y.is_empty() { x } else { y } }
 fn main() { println!("{}", pick("a", "b")); }
 ```
 
-✓ `` error[E0621]: explicit lifetime required in the type of `y``: the body returns `y ``, but the signature promised only `x`'s lifetime. Conversely, `fn f<'a>(x: &'a i32) -> &'static i32 { x }` ✓ fails with "lifetime may not live long enough": you cannot promise `'static` from a shorter borrow.
+✓ `` error[E0621]: explicit lifetime required in the type of `y` ``: the body returns `y`, but the signature promised only `x`'s lifetime. Conversely, `fn f<'a>(x: &'a i32) -> &'static i32 { x }` ✓ fails with "lifetime may not live long enough": you cannot promise `'static` from a shorter borrow.
 
 **Choosing which inputs to relate is API design.** In `fn first_if_nonempty<'a>(x: &'a str, y: &str) -> Option<&'a str>` (in the practical challenge) the result borrows only from `x`, so callers may drop `y` immediately. Tying everything to one `'a` (as `longest` does) is simpler but demands more of callers. Give the compiler the *weakest* contract that is true; Clippy's `needless_lifetimes` ✓ even flagged my first draft, which named a `'b` that did nothing.
 

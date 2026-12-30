@@ -7,7 +7,7 @@ title: "Lesson 36 — Unsafe contracts, raw pointers, and undefined behavior"
 
 **Module 12 · Unsafe Rust and low-level programming** · Status: generated · Edition used in examples: **2024** · External dependencies: none
 
-Verified while writing this lesson with `rustc 1.97.0 (2d8144b78 2026-07-07)`, `cargo 1.97.0`, `clippy 0.1.97`, `rustfmt 1.9.0-stable`, on x86-64 Linux. As before, ✓ marks outputs, diagnostics and measurements I actually ran; unmarked statements are documented behavior I did not run. Everything is **stable Rust**. **Miri is not installed in this environment and I could not install it** (`rustup component add miri` failed), so nothing in this lesson was checked with Miri; Lesson 38 covers it. What I *did* use to look for undefined behavior (UB): the debug-build checks inside the standard library, `valgrind`, and AddressSanitizer (the latter only through `RUSTC_BOOTSTRAP=1 -Zsanitizer=address`, an unsupported trick on the stable compiler that I used just to show you its output). I could not open the Rust documentation sites, so the language rules below are from memory plus what the compiler accepted; the closing paragraph lists them.
+Verified while writing this lesson with `rustc 1.97.0 (2d8144b78 2026-07-07)`, `cargo 1.97.0`, `clippy 0.1.97`, `rustfmt 1.9.0-stable`, on x86-64 Linux. As before, ✓ marks outputs, diagnostics and measurements I actually ran; unmarked statements are documented behavior I did not run. Everything is **stable Rust**. **Miri is not installed in this environment and I could not install it** (`rustup component add miri` failed), so the lesson was written without it. ✓ It was run later on another machine (Lesson 38 §8): every program here that is meant to be sound passes, and so do the tests of `rawlab`. What I *did* use to look for undefined behavior (UB): the debug-build checks inside the standard library, `valgrind`, and AddressSanitizer (the latter only through `RUSTC_BOOTSTRAP=1 -Zsanitizer=address`, an unsupported trick on the stable compiler that I used just to show you its output). I could not open the Rust documentation sites, so the language rules below are from memory plus what the compiler accepted; the closing paragraph lists them.
 
 Builds on [Lesson 33](33_modules_api_design_rustdoc.md) (privacy is what keeps an unsafe abstraction sound; sealed traits), [Lesson 28](28_atomics_memory_ordering.md) (data races and atomics), [Lesson 22](22_gats_send_sync_phantom.md) (`Send`/`Sync`, `PhantomData`), and [Lesson 34](34_declarative_macros.md) (the `plain!` macro below). Lesson 37 (`MaybeUninit`, FFI, `repr(C)`) is next; it appears here only as plain text.
 
@@ -143,10 +143,10 @@ Since recent compiler versions, standard-library `unsafe` functions contain chec
 | Program | Message ✓ |
 |---|---|
 | `*v.get_unchecked(10)` on a 3-element `Vec` | `unsafe precondition(s) violated: slice::get_unchecked requires that the index is within the slice` |
-| `slice::from_raw_parts(p.add(1) as *const u32, 2)` from a `[u8; 16]` | `slice::from_raw_parts requires the pointer to be aligned and non-null, and the total size of the slice not to exceed `isize::MAX`` |
+| `slice::from_raw_parts(p.add(1) as *const u32, 2)` from a `[u8; 16]` | `` slice::from_raw_parts requires the pointer to be aligned and non-null, and the total size of the slice not to exceed `isize::MAX` `` |
 | `NonNull::new_unchecked(null_mut())` | `NonNull::new_unchecked requires that the pointer is non-null` |
 | `ptr::copy_nonoverlapping(p, p.add(1), 3)` | `ptr::copy_nonoverlapping requires that both pointer arguments are aligned and non-null and the specified memory ranges do not overlap` |
-| `char::from_u32_unchecked(0xD800)` | `invalid value for `char`` |
+| `char::from_u32_unchecked(0xD800)` | `` invalid value for `char` `` |
 | `u32::MAX.unchecked_add(1)` | `u32::unchecked_add cannot overflow` |
 | `mem::zeroed::<&u8>()` | `attempted to zero-initialize type `&u8`, which is invalid` (also aborts) |
 
@@ -373,7 +373,7 @@ Adding `unsafe impl Send for Handle {}` compiles ✓ and silences the compiler, 
 | Debug-build checks in `core`/`std` (§2.1) ✓ | `get_unchecked`, `from_raw_parts`, `copy_nonoverlapping` misuse, invalid `char`, `unchecked_add` overflow, `zeroed::<&T>` | optional, debug only, covers only the listed functions; `assume_init` on a `bool` was **not** caught |
 | `valgrind` (stable, no recompilation) ✓ | heap out-of-bounds read: `Invalid read of size 1`; use-after-free: `Invalid read of size 4 ... 0 bytes inside a block of size 12 free'd` | sees memory-access errors on the heap, not aliasing violations, stack overflows or type-validity UB; slow |
 | AddressSanitizer ✓ (via `RUSTC_BOOTSTRAP=1 rustc -Zsanitizer=address`, unsupported on stable) | `heap-use-after-free ... READ of size 4`, and a clean run over `rawlab`'s 14 integration tests | same family as valgrind (plus stack/global overflows); needs nightly flags officially |
-| Miri | the best tool for aliasing, validity, uninitialized memory and provenance, but **not available here** (Lesson 38 introduces it) | interprets the program: slow; only the paths you execute |
+| Miri | the best tool for aliasing, validity, uninitialized memory and provenance; run later, on macOS: ✓ clean on `rawlab`, and it rejects the dangling pointer of §9 (Lesson 38 introduces it) | interprets the program: slow; only the paths you execute |
 | Tests, fuzzing, `loom` | logic and (for `loom`) interleavings | none of them prove absence of UB |
 
 No tool proves the absence of UB. Their job is to find bugs in the paths you run. The proof is the written argument in the `SAFETY` comments.
@@ -601,9 +601,8 @@ edition = "2024"
 //!
 //! Every `unsafe` block has a `// SAFETY:` comment saying why each
 //! precondition holds, and every `unsafe fn` / `unsafe trait` has a
-//! `# Safety` section. The crate was **not** run under Miri (not installed
-//! in the environment where it was written); see the lesson for how it was
-//! checked instead.
+//! `# Safety` section. The tests also pass under Miri; see the lesson for
+//! the other checks.
 //!
 //! ```
 //! use rawlab::{bytes_of, copy_within_checked, split_at_mut_checked};
@@ -1067,7 +1066,7 @@ fn plain_is_implemented_for_numbers_and_arrays_only() {
 }
 ```
 
-**Verification ✓.** `cargo fmt --check`, `cargo clippy --all-targets --locked -- -D warnings`, `cargo test --locked` and `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps` pass: 14 integration tests and 2 doctests (one `compile_fail,E0277`). I also ran the integration-test binary under `valgrind -q` (no error reports) and the 14 tests under AddressSanitizer (all passed). **Not run:** Miri. Those tools do not detect aliasing-model violations or every validity issue, so the `SAFETY` comments are an argument that has been reviewed only by me.
+**Verification ✓.** `cargo fmt --check`, `cargo clippy --all-targets --locked -- -D warnings`, `cargo test --locked` and `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps` pass: 14 integration tests and 2 doctests (one `compile_fail,E0277`). I also ran the integration-test binary under `valgrind -q` (no error reports) and the 14 tests under AddressSanitizer (all passed). Miri, run later on macOS, also passes on the whole suite ✓. Valgrind and AddressSanitizer do not detect aliasing-model violations or every validity issue, so the `SAFETY` comments are an argument that has been reviewed only by me.
 
 **Mutation checks ✓** (each mutation applied to a copy):
 
@@ -1096,7 +1095,7 @@ M1 to M14 total: 12 caught, 2 equivalent. Two lessons from this table: the debug
 - `IterMutLite` stores `ptr` and `remaining`, not an end pointer, so zero-sized types need no special case (their `add` does not change the address); it uses `PhantomData<&'a mut [T]>` to be invariant and to tie the iterator to the exclusive borrow, and implements `Send`/`Sync` by hand with comments (raw pointers would otherwise make it neither).
 - `Plain` is sealed (Lesson 33) and is an `unsafe trait`, so the validity promise can only be made inside this crate. Padding bytes are the reason structs are excluded: reading padding as `u8` would read uninitialized memory.
 - `from_bytes` uses `read_unaligned`, so alignment of the input slice is irrelevant (tested at offsets 0 to 3).
-- Not handled: `bytes_of_mut`/`from_bytes_mut`, endianness-generic helpers, `Plain` for user types, `NonNull`-based storage (the iterator uses `*mut T`), and I did not fuzz or run Miri. The tests do not cover concurrent use beyond one scoped-thread test.
+- Not handled: `bytes_of_mut`/`from_bytes_mut`, endianness-generic helpers, `Plain` for user types, `NonNull`-based storage (the iterator uses `*mut T`), and I did not fuzz. The tests do not cover concurrent use beyond one scoped-thread test.
 
 </details>
 
@@ -1109,7 +1108,7 @@ M1 to M14 total: 12 caught, 2 equivalent. Two lessons from this table: the debug
 - Soundness: safe callers must never be able to trigger UB. Document obligations with `# Safety`, discharge them with a `// SAFETY:` argument per block, and put the invariants in **private** fields (Lesson 33).
 - Keep unsafe blocks small; validate in safe code first; derive lifetimes from real borrows (✓ `from_raw_parts` accepts any `'a`).
 - Know the rules of the primitives: alignment (✓ `read_unaligned`), `copy` vs `copy_nonoverlapping` (✓ debug abort), in-bounds pointer arithmetic, provenance (✓ `with_addr`, `expose_provenance`), `ptr::read` duplicating ownership.
-- Use every tool, trust none of them: debug checks, valgrind (✓ invalid reads), sanitizers (✓), Miri (not run here), randomized tests against safe references (✓).
+- Use every tool, trust none of them: debug checks, valgrind (✓ invalid reads), sanitizers (✓), Miri (✓ Lesson 38), randomized tests against safe references (✓).
 - `static mut` references are denied in edition 2024 (✓); use atomics or locks. `unsafe impl Send` is a promise, not a fix.
 
 **Connections.** [Lesson 33](33_modules_api_design_rustdoc.md)'s privacy and sealed traits are the soundness boundary for `rawlab`; [Lesson 28](28_atomics_memory_ordering.md) defines data races and the atomics that replace `static mut`; [Lesson 22](22_gats_send_sync_phantom.md) explains `Send`/`Sync` and `PhantomData`, which `IterMutLite` relies on; [Lesson 34](34_declarative_macros.md)'s `macro_rules!` generates the `Plain` impls (and why each impl has its own `SAFETY` comment). Next: Lesson 37 covers `MaybeUninit`, FFI and `repr(C)`.
